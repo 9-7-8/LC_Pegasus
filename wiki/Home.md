@@ -1,0 +1,26 @@
+# Pegasus in a Jar wiki
+
+> **SPOILER WARNING.** This wiki explains everything in the mod. **If you'd rather find things out yourself, stop here.**
+
+Pegasus in a Jar gives you a pegasus to ride outdoors. It lives in a jar when you're not using it.
+
+![A pegasus gliding with its wings open](https://raw.githubusercontent.com/9-7-8/LC_PegasusInAJar/main/docs/wiki-images/gliding.jpg)
+
+*Rendered in Blender, not taken in the game. The horse is from [Pegasus](https://sketchfab.com/3d-models/pegasus-2e52fb6f83d145d09e8e32d57d24b404) by Erina eka syaharani, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed for this mod.*
+
+**This is an early version (0.0.1), and it isn't on Thunderstore yet.** These pages only cover what works now. Numbers are the default settings, and you can change many of them. See [Settings](Settings.md).
+
+## Pages
+- [Getting started](Getting-Started.md): your first ride.
+- [The jar](The-Jar.md): letting your pegasus out and putting it back.
+- [Riding and flying](Riding-and-Flying.md): controls, speed, weight and stamina.
+- [Wandering and scanning](Wandering-and-Scanning.md): what it does by itself, and how to find it.
+- [Staying at the Company](Staying-at-the-Company.md): what Company R&D adds.
+- [Settings](Settings.md): every setting.
+- [FAQ](FAQ.md): quick answers, and what isn't made yet.
+
+## Before you play
+- Everyone in the lobby needs the mod, and the same version of it.
+- It needs BepInExPack and LethalLib.
+- **Nobody has tried it with other players yet.** If something breaks, please [open an issue](https://github.com/9-7-8/LC_PegasusInAJar/issues/new).
+- These pages were written from the mod's code, with AI help (Claude). Automatic one-player tests checked a lot of this in the game, but not all of it.

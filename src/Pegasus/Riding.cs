@@ -1,0 +1,194 @@
+using GameNetcodeStuff;
+using HarmonyLib;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace PegasusMod
+{
+    /// <summary>Riding, on the rider's own game. The player isn't put in one of the game's seated animations: that would
+    /// stop giants grabbing them, and stop them using items or scanning. Only their walking is turned off, and they're
+    /// kept on the pegasus's back.</summary>
+    internal static class Riding
+    {
+        internal struct Keys { public Vector2 Move; public bool Up, Down; public float Look; }
+        internal static System.Func<Keys> Pretend; // the self-test's keys
+        static bool placing;                       // we're putting the player down ourselves
+
+        /// <summary>How fast a player runs when they aren't carrying anything (m/s): their own speed times the game's running multiplier.</summary>
+        internal static float RunSpeed(PlayerControllerB p) => (p != null ? p.movementSpeed : 4.6f) * 2.25f * Plugin.C.Speed.Value;
+
+        /// <summary>The same, slowed by what they're carrying. The game's carryWeight is 1 with nothing and 2 at 105 lb.</summary>
+        internal static float TopSpeed(PlayerControllerB p) => RunSpeed(p) / (1f + Plugin.C.WeightEffect.Value * Mathf.Max(0f, p.carryWeight - 1f));
+
+        static bool Busy(PlayerControllerB p) => p.isTypingChat || p.inTerminalMenu || p.quickMenuManager != null && p.quickMenuManager.isMenuOpen;
+
+        static Keys Read(PlayerControllerB p)
+        {
+            if (Pretend != null) return Pretend();
+            var k = new Keys { Look = p.gameplayCamera.transform.eulerAngles.y };
+            if (Busy(p)) return k;
+            var a = IngamePlayerSettings.Instance.playerInput.actions;
+            k.Move = a.FindAction("Move").ReadValue<Vector2>();
+            k.Up = a.FindAction("Jump").IsPressed();
+            k.Down = a.FindAction("Crouch").IsPressed();
+            return k;
+        }
+
+        internal static void Steer(Pegasus p, float dt)
+        {
+            var player = p.RiderPlayer;
+            var c = Plugin.C;
+            var k = Read(player);
+            float top = TopSpeed(player), full = Mathf.Max(0.1f, RunSpeed(player));
+            float faster = full / c.StartTime.Value, slower = full / (p.Air ? c.AirStop.Value : c.GroundStop.Value);
+
+            var want = Vector3.zero;
+            if (k.Move.sqrMagnitude > 0.04f)
+            {
+                // It turns its body towards where you're pushing, then goes the way it's facing. Its momentum takes a while to follow.
+                float way = k.Look + Mathf.Atan2(k.Move.x, k.Move.y) * Mathf.Rad2Deg;
+                p.Yaw = Mathf.MoveTowardsAngle(p.Yaw, way, (p.Air ? c.AirTurn.Value : c.GroundTurn.Value) * dt);
+                float off = Mathf.Abs(Mathf.DeltaAngle(p.Yaw, way));
+                float go = off < 60f ? 1f : Mathf.Lerp(1f, 0.25f, (off - 60f) / 120f); // slower while turning right round
+                want = Quaternion.Euler(0f, p.Yaw, 0f) * Vector3.forward * (top * go * Mathf.Clamp01(k.Move.magnitude));
+            }
+            if (p.Air)
+            {
+                if (p.Stamina <= 0f) want.y = -4f;             // too tired: it glides down, and can still be steered
+                else if (k.Up != k.Down) want.y = (k.Up ? 1f : -1f) * top * c.Climb.Value;
+            }
+            else if (k.Up && p.Stamina > 0.1f) p.TakeOff(4f);
+            p.Drive(want, faster, slower, dt);
+        }
+
+        internal static void On(Pegasus p)
+        {
+            var player = p.RiderPlayer;
+            if (player.isCrouching) player.Crouch(false);
+            player.disableMoveInput = true;
+            Hud.RideHint = Time.time + 12f;
+        }
+
+        /// <summary>Off the pegasus. "down" puts the player beside it, unless something else has already moved or grabbed them.</summary>
+        internal static void Off(Pegasus p, bool down)
+        {
+            var player = Pegasus.Local;
+            if (player == null) return;
+            player.disableMoveInput = false;
+            player.fallValue = 0f; player.fallValueUncapped = 0f;
+            if (!down || player.isPlayerDead || player.inAnimationWithEnemy != null || player.isInsideFactory) return;
+            if (p == null || Vector3.Distance(player.transform.position, p.transform.position) > 6f) return;
+            int solid = StartOfRound.Instance.collidersAndRoomMaskAndDefault;
+            var t = p.transform;
+            foreach (var side in new[] { -t.right * 1.7f, t.right * 1.7f, -t.forward * 2.4f, t.forward * 2.4f })
+            {
+                var at = t.position + side;
+                if (Physics.Linecast(t.position + Vector3.up * 1.4f, at + Vector3.up * 1.4f, solid, QueryTriggerInteraction.Ignore)) continue;
+                if (!Pegasus.Ground(at, 1.2f, 4f, out var hit)) continue;
+                at.y = hit.point.y;
+                if (Physics.CheckCapsule(at + Vector3.up * 0.7f, at + Vector3.up * 2f, 0.4f, solid, QueryTriggerInteraction.Ignore)) continue;
+                Move(player, at + Vector3.up * 0.1f);
+                return;
+            }
+            Move(player, t.position + Vector3.up * 0.2f); // nowhere beside it: where it's standing
+        }
+
+        static void Move(PlayerControllerB player, Vector3 to)
+        {
+            placing = true;
+            try { player.TeleportPlayer(to); } finally { placing = false; }
+        }
+
+        internal static bool LowEnough(Pegasus p) => !p.Air || Pegasus.Ground(p.transform.position, 0.5f, 3f, out _);
+
+        internal static bool CanMount(PlayerControllerB p, Pegasus x) =>
+            x.Known && x.Rider < 0 && !p.isPlayerDead && !p.isInsideFactory && !p.isInHangarShipRoom && p.inAnimationWithEnemy == null && !p.inSpecialInteractAnimation
+            && !p.isClimbingLadder && Pegasus.RiddenBy(p) == null && StartOfRound.Instance.shipHasLanded && !StartOfRound.Instance.shipIsLeaving;
+
+        /// <summary>The pegasus this player is looking at from close by, if there's nothing else there to use.</summary>
+        internal static Pegasus LookedAt(PlayerControllerB p)
+        {
+            if (p.hoveringOverTrigger != null || p.cursorTip != null && !string.IsNullOrEmpty(p.cursorTip.text) && p.cursorTip.text != Tip) return null;
+            var cam = p.gameplayCamera.transform;
+            Pegasus best = null; float bestFar = 4.5f;
+            foreach (var x in Pegasus.All)
+            {
+                // The nearest point of its body to the middle of the view
+                var body = x.transform.position + Vector3.up * 1.4f;
+                var to = body - cam.position;
+                float along = Mathf.Clamp(Vector3.Dot(to, cam.forward), 0f, 4.5f);
+                var near = cam.position + cam.forward * along - body;
+                if (near.magnitude > 1.5f || to.magnitude >= bestFar) continue;
+                if (Physics.Linecast(cam.position, body, StartOfRound.Instance.collidersAndRoomMaskAndDefault, QueryTriggerInteraction.Ignore)) continue;
+                best = x; bestFar = to.magnitude;
+            }
+            return best;
+        }
+        internal const string Tip = "Ride : [E]";
+
+        [HarmonyPatch(typeof(PlayerControllerB))]
+        internal static class Patches
+        {
+            static bool Me(PlayerControllerB p) => p != null && p == Pegasus.Local;
+
+            /// <summary>Keeps every rider on their pegasus. This comes before the game places the camera.</summary>
+            [HarmonyPrefix, HarmonyPatch("LateUpdate")]
+            static void KeepOn(PlayerControllerB __instance)
+            {
+                if (Pegasus.All.Count == 0) return;
+                var p = Pegasus.RiddenBy(__instance);
+                if (p == null || __instance.isPlayerDead || __instance.inAnimationWithEnemy != null) return;
+                __instance.transform.position = p.SeatAt;
+                if (!Me(__instance)) return;
+                __instance.fallValue = 0f; __instance.fallValueUncapped = 0f; // riding isn't falling
+                __instance.externalForces = Vector3.zero; __instance.externalForceAutoFade = Vector3.zero;
+                Physics.SyncTransforms();
+            }
+
+            [HarmonyPrefix, HarmonyPatch("Jump_performed")]
+            static bool NoJump(PlayerControllerB __instance) => !Me(__instance) || Pegasus.RiddenBy(__instance) == null;
+
+            [HarmonyPrefix, HarmonyPatch("Crouch_performed")]
+            static bool NoCrouch(PlayerControllerB __instance) => !Me(__instance) || Pegasus.RiddenBy(__instance) == null;
+
+            /// <summary>E gets on, or off near the ground.</summary>
+            [HarmonyPrefix, HarmonyPatch("Interact_performed")]
+            static bool Interact(PlayerControllerB __instance, InputAction.CallbackContext context)
+            {
+                if (!Me(__instance) || !context.performed || __instance.isPlayerDead || Busy(__instance)) return true;
+                var riding = Pegasus.RiddenBy(__instance);
+                if (riding != null)
+                {
+                    if (LowEnough(riding)) Net.Act("off", riding.Id);
+                    else Hud.Say("Land first");
+                    return false;
+                }
+                var x = LookedAt(__instance);
+                if (x == null || !CanMount(__instance, x)) return true;
+                Net.Act("ride", x.Id);
+                return false;
+            }
+
+            [HarmonyPostfix, HarmonyPatch("SetHoverTipAndCurrentInteractTrigger")]
+            static void ShowTip(PlayerControllerB __instance)
+            {
+                if (!Me(__instance) || Pegasus.All.Count == 0 || __instance.cursorTip == null || __instance.isGrabbingObjectAnimation) return;
+                if (!string.IsNullOrEmpty(__instance.cursorTip.text)) return;
+                var x = LookedAt(__instance);
+                if (x != null && CanMount(__instance, x)) __instance.cursorTip.text = Tip;
+            }
+
+            /// <summary>Something else moved the player (like the ship's teleporter), so they're not riding any more.</summary>
+            [HarmonyPrefix, HarmonyPatch("TeleportPlayer")]
+            static void Teleported(PlayerControllerB __instance)
+            {
+                if (placing || !Me(__instance)) return;
+                var p = Pegasus.RiddenBy(__instance);
+                if (p == null) return;
+                Net.Act("off", p.Id);
+                p.Rider = -1; // straight away, so they aren't pulled back
+                Off(p, false);
+            }
+        }
+    }
+}

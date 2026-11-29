@@ -1,0 +1,49 @@
+# Riding and flying
+
+> **Spoilers:** this page explains how everything works.
+
+![A pegasus flying, with one wing raised](https://raw.githubusercontent.com/9-7-8/LC_PegasusInAJar/main/docs/wiki-images/flying.jpg)
+
+*Rendered in Blender, not taken in the game. The horse is from [Pegasus](https://sketchfab.com/3d-models/pegasus-2e52fb6f83d145d09e8e32d57d24b404) by Erina eka syaharani, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed for this mod.*
+
+## Controls
+| Key | What it does |
+|---|---|
+| E | Get on. Near the ground, get off |
+| Your movement keys | Go that way, from where you're looking |
+| Jump (hold) | Take off, then rise |
+| Crouch (hold) | Sink, and land |
+
+Jump, Crouch and moving use your game's own keys. E is your Interact key, though the message always says E. You can get off within about 3 m of the ground. Your crewmates can ride your pegasus too, one at a time.
+
+## Speed and weight
+It goes as fast as **a running player who isn't carrying anything**, on the ground and in the air. Everything the rider carries slows it, but only a quarter as much as it would slow the player:
+
+speed = running speed / (1 + 0.25 x pounds / 105)
+
+| Weight | Pegasus | Player, from weight alone |
+|---|---|---|
+| 0 lb | 100% | 100% |
+| 105 lb | 80% | 50% |
+| 200 lb | 68% | 34% |
+| 300 lb | 58% | 26% |
+
+It rises and sinks at 60% of that speed.
+
+## Momentum
+- **Starting:** about 1.5 seconds to full speed with nothing carried.
+- **Stopping:** from full speed, about 1.5 seconds on the ground, or 3.5 seconds in the air. Let go of the keys in the air and it drifts to a stop, then hovers. Slower starts mean quicker stops.
+- **Turning:** it turns up to 120 degrees a second on the ground, and 75 in the air. It keeps moving the old way at first, so it swings wide. To turn right round, it slows down.
+- **Edges:** if it walks off one, it starts flying.
+
+## Stamina
+- A full bar lasts 90 seconds in the air, **including hovering**. Running on the ground doesn't use any.
+- It takes 30 seconds on the ground to refill an empty bar.
+- It needs more than 10% to take off.
+- **When it runs out, it glides down** at about 4 m a second. You can still steer, and it never drops you.
+
+## Safety and limits
+- Riding doesn't count as falling, so landing doesn't hurt.
+- **The game doesn't treat you as seated,** so it doesn't protect you from monsters, and you can still use items. Nothing can hurt the pegasus yet. If something grabs you, you come off.
+- You also come off if you die, go inside the facility, or get teleported.
+- **How far it can go:** 35 m past the moon's outermost outdoor monster points (or the ship, if that's further), and 60 m above the highest of them. Past that, it gets pushed back. On a moon without those points, it's about 235 m from the ship in each direction, and about 260 m up.

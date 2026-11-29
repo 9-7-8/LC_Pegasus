@@ -1,0 +1,45 @@
+#!/bin/sh
+# Runs the pegasus mod's in-game self-test: starts Lethal Company through Steam with the Pegasus-SelfTest profile and
+# --pegasus-selftest, waits for the mod to write its results and quit, then prints them. EACH RUN NEEDS THE USER'S YES.
+# Usage: sh tools/selftest.sh [rnd]   With rnd, Company R&D (the build in its repo) is loaded too, and the test ends at the
+# Company with its bench. Without it, Company R&D is taken out of the test profile.
+# Never runs while the game is already open (someone may be playing), or with less than 5.5 GB of memory to spare.
+PROFILE="Pegasus-SelfTest"
+BASE="$APPDATA/Thunderstore Mod Manager/DataFolder/LethalCompany/profiles/$PROFILE"
+RESULTS="$BASE/BepInEx/Pegasus-selftest.txt"
+STEAM="/c/Program Files (x86)/Steam/steam.exe"
+running() { tasklist //FI "IMAGENAME eq Lethal Company.exe" //NH | grep -qi "lethal company"; }
+
+if running; then echo "Lethal Company is already running: not starting a self-test."; exit 2; fi
+[ -d "$BASE" ] || { echo "No profile $PROFILE"; exit 2; }
+FREE=$(powershell -NoProfile -Command "[int]((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1024)" | tr -d '\r')
+echo "Memory available: $FREE MB"
+[ "$FREE" -ge 5500 ] || { echo "Not enough memory: not starting."; exit 3; }
+rm -f "$RESULTS"
+REPO="$(cd "$(dirname "$0")/.." && pwd)"
+mkdir -p "$BASE/BepInEx/plugins/Pegasus"
+rm -f "$BASE/BepInEx/plugins/Pegasus/Pegasus.dll"   # its old name, which would load as a second mod
+cp "$REPO/src/Pegasus/bin/Release/netstandard2.1/PegasusInAJar.dll" "$BASE/BepInEx/plugins/Pegasus/" || exit 2
+RND="$BASE/BepInEx/plugins/CompanyRnD"; EXTRA=""; TRIES=450
+if [ "$1" = "rnd" ]; then
+  R="$REPO/../lethal-company"; mkdir -p "$RND"
+  cp "$R/src/CompanyRnD/bin/Release/netstandard2.1/CompanyRnD.dll" "$RND/" && cp "$R/unity-project/Build/companyrnd" "$RND/" || exit 2
+  EXTRA="--pegasus-rnd"; TRIES=800
+else
+  rm -f "$RND/CompanyRnD.dll" "$RND/companyrnd"
+fi
+PRELOADER="$(cygpath -w "$BASE/BepInEx/core/BepInEx.Preloader.dll")"
+echo "Starting Lethal Company ($PROFILE) for the self-test..."
+"$STEAM" -applaunch 1966720 --doorstop-enabled true --doorstop-target-assembly "$PRELOADER" --pegasus-selftest $EXTRA >/dev/null 2>&1 </dev/null &
+
+for i in $(seq 1 60); do running && break; sleep 2; done
+running || { echo "The game didn't start."; exit 1; }
+for i in $(seq 1 $TRIES); do
+  if [ -f "$RESULTS" ] && ! head -1 "$RESULTS" | grep -q '^RUNNING'; then break; fi
+  running || break
+  sleep 2
+done
+for i in $(seq 1 30); do running || break; sleep 2; done
+running && echo "WARNING: the game is still open."
+if [ -f "$RESULTS" ]; then cat "$RESULTS"; else echo "No results file. See $BASE/BepInEx/LogOutput.log"; exit 1; fi
+head -1 "$RESULTS" | grep -q '^ALL PASSED'

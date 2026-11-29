@@ -1,0 +1,48 @@
+{
+ "package": "9_7_8/PegasusInAJar",
+ "community": "lethal-company",
+ "repo": "9-7-8/LC_PegasusInAJar",
+ "branch": "main",
+ "pages": [
+  {
+   "file": "Home.md",
+   "title": "01 Home",
+   "id": null
+  },
+  {
+   "file": "Getting-Started.md",
+   "title": "02 Getting Started",
+   "id": null
+  },
+  {
+   "file": "The-Jar.md",
+   "title": "03 The Jar",
+   "id": null
+  },
+  {
+   "file": "Riding-and-Flying.md",
+   "title": "04 Riding and Flying",
+   "id": null
+  },
+  {
+   "file": "Wandering-and-Scanning.md",
+   "title": "05 Wandering and Scanning",
+   "id": null
+  },
+  {
+   "file": "Staying-at-the-Company.md",
+   "title": "06 Staying at the Company",
+   "id": null
+  },
+  {
+   "file": "Settings.md",
+   "title": "07 Settings",
+   "id": null
+  },
+  {
+   "file": "FAQ.md",
+   "title": "08 FAQ",
+   "id": null
+  }
+ ]
+}

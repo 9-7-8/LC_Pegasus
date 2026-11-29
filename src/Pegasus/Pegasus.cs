@@ -1,0 +1,428 @@
+using System.Collections.Generic;
+using System.Linq;
+using GameNetcodeStuff;
+using NetworkPrefabs = LethalLib.Modules.NetworkPrefabs;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace PegasusMod
+{
+    /// <summary>LethalLib marks its prefabs HideAndDontSave, and copies inherit that, so the game's searches miss them. This takes the mark off each copy.</summary>
+    internal class Findable : MonoBehaviour { void Awake() { gameObject.hideFlags = HideFlags.None; } }
+
+    /// <summary>One pegasus outdoors. Whoever rides it moves it (the host does when nobody is riding), and everyone else follows along.</summary>
+    internal class Pegasus : MonoBehaviour
+    {
+        internal static GameObject Prefab;
+        internal static readonly List<Pegasus> All = new List<Pegasus>();
+
+        internal NetworkObject Net_;
+        internal ulong Id => Net_.NetworkObjectId;
+        internal PegData Data;              // the host's; a copy on other players' games
+        internal int Rider = -1;            // the rider's player number
+        internal bool Known;                // we've heard from the host about it
+        internal Vector3 Vel;
+        internal float Yaw, Stamina = 1f;   // stamina: 0 to 1
+        internal bool Air;
+        internal Vector3 Home;              // host: where its jar is
+        internal ulong JarId;               // host
+        internal readonly Mind Mind = new Mind();
+
+        Transform look;
+        internal PegAnim Anim;
+        float bank, pitch, sendAt, sinceTakeOff, askAt, checkAt;
+        Vector3 netPos; float netAt; bool heard;
+        /// <summary>Where it really is: our own place for it if we're moving it, otherwise the last place we heard.</summary>
+        internal Vector3 Where => Mine || !heard ? transform.position : netPos;
+
+        internal const float Radius = 0.6f, Tall = 2.5f, TallRidden = 3.5f, Seat = 0.85f, SeatBack = 0.45f, StepUp = 0.6f;
+
+        internal static void Register()
+        {
+            Prefab = NetworkPrefabs.CreateNetworkPrefab("Pegasus_Pegasus");
+            Prefab.AddComponent<Pegasus>();
+            Prefab.AddComponent<Findable>();
+            NetworkPrefabs.RegisterNetworkPrefab(Prefab);
+        }
+
+        static int Solid => StartOfRound.Instance.collidersAndRoomMaskAndDefault;
+        internal static PlayerControllerB Local => StartOfRound.Instance != null ? StartOfRound.Instance.localPlayerController : null;
+        internal PlayerControllerB RiderPlayer => Rider >= 0 && Rider < StartOfRound.Instance.allPlayerScripts.Length ? StartOfRound.Instance.allPlayerScripts[Rider] : null;
+        internal static Pegasus RiddenBy(PlayerControllerB p)
+        {
+            if (p != null) foreach (var x in All) if (x.Rider >= 0 && x.RiderPlayer == p) return x;
+            return null;
+        }
+        bool Mine => Rider >= 0 ? RiderPlayer == Local : Net.IsHost;
+
+        /// <summary>Where the rider's feet go: behind the wings, so its neck doesn't fill their view.</summary>
+        internal Vector3 SeatAt => transform.position + Vector3.up * Seat - transform.forward * SeatBack;
+
+        // ---------------- starting and ending ----------------
+        void Awake() { Net_ = GetComponent<NetworkObject>(); }
+
+        void Start()
+        {
+            All.Add(this);
+            lastYaw = Yaw = transform.eulerAngles.y;
+            netPos = transform.position;
+            look = new GameObject("Look").transform;
+            look.SetParent(transform, false);
+            Anim = Model.Build(look, Model.Scale, 0);
+            if (Net.IsHost) { Known = true; Net.SendInfo(this); }
+        }
+
+        void OnDestroy()
+        {
+            if (Rider >= 0 && RiderPlayer == Local) Riding.Off(this, false);
+            All.Remove(this);
+        }
+
+        /// <summary>Everyone: this player is riding now (-1 = nobody).</summary>
+        internal void SetRider(int who)
+        {
+            if (who == Rider) return;
+            bool wasMe = Rider >= 0 && RiderPlayer == Local;
+            Rider = who;
+            bool isMe = Rider >= 0 && RiderPlayer == Local;
+            if (wasMe && !isMe) Riding.Off(this, true);
+            if (isMe && !wasMe) Riding.On(this);
+            heard = false; netPos = transform.position;
+            Mind.Reset(this);
+        }
+
+        // ---------------- every frame ----------------
+        void Update()
+        {
+            var sor = StartOfRound.Instance;
+            if (sor == null || !Net_.IsSpawned) return;
+            float dt = Mathf.Min(Time.deltaTime, 0.1f);
+            if (!Known && Time.time >= askAt) { askAt = Time.time + 2f; Net.Act("ask", Id); }
+            if (Net.IsHost) HostChecks();
+
+            if (Mine)
+            {
+                if (Rider >= 0) Riding.Steer(this, dt); else Mind.Think(this, dt);
+                if (Air) { sinceTakeOff += dt; Stamina -= Rider >= 0 ? dt / Plugin.C.Stamina.Value : 0f; }
+                else Stamina += dt / Plugin.C.Rest.Value;
+                Stamina = Mathf.Clamp01(Stamina);
+                transform.rotation = Quaternion.Euler(0f, Yaw, 0f);
+                if (Time.time >= sendAt) { sendAt = Time.time + 1f / 15f; Net.SendState(this); }
+            }
+            else if (heard)
+            {
+                // Where it should be by now, allowing for the time since we last heard
+                var to = netPos + Vel * Mathf.Min(Time.time - netAt, 0.25f);
+                float far = Vector3.Distance(transform.position, to);
+                transform.position = far > 12f ? to : Vector3.Lerp(transform.position, to, 1f - Mathf.Exp(-12f * dt));
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0f, Yaw, 0f), 1f - Mathf.Exp(-10f * dt));
+            }
+            Animate(dt);
+        }
+
+        internal void Heard(Vector3 pos, Vector3 vel, float yaw, bool air, float stamina)
+        {
+            netPos = pos; Vel = vel; Yaw = yaw; Air = air; Stamina = stamina; netAt = Time.time; heard = true;
+            if (Net.IsHost && Rider >= 0) Mind.Reset(this);
+        }
+
+        void HostChecks()
+        {
+            if (Time.time < checkAt) return;
+            checkAt = Time.time + 0.25f;
+            if (Rider >= 0)
+            {
+                var p = RiderPlayer;
+                if (p == null || !p.isPlayerControlled || p.isPlayerDead || p.isInsideFactory || p.inAnimationWithEnemy != null) { SetRider(-1); Net.SendInfo(this); }
+            }
+            // Home is where the jar was last put down outdoors
+            var jar = Net.Find<Jar>(JarId);
+            if (jar != null && !jar.isHeld && !jar.isHeldByEnemy && !jar.isInFactory && !jar.isInShipRoom && jar.reachedFloorTarget)
+                Home = jar.transform.position;
+        }
+
+        float lastYaw;
+        void Animate(float dt)
+        {
+            var flat = new Vector3(Vel.x, 0f, Vel.z);
+            float speed = flat.magnitude, full = Mathf.Max(1f, Riding.RunSpeed(Local));
+            if (Air)
+            {
+                if (Vel.y < -2.2f && speed > 1f || Vel.y < -4f) Anim.Play("glide", 1f);
+                else if (speed < 2.5f) Anim.Play("hover", 1.1f + Mathf.Clamp(Vel.y, 0f, 5f) * 0.08f);
+                else Anim.Play("fly", Mathf.Lerp(1f, 1.5f, speed / full));
+            }
+            else if (speed < 0.25f) Anim.Play(Rider < 0 && Mind.Grazing ? "graze" : "idle", 1f, 0.5f);
+            else if (speed < 3.5f) Anim.Play("walk", speed / (Model.WalkSpeed * Model.Scale), 0.25f);
+            else Anim.Play("gallop", Mathf.Lerp(1.2f, 2.3f, speed / full), 0.25f);
+
+            float yaw = transform.eulerAngles.y;
+            float turn = dt > 0f ? Mathf.DeltaAngle(lastYaw, yaw) / dt : 0f;
+            lastYaw = yaw;
+            float wantBank = Air ? Mathf.Clamp(-turn * speed / full * 0.28f, -28f, 28f) : Mathf.Clamp(-turn * speed / full * 0.08f, -8f, 8f);
+            float wantPitch = Air ? Mathf.Clamp(-Vel.y * 2.2f, -18f, 18f) : 0f;
+            bank = Mathf.Lerp(bank, wantBank, 1f - Mathf.Exp(-4f * dt));
+            pitch = Mathf.Lerp(pitch, wantPitch, 1f - Mathf.Exp(-4f * dt));
+            look.localRotation = Quaternion.Euler(pitch, 0f, bank);
+        }
+
+        // ---------------- moving ----------------
+        /// <summary>Moves towards this velocity. In the air it can go any way; on the ground only the sideways part counts.</summary>
+        internal void Drive(Vector3 want, float faster, float slower, float dt)
+        {
+            var flat = new Vector3(Vel.x, 0f, Vel.z); var wantFlat = new Vector3(want.x, 0f, want.z);
+            bool slowing = wantFlat.sqrMagnitude < 0.01f;
+            flat = Vector3.MoveTowards(flat, wantFlat, (slowing ? slower : faster) * dt);
+            float y = Vel.y;
+            if (Air) y = Mathf.MoveTowards(y, want.y, (Mathf.Abs(want.y) < 0.01f ? slower : faster) * dt);
+            else y = 0f;
+            Vel = new Vector3(flat.x, y, flat.z);
+            KeepInBounds(dt);
+            if (Air) FlyStep(dt); else WalkStep(dt);
+        }
+
+        internal void TakeOff(float up)
+        {
+            if (Air) return;
+            Air = true; sinceTakeOff = 0f; Vel.y = up;
+        }
+
+        float Height => Rider >= 0 ? TallRidden : Tall;
+
+        /// <summary>The ground under it: from this far above its feet to this far below.</summary>
+        internal static bool Ground(Vector3 at, float above, float below, out RaycastHit hit) =>
+            Physics.SphereCast(at + Vector3.up * (above + 0.3f), 0.3f, Vector3.down, out hit, above + below, Solid, QueryTriggerInteraction.Ignore);
+
+        /// <summary>Moves its body, sliding along whatever it meets. "raise" lets it pass over low things like steps.</summary>
+        Vector3 Sweep(Vector3 pos, Vector3 move, float raise)
+        {
+            for (int i = 0; i < 4 && move.sqrMagnitude > 1e-7f; i++)
+            {
+                float dist = move.magnitude; var dir = move / dist;
+                var low = pos + Vector3.up * (Radius + raise); var high = pos + Vector3.up * Mathf.Max(Radius + raise + 0.01f, Height - Radius);
+                if (!Physics.CapsuleCast(low, high, Radius, dir, out var hit, dist + 0.03f, Solid, QueryTriggerInteraction.Ignore)) { pos += move; break; }
+                float go = Mathf.Clamp(hit.distance - 0.03f, 0f, dist);
+                pos += dir * go;
+                var n = hit.normal;
+                if (!Air) { n.y = 0f; if (n.sqrMagnitude < 0.001f) break; n.Normalize(); }
+                move = Vector3.ProjectOnPlane(dir * (dist - go), n);
+                if (Vector3.Dot(Vel, n) < 0f) Vel = Vector3.ProjectOnPlane(Vel, n);
+            }
+            return pos;
+        }
+
+        void WalkStep(float dt)
+        {
+            var from = transform.position;
+            var pos = Sweep(from, new Vector3(Vel.x, 0f, Vel.z) * dt, StepUp);
+            if (Ground(pos, StepUp + 0.4f, 1f, out var hit))
+            {
+                if (hit.normal.y < 0.55f && hit.point.y > from.y + 0.02f) { Vel = Vector3.zero; return; } // too steep to climb
+                pos.y = Mathf.Lerp(pos.y, hit.point.y, 1f - Mathf.Exp(-18f * dt));
+                if (Mathf.Abs(pos.y - hit.point.y) < 0.01f) pos.y = hit.point.y;
+            }
+            else if (Vel.sqrMagnitude > 0.01f || !Ground(pos, StepUp + 0.4f, 3f, out _)) { Air = true; sinceTakeOff = 1f; } // off an edge: it spreads its wings
+            transform.position = pos;
+        }
+
+        void FlyStep(float dt)
+        {
+            var pos = Sweep(transform.position, Vel * dt, 0f);
+            if (sinceTakeOff > 0.4f && Vel.y <= 0.05f && Ground(pos, 0.5f, 0.2f, out var hit) && hit.normal.y > 0.55f && (Vel.y < -0.3f || hit.point.y > pos.y - 0.05f))
+            {
+                Air = false; Vel.y = 0f; pos.y = hit.point.y;
+            }
+            transform.position = pos;
+        }
+
+        /// <summary>Slows it, then turns it back, near the edges of the moon and at the height limit.</summary>
+        void KeepInBounds(float dt)
+        {
+            if (!Area.Known) return;
+            var p = transform.position;
+            float push = 20f * dt;
+            if (p.x < Area.Min.x && Vel.x < 4f) Vel.x += push; else if (p.x > Area.Max.x && Vel.x > -4f) Vel.x -= push;
+            if (p.z < Area.Min.z && Vel.z < 4f) Vel.z += push; else if (p.z > Area.Max.z && Vel.z > -4f) Vel.z -= push;
+            if (Air && p.y > Area.Max.y && Vel.y > -3f) Vel.y -= push;
+            // Fell through the world: back to its home
+            if (p.y < Area.Min.y - 40f) { transform.position = Home != Vector3.zero ? Home : Area.Ship; Vel = Vector3.zero; Air = false; }
+        }
+
+        internal void Place(Vector3 pos) { transform.position = pos; }
+    }
+
+    /// <summary>How far pegasi can go on this moon: around its outdoor monster points and the ship.</summary>
+    internal static class Area
+    {
+        internal static bool Known;
+        internal static Vector3 Min, Max, Ship;
+        internal const float Edge = 35f;
+
+        internal static void Work()
+        {
+            Known = false;
+            var sor = StartOfRound.Instance;
+            var points = GameObject.FindGameObjectsWithTag("OutsideAINode").Select(g => g.transform.position).ToList();
+            Ship = sor.outsideShipSpawnPosition.position;
+            if (points.Count == 0) { Plugin.Log.LogInfo("No outdoor points on this moon, so pegasi can go 200 m from the ship"); points.Add(Ship + new Vector3(200f, 0f, 200f)); points.Add(Ship - new Vector3(200f, 0f, 200f)); }
+            points.Add(Ship);
+            Min = points.Aggregate(Vector3.Min) - Vector3.one * Edge;
+            Max = points.Aggregate(Vector3.Max) + new Vector3(Edge, Plugin.C.MaxHeight.Value, Edge);
+            Known = true;
+            Plugin.Log.LogInfo($"Pegasi can go from {Min} to {Max}");
+        }
+    }
+
+    /// <summary>The host's pegasus when nobody is riding it: it wanders near its jar, and goes back exactly to it every 1 to 3 minutes.</summary>
+    internal class Mind
+    {
+        internal enum Doing { Wait, Go, Return }
+        internal Doing Now = Doing.Wait;
+        internal bool Grazing { get; private set; }
+        internal float ReturnAt;         // when it next goes back
+        internal int Returns;            // how many times it has got there (for the test)
+        Vector3 target, centre, stuckPos;
+        float until, stuckAt, waitFrom;
+        bool fly, hoverThere, ghost;
+        readonly UnityEngine.AI.NavMeshPath path = new UnityEngine.AI.NavMeshPath();
+        Vector3[] corners; int corner;
+
+        internal void Reset(Pegasus p)
+        {
+            Now = Doing.Wait; Grazing = false; corners = null; ghost = false;
+            waitFrom = Time.time; until = Time.time + 2f;
+            centre = p.transform.position;
+            NextReturn();
+        }
+
+        /// <summary>It's just come out of its jar here.</summary>
+        internal void Start(Vector3 at) { centre = at; Now = Doing.Wait; waitFrom = Time.time; until = Time.time + 4f; NextReturn(); }
+
+        internal void NextReturn()
+        {
+            float a = Plugin.C.ReturnMin.Value, b = Plugin.C.ReturnMax.Value;
+            ReturnAt = Time.time + Random.Range(Mathf.Min(a, b), Mathf.Max(a, b));
+        }
+
+        internal void Think(Pegasus p, float dt)
+        {
+            var pos = p.transform.position;
+            if (p.Home == Vector3.zero) p.Home = pos;
+            if (Now != Doing.Return && Time.time >= ReturnAt) Begin(p, Doing.Return, p.Home);
+
+            if (Now == Doing.Wait)
+            {
+                // Waiting in the air is hovering; on the ground it stands or grazes
+                Grazing = !p.Air && Time.time > waitFrom + 3f;
+                p.Drive(Vector3.zero, 4f, 4f, dt);
+                if (Time.time >= until) Choose(p);
+                return;
+            }
+            Grazing = false;
+            var left = target - pos; var flat = new Vector3(left.x, 0f, left.z);
+
+            // The last bit of the way home is exact
+            if (Now == Doing.Return && flat.magnitude < 2.5f && Mathf.Abs(left.y) < 3f)
+            {
+                p.Vel = Vector3.zero;
+                p.Place(Vector3.MoveTowards(pos, target, 3f * dt));
+                if (Vector3.Distance(p.transform.position, target) < 0.001f)
+                {
+                    p.Place(target); p.Air = false; ghost = false; corners = null;
+                    Now = Doing.Wait; waitFrom = Time.time; until = Time.time + Plugin.C.WaitAtJar.Value;
+                    centre = target; Returns++; NextReturn();
+                }
+                return;
+            }
+            if (Now == Doing.Go && (hoverThere ? left.magnitude < 2f : flat.magnitude < 1.5f && !p.Air || ghost && left.magnitude < 0.01f))
+            {
+                if (ghost && !hoverThere) { p.Air = false; p.Vel = Vector3.zero; } // it came down through something, right where it was going
+                Now = Doing.Wait; waitFrom = Time.time; until = Time.time + Random.Range(6f, 20f); ghost = false; corners = null;
+                return;
+            }
+
+            // Stuck: fly instead of walking, then pass through whatever's in the way
+            if (Time.time >= stuckAt)
+            {
+                if ((pos - stuckPos).magnitude < 1f) { if (!fly) { fly = true; corners = null; } else ghost = true; }
+                stuckPos = pos; stuckAt = Time.time + 5f;
+            }
+
+            bool hurry = Now == Doing.Return;
+            float speed = fly ? (hurry ? 9f : 6f) : (hurry && flat.magnitude > 8f ? 6f : 1.5f);
+            Vector3 want;
+            if (!fly)
+            {
+                while (corners != null && corner < corners.Length - 1 && Flat(corners[corner] - pos).magnitude < 0.8f) corner++;
+                var to = Flat((corners != null ? corners[corner] : target) - pos);
+                want = to.sqrMagnitude > 0.01f ? to.normalized * speed : Vector3.zero;
+            }
+            else
+            {
+                if (!p.Air) { if (Pegasus.Ground(pos, 1f, 1f, out _)) p.TakeOff(3f); else p.Air = true; }
+                float far = flat.magnitude;
+                // Up and over, then down when it's close. It never leaves the sphere around its centre.
+                float cruise = Mathf.Max(pos.y, target.y) + (far > 12f ? 3f : 0f);
+                cruise = Mathf.Min(cruise, target.y + 14f);
+                if (Now == Doing.Go)
+                {
+                    float r = Plugin.C.Wander.Value * 0.95f, across = Flat(pos - centre).magnitude;
+                    cruise = Mathf.Min(cruise, centre.y + Mathf.Sqrt(Mathf.Max(0f, r * r - across * across)));
+                }
+                // Close to somewhere on the ground, it aims a little below it, so that it lands instead of hovering just above
+                float height = far > 7f ? cruise : hoverThere ? target.y : target.y - 1f;
+                want = (far > 0.3f ? flat / far * Mathf.Min(speed, far + 0.5f) : Vector3.zero) + Vector3.up * Mathf.Clamp((height - pos.y) * 1.2f, -5f, 5f);
+            }
+            var heading = Flat(want);
+            if (heading.sqrMagnitude > 0.05f) p.Yaw = Mathf.MoveTowardsAngle(p.Yaw, Quaternion.LookRotation(heading).eulerAngles.y, 130f * dt);
+            if (ghost)
+            {
+                p.Vel = left.normalized * 6f; p.Air = true;
+                p.Place(Vector3.MoveTowards(pos, target, 6f * dt));
+            }
+            else p.Drive(want, 6f, 6f, dt);
+        }
+
+        static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
+
+        void Choose(Pegasus p)
+        {
+            // Around its jar, unless it was left somewhere further away: then around that spot until it goes back
+            float r = Plugin.C.Wander.Value;
+            if (Vector3.Distance(p.transform.position, p.Home) <= r) centre = p.Home;
+            for (int i = 0; i < 12; i++)
+            {
+                var at = centre + Random.insideUnitSphere * (r * 0.85f);
+                if (Random.value < 0.25f)
+                {
+                    // Somewhere in the air
+                    if (at.y < centre.y + 4f) at.y = centre.y + Random.Range(4f, 10f);
+                    if (Vector3.Distance(at, centre) > r * 0.9f || Area.Known && at.y > Area.Max.y || Physics.CheckSphere(at + Vector3.up * 1.2f, 2f, StartOfRound.Instance.collidersAndRoomMaskAndDefault, QueryTriggerInteraction.Ignore)) continue;
+                    Begin(p, Doing.Go, at); fly = true; hoverThere = true; corners = null;
+                    return;
+                }
+                if (!UnityEngine.AI.NavMesh.SamplePosition(at, out var hit, 12f, UnityEngine.AI.NavMesh.AllAreas)) continue;
+                if (Vector3.Distance(hit.position, centre) > r * 0.9f || Vector3.Distance(hit.position, p.transform.position) < 3f) continue;
+                Begin(p, Doing.Go, hit.position);
+                return;
+            }
+            until = Time.time + 5f; // nowhere suitable: try again soon
+        }
+
+        void Begin(Pegasus p, Doing what, Vector3 to)
+        {
+            Now = what; target = to; hoverThere = false; ghost = false; corners = null; corner = 1; fly = true;
+            stuckPos = p.transform.position; stuckAt = Time.time + 6f;
+            var from = p.transform.position;
+            // It walks if there's a short enough way. Otherwise it flies.
+            if (!p.Air && UnityEngine.AI.NavMesh.SamplePosition(from, out var a, 2f, UnityEngine.AI.NavMesh.AllAreas) && UnityEngine.AI.NavMesh.SamplePosition(to, out var b, 2f, UnityEngine.AI.NavMesh.AllAreas)
+                && UnityEngine.AI.NavMesh.CalculatePath(a.position, b.position, UnityEngine.AI.NavMesh.AllAreas, path) && path.status == UnityEngine.AI.NavMeshPathStatus.PathComplete && path.corners.Length > 1)
+            {
+                float length = 0f;
+                for (int i = 1; i < path.corners.Length; i++) length += Vector3.Distance(path.corners[i - 1], path.corners[i]);
+                bool staysNear = what == Doing.Return || path.corners.All(c => Vector3.Distance(c, centre) < Plugin.C.Wander.Value * 0.95f);
+                if (staysNear && length < Vector3.Distance(from, to) * 1.6f + 3f) { fly = false; corners = path.corners; }
+            }
+        }
+    }
+}

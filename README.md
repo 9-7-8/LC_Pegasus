@@ -1,0 +1,44 @@
+# Pegasus in a Jar
+
+A Lethal Company mod: **a pegasus you keep in a jar, and ride outdoors.** Fly from the front door to the ship, or just enjoy the view. When you're done, put it back in its jar.
+
+**This is an early version, and it isn't on Thunderstore yet.** Lots of it isn't made yet, and nobody has tried it with friends.
+
+**[Read the wiki](wiki/Home.md)** for how everything works (spoilers!).
+
+![A pegasus gliding with its wings open](https://raw.githubusercontent.com/9-7-8/LC_PegasusInAJar/main/docs/wiki-images/gliding.jpg)
+
+*Rendered in Blender, not taken in the game. The horse is from [Pegasus](https://sketchfab.com/3d-models/pegasus-2e52fb6f83d145d09e8e32d57d24b404) by Erina eka syaharani, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed for this mod. See [CREDITS.md](CREDITS.md).*
+
+## What works now
+
+- **The jar:** open it outdoors to let your pegasus out, then use it again near your pegasus to put it back. It's a tiny pegasus, flying around in there.
+- **Riding:** it moves as fast as a running player, on the ground and in the air, with momentum like a real horse. It can hover, but takes a while to stop. Weight slows it a quarter as much as it would slow you. Flying uses stamina.
+- **Wandering:** it stays within 40 m of its jar, and goes back exactly to it every 1 to 3 minutes. Scanning shows where it is, anywhere on the map.
+- **Names and coats:** each one has a name, and a number its future colours will come from.
+- **With [Company R&D](https://github.com/9-7-8/company-rnd):** leave one at the Company, and it's still there when you come back.
+
+**Leave one behind anywhere else, and it's gone for good.**
+
+## What's coming
+
+Wild pegasi to tame (or be thrown off by), carrots, hunger, a haynet, saddlebags, health, lightning, a proper sitting pose, sounds and colours. Until there are wild ones, every new jar comes with a tame pegasus.
+
+## Known problems
+
+- Its head can go through walls, because its collision shape is shorter than its body.
+- Riders stand instead of sitting.
+
+## What's been tested
+
+Automatic tests on v81, with one player, on Experimentation and at the Company. The latest run, which also had Company R&D, passed all 77 checks. **The new wing texture and the mod's new name came after that run.** Also not tested: other players, other moons, being fired, quitting and restarting the game, or a big modpack.
+
+## Building it
+
+- `dotnet build -c Release src/Pegasus`. The paths in the project file may need changing for your computer.
+- The models' original downloads aren't in this repo. To rebuild the animations, get them from the links in [CREDITS.md](CREDITS.md), then use Blender 4.4 with scripts turned off (see the top of each script in `tools/`).
+- `tools/make_wings.py` paints the wing texture with code alone.
+
+## Licence
+
+The code is GPL-3.0, see [LICENSE](LICENSE). The horse and jar models aren't; see [CREDITS.md](CREDITS.md). This is an unofficial fan mod, not connected to the game's developer. Most of it was made with Claude, an AI.
