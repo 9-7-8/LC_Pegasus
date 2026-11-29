@@ -12,10 +12,14 @@ Pegasus in a Jar gives you a pegasus to ride outdoors. It lives in a jar when yo
 
 ## Pages
 - [Getting started](Getting-Started.md): your first ride.
-- [The jar](The-Jar.md): letting your pegasus out and putting it back.
+- [Pegasus jar](Item-Pegasus-Jar.md): letting your pegasus out and putting it back.
+- [Pegasus](Creature-Pegasus.md): its size, speed, names, and what it's doing.
 - [Riding and flying](Riding-and-Flying.md): controls, speed, weight and stamina.
 - [Wandering and scanning](Wandering-and-Scanning.md): what it does by itself, and how to find it.
 - [Staying at the Company](Staying-at-the-Company.md): what Company R&D adds.
+- [What you keep and lose](What-You-Keep-and-Lose.md): **read this before you leave a moon!**
+- [Playing together](Playing-Together.md): who can do what, and whose settings count.
+- [Problems and fixes](Problems-and-Fixes.md): messages, help, backups and reporting problems.
 - [Settings](Settings.md): every setting.
 - [FAQ](FAQ.md): quick answers, and what isn't made yet.
 

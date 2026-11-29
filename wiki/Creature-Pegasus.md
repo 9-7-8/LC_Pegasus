@@ -1,0 +1,41 @@
+# Pegasus
+
+> **Spoilers:** this page explains how everything works.
+
+![A pegasus standing with its wings folded](https://raw.githubusercontent.com/9-7-8/LC_PegasusInAJar/main/docs/wiki-images/wings-folded.jpg)
+
+*Rendered in Blender, not taken in the game. The horse is from [Pegasus](https://sketchfab.com/3d-models/pegasus-2e52fb6f83d145d09e8e32d57d24b404) by Erina eka syaharani, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed for this mod.*
+
+**What it does:** one player at a time can ride it outdoors, on the ground and in the air. It can't go inside.
+
+| | |
+|---|---|
+| Where to get one | In a new [Pegasus jar](Item-Pegasus-Jar.md). There aren't any wild ones yet |
+| Is it dangerous? | No. It never attacks, and you can't be thrown off yet |
+| Can it be hurt? | Not yet |
+| Does it need feeding? | Not yet |
+| Speed with a rider | A running player's speed, before weight. See [Riding and flying](Riding-and-Flying.md) |
+| Speed by itself | Walking: 1.5 m a second, or 6 if it's going home and still more than 8 m away. Flying: 6 m a second, or 9 if it's going home |
+| Upgrades | None |
+| Collision shape | 1.2 m wide and 2.5 m tall (3.5 m with a rider) |
+| Steps it can walk up | Up to about 0.6 m |
+
+**Its body is longer than its collision shape,** so its head can go into walls.
+
+## What it's doing
+| What you see | What it means |
+|---|---|
+| Standing | It isn't moving |
+| Head down, grazing | Nobody is riding it, and it has stopped for a few seconds. It's only for show |
+| Walking | It's moving slower than 3.5 m a second on the ground |
+| Galloping | It's moving faster than that on the ground |
+| Flapping, with its legs hanging down | It's hovering, or moving slowly in the air |
+| Flapping, with its legs galloping | It's flying |
+| Wings held open | It's sinking quickly, or gliding down because it's out of stamina |
+
+## Names and coats
+Each new pegasus gets one of these names. Names you already have aren't used again until every name has been taken:
+
+Nimbus, Clover, Juniper, Thistle, Comet, Marzipan, Biscuit, Zephyr, Pudding, Cirrus, Bramble, Moth, Figgy, Halo, Sorrel, Dandelion, Mistral, Waffles, Aster, Teacup
+
+You can't rename one yet. Each one also has a **coat number** that never changes. They all look the same for now, but when colours are added, each one's colours will come from its number.

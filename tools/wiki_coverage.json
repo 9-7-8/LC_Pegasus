@@ -1,0 +1,47 @@
+{
+ "settings": {
+  "ClimbSpeed": "Settings.md",
+  "Distance": "Settings.md",
+  "FlyingSeconds": "Settings.md",
+  "MaxHeight": "Settings.md",
+  "NewJarsHaveAPegasus": "Settings.md",
+  "Price": "Settings.md",
+  "RestSeconds": "Settings.md",
+  "ReturnAfterAtLeast": "Settings.md",
+  "ReturnAfterAtMost": "Settings.md",
+  "SecondsToFullSpeed": "Settings.md",
+  "SecondsToStopInAir": "Settings.md",
+  "SecondsToStopOnGround": "Settings.md",
+  "Speed": "Settings.md",
+  "TurnInAir": "Settings.md",
+  "TurnOnGround": "Settings.md",
+  "WaitAtJar": "Settings.md",
+  "WeightEffect": "Settings.md"
+ },
+ "messages": {
+  "Get off first": "Item-Pegasus-Jar.md",
+  "Land first": "Problems-and-Fixes.md",
+  "There's no pegasus close enough": "Item-Pegasus-Jar.md",
+  "You can only open it outdoors, on a moon": "Item-Pegasus-Jar.md"
+ },
+ "prompts": {
+  "Jump: take off / rise    Crouch: sink / land    E: get off": "Problems-and-Fixes.md",
+  "Open / catch : [LMB]": "Item-Pegasus-Jar.md",
+  "Ride : [E]": "Problems-and-Fixes.md"
+ },
+ "warnings": {
+  "* is already somewhere else, so this jar is empty": "Problems-and-Fixes.md",
+  "Couldn't load the saved pegasi: *": "Problems-and-Fixes.md",
+  "Couldn't read a message: *": "Problems-and-Fixes.md",
+  "Couldn't save the pegasi: *": "Problems-and-Fixes.md"
+ },
+ "items": {
+  "Pegasus jar": "Item-Pegasus-Jar.md"
+ },
+ "creatures": {
+  "Pegasus": "Creature-Pegasus.md"
+ },
+ "pictures_needed": {
+  "Item-Pegasus-Jar.md": "a screenshot of the pegasus in its jar. The next game test takes some, and the user picks one for this page and the icon."
+ }
+}

@@ -4,7 +4,7 @@
 
 **Can I take it inside?** Only in its jar. If a rider ends up inside, they come off.
 
-**I left it on a moon. Can I get it back?** No. It's gone, and so is its jar if you left that too. See [Staying at the Company](Staying-at-the-Company.md) for the one exception.
+**I left it on a moon. Can I get it back?** No. It's gone, and so is its jar if you left that too. See [What you keep and lose](What-You-Keep-and-Lose.md) for the one exception.
 
 **Where is it?** Scan, and you'll see its name and distance, or wait near its jar. It goes back every few minutes.
 
@@ -22,4 +22,12 @@
 
 **What isn't made yet?** Wild pegasi and taming, carrots, hunger, the haynet, saddlebags, health, lightning, sounds and colours.
 
-**Does it work with friends?** It's made for multiplayer, but nobody has tried it. Everyone needs the same version.
+**Does it work with friends?** It's made for multiplayer, but nobody has tried it. Everyone needs the same version. See [Playing together](Playing-Together.md).
+
+**Something's not working. What should I do?** See [Problems and fixes](Problems-and-Fixes.md).
+
+**Can I rename it, or change its colour?** Not yet.
+
+**How many can I have?** The mod doesn't set a limit. You need a jar for each one you want to take with you, and the more that are out, the more work the game has to do.
+
+**Does it change how the moons or monsters work?** Not yet. It adds the jar to the store, and the pegasi that come out of them.

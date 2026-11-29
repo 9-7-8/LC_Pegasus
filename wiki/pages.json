@@ -15,18 +15,18 @@
    "id": null
   },
   {
-   "file": "The-Jar.md",
-   "title": "03 The Jar",
-   "id": null
-  },
-  {
    "file": "Riding-and-Flying.md",
-   "title": "04 Riding and Flying",
+   "title": "03 Riding and Flying",
    "id": null
   },
   {
    "file": "Wandering-and-Scanning.md",
-   "title": "05 Wandering and Scanning",
+   "title": "04 Wandering and Scanning",
+   "id": null
+  },
+  {
+   "file": "What-You-Keep-and-Lose.md",
+   "title": "05 What You Keep and Lose",
    "id": null
   },
   {
@@ -35,13 +35,33 @@
    "id": null
   },
   {
+   "file": "Playing-Together.md",
+   "title": "07 Playing Together",
+   "id": null
+  },
+  {
+   "file": "Problems-and-Fixes.md",
+   "title": "08 Problems and Fixes",
+   "id": null
+  },
+  {
    "file": "Settings.md",
-   "title": "07 Settings",
+   "title": "09 Settings",
    "id": null
   },
   {
    "file": "FAQ.md",
-   "title": "08 FAQ",
+   "title": "10 FAQ",
+   "id": null
+  },
+  {
+   "file": "Creature-Pegasus.md",
+   "title": "Creature: Pegasus",
+   "id": null
+  },
+  {
+   "file": "Item-Pegasus-Jar.md",
+   "title": "Item: Pegasus jar",
    "id": null
   }
  ]
