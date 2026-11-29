@@ -70,7 +70,7 @@ namespace PegasusMod
     internal static class Net
     {
         class Msg { public string What; public ulong Id, Other; public int Rider = -1, Peg; public PegData Data; }
-        const string MAct = "Pegasus.Act", MInfo = "Pegasus.Info", MJar = "Pegasus.Jar", MState = "Pegasus.State";
+        const string MAct = "Pegasus.Act", MInfo = "Pegasus.Info", MJar = "Pegasus.Jar", MState = "Pegasus.State", MAway = "Pegasus.Away";
 
         static NetworkManager NM => NetworkManager.Singleton;
         internal static bool IsHost => NM != null && NM.IsServer;
@@ -82,7 +82,7 @@ namespace PegasusMod
         {
             var cm = NM?.CustomMessagingManager;
             if (cm == null) return;
-            foreach (var n in new[] { MAct, MInfo, MJar, MState }) cm.UnregisterNamedMessageHandler(n);
+            foreach (var n in new[] { MAct, MInfo, MJar, MState, MAway }) cm.UnregisterNamedMessageHandler(n);
             cm.RegisterNamedMessageHandler(MAct, (who, r) =>
             {
                 if (!IsHost) return;
@@ -102,6 +102,7 @@ namespace PegasusMod
                 var m = Read(r);
                 if (m != null) Find<Jar>(m.Id)?.Set(m.Peg, m.Data?.Name);
             });
+            cm.RegisterNamedMessageHandler(MAway, (who, r) => { if (!IsHost && who == NetworkManager.ServerClientId) SayPutAway(); });
             cm.RegisterNamedMessageHandler(MState, (who, r) =>
             {
                 r.ReadValueSafe(out ulong id); r.ReadValueSafe(out Vector3 pos); r.ReadValueSafe(out Vector3 vel);
@@ -228,25 +229,64 @@ namespace PegasusMod
         static void Close(Jar jar, Pegasus p, PlayerControllerB player)
         {
             if (jar.Peg > 0 || p == null || p.Rider >= 0 || p.Data == null || Vector3.Distance(p.transform.position, player.transform.position) > Jar.Reach + 3f) return;
+            PutIn(jar, p);
+        }
+
+        /// <summary>Host: this pegasus goes into this jar.</summary>
+        static void PutIn(Jar jar, Pegasus p)
+        {
             p.Data.Stamina = p.Stamina; p.Data.Stays = p.Data.Kept = false;
             foreach (var j in Object.FindObjectsOfType<Jar>()) if (j == jar || j.HomeOf == p.Data.Id) j.HomeOf = 0;
             jar.Set(p.Data.Id, p.Data.Name); SendJar(jar);
             p.Net_.Despawn(true);
         }
 
+        static void SayPutAway() => Hud.Say("Put away in an empty jar on the ship");
+
+        /// <summary>Host, as the ship leaves, if the setting is on: pegasi that are still outdoors go into empty jars in the
+        /// ship, which the game will keep. Each one's own jar comes first. Then the ones nearest the ship get any other
+        /// empty jars, and jars that are home to another pegasus are used last. Returns how many were put away.</summary>
+        internal static int PutAway()
+        {
+            if (!IsHost || !Plugin.C.PutAway.Value || CompanyStay.Here) return 0;
+            var jars = Object.FindObjectsOfType<Jar>().Where(j => j.Peg == -1 && j.IsSpawned && j.isInShipRoom && !j.deactivated).ToList();
+            var ship = StartOfRound.Instance.elevatorTransform.position;
+            int done = 0;
+            foreach (var p in Pegasus.All.Where(p => p != null && p.Data != null && p.Net_ != null && p.Net_.IsSpawned)
+                .OrderByDescending(p => jars.Any(j => j.HomeOf == p.Data.Id)).ThenBy(p => Vector3.Distance(p.transform.position, ship)).ToList())
+            {
+                var jar = jars.FirstOrDefault(j => j.HomeOf == p.Data.Id) ?? jars.OrderBy(j => j.HomeOf == 0 ? 0 : 1).FirstOrDefault();
+                if (jar == null) break;
+                jars.Remove(jar);
+                if (p.Rider >= 0) { p.SetRider(-1); SendInfo(p); }
+                PutIn(jar, p);
+                Plugin.Log.LogInfo($"{p.Data.Name} was put away as the ship left");
+                done++;
+            }
+            if (done > 0)
+            {
+                SayPutAway();
+                foreach (var c in Others.ToList())
+                    using (var w = new FastBufferWriter(4, Allocator.Temp)) { w.WriteValueSafe(done); NM.CustomMessagingManager.SendNamedMessage(MAway, c, w, NetworkDelivery.ReliableSequenced); }
+            }
+            return done;
+        }
+
         /// <summary>Host: every pegasus still outdoors is left behind, for good unless this is somewhere that keeps them.</summary>
         internal static void LeaveBehind()
         {
             if (!IsHost) return;
+            PutAway();
             bool keeps = CompanyStay.Here;
             if (keeps) CompanyStay.Remember();
             foreach (var p in Pegasus.All.ToList())
             {
-                if (p == null) continue;
+                // One that's just gone into a jar is still in this list until the end of the frame. It must keep its details
+                if (p == null || p.Net_ == null || !p.Net_.IsSpawned) continue;
                 Plugin.Log.LogInfo($"{p.Data?.Name} {(keeps ? "is staying at the Company" : "was left behind")}");
                 if (p.Rider >= 0) { p.SetRider(-1); SendInfo(p); }
                 if (p.Data != null && !keeps) Store.All.Remove(p.Data.Id);
-                if (p.Net_ != null && p.Net_.IsSpawned) p.Net_.Despawn(true);
+                p.Net_.Despawn(true);
             }
         }
     }

@@ -8,7 +8,7 @@
 4. **Hold Jump to take off and rise.** Hold Crouch to sink and land.
 5. **Near the ground, press E to get off.**
 6. **Pick up the empty jar and use it near your pegasus** to put it back.
-7. **Take the jar back to the ship before you leave.** If you forget it, it's gone. So is your pegasus, whether it's in the jar or out. The one exception is at the Company, with Company R&D. See [What you keep and lose](What-You-Keep-and-Lose.md).
+7. **Take the jar back to the ship before you leave.** If you forget it, it's gone. So is your pegasus, whether it's in the jar or out. There are two exceptions: at the Company with Company R&D, and if the host turns on `PutAwayWhenLeaving` and there's an empty jar in the ship. See [What you keep and lose](What-You-Keep-and-Lose.md).
 
 ## Words this wiki uses
 | Word | What it means |

@@ -4,7 +4,9 @@
 
 **Can I take it inside?** Only in its jar. If a rider ends up inside, they come off.
 
-**I left it on a moon. Can I get it back?** No. It's gone, and so is its jar if you left that too. See [What you keep and lose](What-You-Keep-and-Lose.md) for the one exception.
+**Can it go back in its jar by itself when we leave?** Yes, if the host turns on `PutAwayWhenLeaving` and there's an empty jar in the ship. It's off by default.
+
+**I left it on a moon. Can I get it back?** No, unless `PutAwayWhenLeaving` had already put it away. It's gone, and so is its jar if you left that too. See [What you keep and lose](What-You-Keep-and-Lose.md) for the one exception.
 
 **Where is it?** Scan, and you'll see its name and distance, or wait near its jar. It goes back every few minutes.
 

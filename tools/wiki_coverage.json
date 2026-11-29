@@ -16,13 +16,15 @@
   "TurnInAir": "Settings.md",
   "TurnOnGround": "Settings.md",
   "WaitAtJar": "Settings.md",
-  "WeightEffect": "Settings.md"
+  "WeightEffect": "Settings.md",
+  "PutAwayWhenLeaving": "Settings.md"
  },
  "messages": {
   "Get off first": "Item-Pegasus-Jar.md",
   "Land first": "Problems-and-Fixes.md",
   "There's no pegasus close enough": "Item-Pegasus-Jar.md",
-  "You can only open it outdoors, on a moon": "Item-Pegasus-Jar.md"
+  "You can only open it outdoors, on a moon": "Item-Pegasus-Jar.md",
+  "Put away in an empty jar on the ship": "Item-Pegasus-Jar.md"
  },
  "prompts": {
   "Jump: take off / rise    Crouch: sink / land    E: get off": "Problems-and-Fixes.md",

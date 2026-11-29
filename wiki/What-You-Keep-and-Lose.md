@@ -10,17 +10,26 @@
 | In its jar, on the ship | You keep it | You keep it |
 | In its jar, left outside the ship | **Gone for good** | Both stay there |
 | Outdoors, with its jar outside too | **Both gone for good** | Both stay there |
-| Outdoors, with its empty jar on the ship | **The pegasus is gone for good.** You keep the jar | It stays there. You keep the jar |
-| You're riding it | **The pegasus is gone for good** | It stays there |
+| Outdoors, with its empty jar on the ship | **The pegasus is gone for good**, unless `PutAwayWhenLeaving` is on. You keep the jar | It stays there. You keep the jar |
+| You're riding it | **The pegasus is gone for good**, unless `PutAwayWhenLeaving` is on and there's an empty jar in the ship | It stays there |
 
 There's no warning when the ship leaves without it.
+
+## Putting pegasi away when you leave
+**The host can turn on `PutAwayWhenLeaving`, so fewer get left behind.** It's off by default. See [Settings](Settings.md). With it on, pegasi that are still outdoors when the ship leaves go into **empty jars in the ship**, one in each:
+- A pegasus's own empty jar comes first. Then the pegasi nearest the ship get any other empty jars.
+- The jar has to be **in the ship itself**. One outside doesn't count.
+- Any without a jar are left behind as usual.
+- It also works if someone is riding the pegasus. The rider comes off, and isn't brought back to the ship.
+- Everyone sees "Put away in an empty jar on the ship" when it happens.
+- At the Company with Company R&D, it doesn't do anything, because pegasi stay there. Without Company R&D, it works there too.
 
 ## What else can happen
 | What happens | Your pegasus |
 |---|---|
 | You die while riding it | You come off. It lands and wanders, then goes back to its jar |
 | You die while carrying it in its jar | The game decides what happens to the jar. *Not confirmed* |
-| The whole crew dies | One outdoors is lost, except at the Company with Company R&D. The game decides what happens to jars. *Not confirmed* |
+| The whole crew dies | One outdoors is lost (unless `PutAwayWhenLeaving` puts it away), except at the Company with Company R&D. The game decides what happens to jars. *Not confirmed* |
 | You meet the quota | Nothing changes |
 | You're fired | Company R&D's `KeepScrap` setting decides about any at the Company (you keep them by default). The game decides what happens to jars on the ship. *Not confirmed* |
 | You quit in orbit, after the game has saved | You keep any in jars on the ship, and any staying at the Company |

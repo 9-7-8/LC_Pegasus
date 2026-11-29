@@ -17,7 +17,7 @@
 ## Whose settings count?
 | Settings | Whose |
 |---|---|
-| Wandering, and `NewJarsHaveAPegasus` | The host's |
+| Wandering, `NewJarsHaveAPegasus` and `PutAwayWhenLeaving` | The host's |
 | Speed, weight, turning, climbing and flying time | The rider's |
 | Rest, and how high it can go | The rider's, or the host's when nobody is riding |
 | The jar's price | Everyone's should match |

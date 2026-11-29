@@ -37,7 +37,7 @@ namespace PegasusMod
     internal class Cfg
     {
         public readonly ConfigEntry<int> JarPrice;
-        public readonly ConfigEntry<bool> FullJars;
+        public readonly ConfigEntry<bool> FullJars, PutAway;
         public readonly ConfigEntry<float> Speed, WeightEffect, StartTime, GroundStop, AirStop, GroundTurn, AirTurn, Climb, Stamina, Rest, MaxHeight;
         public readonly ConfigEntry<float> Wander, ReturnMin, ReturnMax, WaitAtJar;
 
@@ -48,6 +48,7 @@ namespace PegasusMod
             const string J = "Jar";
             JarPrice = c.Bind(J, "Price", 120, new ConfigDescription("What a jar costs in the store. Restart the game after changing it.", new AcceptableValueRange<int>(0, 10000)));
             FullJars = c.Bind(J, "NewJarsHaveAPegasus", true, "New jars come with a tame pegasus inside. This is for testing, until there are wild ones to find.");
+            PutAway = c.Bind(J, "PutAwayWhenLeaving", false, "When the ship leaves, pegasi that are still outdoors go into empty jars in the ship, one in each. Any without a jar are left behind. It doesn't do anything at the Company if Company R&D is installed, because they stay there.");
 
             const string R = "Riding";
             Speed = F(R, "Speed", 1f, 0.1f, 5f, "How fast it goes, compared with a running player who isn't carrying anything. It's the same on the ground and in the air.");

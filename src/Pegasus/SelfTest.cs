@@ -366,7 +366,45 @@ namespace PegasusMod
             jar.LoadItemSaveData(id);
             Check("a saved jar keeps the same pegasus", () => jar.Peg == id ? null : $"holds {jar.Peg}");
 
+            // ---- put away automatically, if the setting is on
+            Check("putting pegasi away when leaving is off by default", () => (bool)Plugin.C.PutAway.DefaultValue ? "it's on" : null);
+            bool wasAway = Plugin.C.PutAway.Value;
+            var spareGo = Object.Instantiate(Jar.Item.spawnPrefab, jar.transform.position + Vector3.right * 1.5f + Vector3.up * 0.5f, Quaternion.identity, sor.propsContainer);
+            var spare = spareGo.GetComponent<Jar>();
+            spare.fallTime = 0f; spare.LoadItemSaveData(-1); // empty, as if it came from a save
+            spareGo.GetComponent<NetworkObject>().Spawn();
+            yield return Wait(2.5f);
+            Net.Act("open", jar.NetworkObjectId);
+            yield return Wait(1.5f);
+            spare.isInShipRoom = true;
+            Plugin.C.PutAway.Value = false;
+            int off = Net.PutAway();
+            Check("with it off, leaving doesn't put any away", () => off == 0 && Pegasus.All.Count == 1 && spare.Peg == -1 ? null : $"{off} put away, {Pegasus.All.Count} outdoors, the jar holds {spare.Peg}");
+            Plugin.C.PutAway.Value = true;
+            spare.isInShipRoom = false;
+            int outside = Net.PutAway();
+            Check("an empty jar outside the ship isn't used", () => outside == 0 && Pegasus.All.Count == 1 ? null : $"{outside} put away");
+            spare.isInShipRoom = true;
+            var between = Pegasus.All.FirstOrDefault();
+            Net.LeaveBehind(); // the same thing that happens as the ship leaves
+            Check("with it on, it goes into an empty jar in the ship, and isn't forgotten", () =>
+                spare.Peg != id ? $"the jar holds {spare.Peg}" : !Store.All.TryGetValue(id, out var d) ? "its details were deleted" : d.Coat != coat || d.Name != pegName ? "its details changed" : jar.HomeOf != 0 ? "its old jar is still its home" : null);
+            yield return Wait(1f);
+            Check("then it isn't outdoors any more", () => Pegasus.All.Count == 0 && between == null ? null : $"{Pegasus.All.Count} outdoors");
+            // Its own jar comes first, even if there's another empty one
+            spare.Set(-1, null);
+            var own = Net.LetOut(Store.Get(id), open, 0f, jar);
+            yield return Wait(1.5f);
+            jar.isInShipRoom = true;
+            int used = Net.PutAway();
+            Check("its own jar is used before another empty one", () => used == 1 && jar.Peg == id && spare.Peg == -1 ? null : $"{used} put away, its jar holds {jar.Peg}, and the other holds {spare.Peg}");
+            jar.isInShipRoom = false;
+            spare.NetworkObject.Despawn(true);
+            Plugin.C.PutAway.Value = wasAway;
+            yield return Wait(1f);
+
             // ---- left behind
+            Plugin.C.PutAway.Value = false;
             Net.Act("open", jar.NetworkObjectId);
             yield return Wait(1.5f);
             Check("it comes out again, as the same pegasus", () => Pegasus.All.Count == 1 && Pegasus.All[0].Data.Id == id && Pegasus.All[0].Data.Coat == coat ? null : $"{Pegasus.All.Count} outdoors");
@@ -378,6 +416,7 @@ namespace PegasusMod
             yield return Until(() => sor.inShipPhase, 90f);
             yield return Wait(3f);
             Check("a pegasus left outdoors is gone for good", () => !sor.inShipPhase ? "the ship didn't leave" : Pegasus.All.Count > 0 ? "still there" : Store.All.ContainsKey(id) ? "still in the list" : null);
+            Plugin.C.PutAway.Value = wasAway;
             Check("its forgotten jar is gone too", () => Object.FindObjectsOfType<Jar>().Length == 0 ? null : "still there");
             if (WithRnd) yield return BenchPart();
             Check("no errors from this mod", () => errors.Count == 0 ? null : string.Join(" || ", errors));

@@ -18,7 +18,7 @@ A Lethal Company mod: **a pegasus you keep in a jar, and ride outdoors.** Fly fr
 - **Names and coats:** each one has a name, and a number its future colours will come from.
 - **With [Company R&D](https://github.com/9-7-8/company-rnd):** leave one at the Company, and it's still there when you come back.
 
-**Leave one behind anywhere else, and it's gone for good.**
+**Leave one behind anywhere else, and it's gone for good.** The host can turn on a setting that puts pegasi into empty jars in the ship when you leave. It's off by default.
 
 ## What's coming
 

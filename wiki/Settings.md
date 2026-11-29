@@ -4,7 +4,7 @@
 
 They're in `BepInEx/config/nine78.pegasusinajar.cfg`.
 
-- **The host's count for** everything in Wandering, and for `NewJarsHaveAPegasus`.
+- **The host's count for** everything in Wandering, and for `NewJarsHaveAPegasus` and `PutAwayWhenLeaving`.
 - **The rider's count for** their own speed, turning, flying time, rest and height. While nobody is riding, the host's count for rest and height. **Settings aren't shared between players yet**, so it's best if everyone's match.
 - **For the jar's price,** everyone's should match.
 
@@ -13,6 +13,7 @@ They're in `BepInEx/config/nine78.pegasusinajar.cfg`.
 |---|---|---|
 | `Price` | 120 | What a jar costs in the store. Restart the game after changing it. |
 | `NewJarsHaveAPegasus` | true | New jars come with a tame pegasus inside. This is for testing, until there are wild ones to find. |
+| `PutAwayWhenLeaving` | false | When the ship leaves, pegasi that are still outdoors go into empty jars in the ship, one in each. Any without a jar are left behind. It doesn't do anything at the Company if Company R&D is installed, because they stay there. |
 
 ## Riding
 | Setting | Default | What it does |

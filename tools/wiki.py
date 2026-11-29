@@ -29,6 +29,11 @@ def slug(title):
     return re.sub(r"[-\s]+", "-", re.sub(r"[^\w\s-]", "", s.lower())).strip("-_")
 
 
+def filename(title):
+    """A file name that works on Windows. A colon there can put the text in a hidden stream and leave an empty file."""
+    return re.sub(r'[<>:"/\\|?*]', " -", title).strip().rstrip(".") + ".md"
+
+
 def prose(text):
     """The text without code, where links and tags are only examples."""
     text = re.sub(r"^(```|~~~).*?^\1[^\n]*$", "", text, flags=re.S | re.M)
@@ -43,6 +48,7 @@ def check(cfg, texts, exists):
     for f in set(texts) - set(files) - {"_Sidebar.md"}: bad.append(f"{f} isn't in pages.json")
     for f in set(files) - set(texts): bad.append(f"{f} is in pages.json, but not in wiki/")
     if len(set(files)) != len(files) or len(set(map(slug, titles))) != len(titles): bad.append("a page or title is listed twice")
+    if len({filename(t).lower() for t in titles}) != len(titles): bad.append("two titles would make the same file name")
     if [slug(t) for t in titles] != sorted(slug(t) for t in titles): bad.append("Thunderstore would sort the titles differently")
     ids = [str(p["id"]) for p in pages if p.get("id")]
     if len(set(ids)) != len(ids) or not all(i.isdigit() for i in ids): bad.append("the page numbers in pages.json are wrong")
@@ -107,6 +113,8 @@ def selftest():
         "a page that isn't listed": run(**{"Three.md": "x"}), "a page that's too long": run(**add("x" * LIMIT)), "a page you can't get to from Home": run(**{"Home.md": "# Hi"}), "a sidebar link isn't enough": run(**{"Home.md": "# Hi", "_Sidebar.md": "[two](Two.md)"}),
         "a page linked from another page is fine": check({**cfg, "pages": cfg["pages"] + [dict(file="Three.md", title="Item: Three")]}, {**good, **add("[three](Three.md)"), "Three.md": "x"}, here) == [],
         "titles in the wrong order": len(check({**cfg, "pages": [{**cfg["pages"][0], "title": "09 Home"}, cfg["pages"][1]]}, good, here)) > 0,
+        "file names work on Windows": filename("Item: Arc / Rifle?") == "Item - Arc  - Rifle -.md" and not any(ch in filename('a<b>c:d"e/f\\g|h?i*j') for ch in '<>:"/\\|?*'),
+        "two titles with the same file name": len(check({**cfg, "pages": [cfg["pages"][0], {**cfg["pages"][1], "title": "Item: X"}, dict(file="Three.md", title="Item/ X")]}, {**good, **add("[three](Three.md)"), "Three.md": "x"}, here)) > 0,
         "links to pages with a number": "(https://thunderstore.io/c/c/p/o/p/wiki/12-02-twos-page/)" in convert(cfg, good["Home.md"]),
         "links to pages without one go to GitHub": "(https://github.com/o/r/blob/main/wiki/Home.md)" in convert(cfg, good["Two.md"]),
         "code and pictures aren't changed": "`[x](Nowhere)`" in convert(cfg, good["Home.md"]) and "![a jar](https://raw" in convert(cfg, good["Home.md"]) and convert(cfg, "`[x](Home.md)`") == "`[x](Home.md)`",
@@ -132,11 +140,20 @@ def main():
     out = os.path.join(ROOT, "release", "wiki")
     if os.path.isdir(out): shutil.rmtree(out)
     os.makedirs(out)
+    made = []
     for p in cfg["pages"]:
         text = convert(cfg, texts[p["file"]])
         assert len(text) <= LIMIT, (p["file"], "is too long once its links are changed", len(text))
-        open(os.path.join(out, p["title"].replace("/", "-") + ".md"), "w", encoding="utf-8", newline="\n").write(text)
-    print("made release/wiki: each file's name (without .md) is the page's title on Thunderstore, and its text is the page")
+        name = filename(p["title"])
+        with open(os.path.join(out, name), "w", encoding="utf-8", newline="\n") as f: f.write(text)
+        made.append({"title": p["title"], "file": name, "id": p.get("id")})
+    with open(os.path.join(out, "titles.json"), "w", encoding="utf-8", newline="\n") as f: json.dump(made, f, indent=1, ensure_ascii=False)
+    # Read everything back: each page has to be a file of its own, with all its text
+    there = sorted(os.listdir(out))
+    assert there == sorted([m["file"] for m in made] + ["titles.json"]), ("the files aren't the ones expected", len(there), len(made))
+    for p, m in zip(cfg["pages"], made):
+        assert open(os.path.join(out, m["file"]), encoding="utf-8", newline="").read() == convert(cfg, texts[p["file"]]), ("a page wasn't written properly", m["file"])
+    print(f"made release/wiki: {len(made)} pages, all read back. titles.json has each page's exact title (file names can't have colons)")
 
 
 if __name__ == "__main__": main()

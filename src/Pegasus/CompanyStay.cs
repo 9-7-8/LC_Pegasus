@@ -35,7 +35,7 @@ namespace PegasusMod
         /// <summary>Host: remember these. Pegasi outdoors will be put back; jars are put back by Company R&D.</summary>
         internal static void Remember()
         {
-            foreach (var p in Pegasus.All.Where(p => p != null && p.Data != null))
+            foreach (var p in Pegasus.All.Where(p => p != null && p.Data != null && p.Net_ != null && p.Net_.IsSpawned))
             {
                 var at = p.Home != Vector3.zero ? p.Home : p.transform.position;
                 p.Data.Stays = true; p.Data.X = at.x; p.Data.Y = at.y; p.Data.Z = at.z; p.Data.Yaw = p.Yaw; p.Data.Stamina = p.Stamina;

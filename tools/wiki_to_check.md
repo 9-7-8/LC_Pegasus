@@ -4,6 +4,7 @@ The code can't settle these, or they haven't been tried. The pages mark some as 
 
 | Page | What it says, or doesn't know | How to check it |
 |---|---|---|
+| What-You-Keep-and-Lose | `PutAwayWhenLeaving` in a real departure: with no rider, with a rider, with more pegasi than jars, with a full and an empty jar, and when the whole crew dies | Turn it on, leave a moon each way, then check the jars and names in orbit, and again after restarting the game. Do it with a second player too |
 | What-You-Keep-and-Lose | You die while carrying the jar: what happens to it? | Die outdoors, and again indoors, holding a full jar. Look for the jar, and at what's inside |
 | What-You-Keep-and-Lose | The whole crew dies: are full jars on the ship kept? | With a full jar on the ship, have everyone die. Look in orbit |
 | What-You-Keep-and-Lose | You're fired: what happens to jars on the ship, and to pegasi at the Company with `KeepScrap` on and off? | Be fired with each setting (use a copied save) |

@@ -29,11 +29,15 @@ When it's out, its home is where its jar is. If you put the jar down somewhere e
 
 **To keep your pegasus near the front door, put its jar down there.**
 
+## If you leave a pegasus outdoors
+If the host has turned on `PutAwayWhenLeaving`, an empty jar in the ship can save it when you leave. It's off by default. See [What you keep and lose](What-You-Keep-and-Lose.md).
+
 ## Messages
 | Message | Why you see it |
 |---|---|
 | "You can only open it outdoors, on a moon" | You're in the ship or the facility, or the ship hasn't landed or is leaving |
 | "There's no pegasus close enough" | Your jar is empty, and there's no pegasus without a rider near you |
 | "Get off first" | You tried to use it while riding |
+| "Put away in an empty jar on the ship" | At least one pegasus was outdoors when the ship left. It was put in an empty jar because `PutAwayWhenLeaving` is on |
 
 Scan it to see the name of the pegasus inside and "In its jar", or just "Jar" and "Empty".
