@@ -28,6 +28,23 @@ namespace PegasusMod
         internal ulong JarId;               // host
         internal readonly Mind Mind = new Mind();
 
+        // what's in its saddlebags: the host's list, and the items that are packed away on this game (see Cargo)
+        internal readonly List<ulong> Bagged = new List<ulong>();
+        internal readonly List<GrabbableObject> Packed = new List<GrabbableObject>();
+        internal bool ToPack;
+        internal Transform Pack;
+        // dying is gliding down to land, and then it's dead (see Care)
+        internal bool Dying, Dead; internal float DyingSince;
+        // being tamed (see Wild)
+        internal Breaking Break; internal float BreakTop, BreakSince, BreakFrom, BuckAgain, RestUntil;
+        internal bool BreakStarted, SaidThrown;
+        internal bool Fall;                 // its rider is coming off wherever they are, instead of being put on the ground
+        internal int LastRider = -1; internal float LastRiderAt;
+
+        AudioSource speaker;
+        float packAt, careAt, lastFood = 1f, lastHealth = 1f, lastPhase;
+        bool lastWild; Breaking lastBreak; string lastClip;
+
         Transform look;
         /// <summary>The way its body leans.</summary>
         internal Transform Back => look;
@@ -61,7 +78,12 @@ namespace PegasusMod
         internal Vector3 SeatAt => transform.position + Vector3.up * Seat - transform.forward * SeatBack;
 
         // ---------------- starting and ending ----------------
-        void Awake() { Net_ = GetComponent<NetworkObject>(); }
+        void Awake()
+        {
+            Net_ = GetComponent<NetworkObject>();
+            Pack = new GameObject("Pack").transform;
+            Pack.SetParent(transform, false); Pack.localPosition = new Vector3(0f, 1.6f, -0.6f); // the middle of its back
+        }
 
         void Start()
         {
@@ -71,6 +93,8 @@ namespace PegasusMod
             look = new GameObject("Look").transform;
             look.SetParent(transform, false);
             Anim = Model.Build(look, Model.Scale, 0, Data?.Coat ?? 0);
+            speaker = Sounds.Speaker(gameObject);
+            if (Data != null) { lastFood = Data.Food; lastHealth = Data.Health; lastWild = Data.Wild; }
             if (Net.IsHost) { Known = true; Net.SendInfo(this); }
         }
 
@@ -78,6 +102,14 @@ namespace PegasusMod
         {
             if (Rider >= 0 && RiderPlayer == Local) Riding.Off(this, false);
             All.Remove(this);
+            if (StartOfRound.Instance != null && Local != null) Cargo.LetGo(this);
+        }
+
+        /// <summary>Everyone: what it's doing with someone on its back, if it's wild.</summary>
+        internal void SetBreak(Breaking what, float top)
+        {
+            if (what == Break) return;
+            Break = what; BreakTop = top; BreakSince = Time.time; BreakStarted = SaidThrown = false; BuckAgain = 0f;
         }
 
         /// <summary>Everyone: this player is riding now (-1 = nobody).</summary>
@@ -85,9 +117,10 @@ namespace PegasusMod
         {
             if (who == Rider) return;
             bool wasMe = Rider >= 0 && RiderPlayer == Local;
+            if (Rider >= 0) { LastRider = Rider; LastRiderAt = Time.time; }
             Rider = who;
             bool isMe = Rider >= 0 && RiderPlayer == Local;
-            if (wasMe && !isMe) Riding.Off(this, true);
+            if (wasMe && !isMe) Riding.Off(this, !Fall);
             if (isMe && !wasMe) Riding.On(this);
             heard = false; netPos = transform.position;
             Mind.Reset(this);
@@ -100,12 +133,29 @@ namespace PegasusMod
             if (sor == null || !Net_.IsSpawned) return;
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
             if (!Known && Time.time >= askAt) { askAt = Time.time + 2f; Net.Act("ask", Id); }
-            if (Net.IsHost) HostChecks();
+            if (ToPack && Time.time >= packAt) { packAt = Time.time + 1f; Cargo.Apply(this, null, null); }
+            if (Net.IsHost)
+            {
+                HostChecks();
+                Wild.Tick(this); Care.Tick(this, dt);
+                if (Time.time >= careAt) { careAt = Time.time + 1f; Net.SendCare(this); }
+            }
+            if (Data != null) { Anim.SetCoat(Data.Coat); Anim.SetBags(Data.Bags); Notice(); }
+            if (Dead)
+            {
+                Vel = Vector3.zero; Air = false;
+                Anim.Play("die", 1f, 0.25f);
+                if (Net.IsHost && Time.time >= sendAt) { sendAt = Time.time + 1f; Net.SendState(this); }
+                else if (!Net.IsHost && heard) transform.position = netPos;
+                return;
+            }
 
             if (Mine)
             {
-                if (Rider >= 0) Riding.Steer(this, dt); else Mind.Think(this, dt);
-                if (Air) { sinceTakeOff += dt; Stamina -= Rider >= 0 ? dt / Plugin.C.Stamina.Value : 0f; }
+                if (Rider >= 0) { if (Break != Breaking.No) Wild.Steer(this, dt); else Riding.Steer(this, dt); }
+                else if (Dying) Drive(Vector3.down * 4f, 6f, 6f, dt);
+                else Mind.Think(this, dt);
+                if (Air) { sinceTakeOff += dt; Stamina -= Rider >= 0 && Break == Breaking.No ? dt / Plugin.C.Stamina.Value : 0f; }
                 else Stamina += dt / Plugin.C.Rest.Value;
                 Stamina = Mathf.Clamp01(Stamina);
                 if (Rider >= 0 || !Mind.Ghost && !Mind.AtJar) Turn(Yaw); // something may have moved it close to a wall
@@ -120,7 +170,6 @@ namespace PegasusMod
                 transform.position = far > 12f ? to : Vector3.Lerp(transform.position, to, 1f - Mathf.Exp(-12f * dt));
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0f, Yaw, 0f), 1f - Mathf.Exp(-10f * dt));
             }
-            if (Data != null) Anim.SetCoat(Data.Coat);
             Animate(dt);
         }
 
@@ -130,14 +179,29 @@ namespace PegasusMod
             if (Net.IsHost && Rider >= 0) Mind.Reset(this);
         }
 
+        /// <summary>Everyone: the messages and sounds for what's changed since the last frame.</summary>
+        void Notice()
+        {
+            Care.Warn(this, lastFood, Data.Food);
+            if (Data.Food > lastFood + 0.02f) Sounds.Play(speaker, "munch", 0.8f);
+            if (Data.Health < lastHealth - 0.01f || Break != lastBreak && Break != Breaking.No) Sounds.Play(speaker, "neigh", 1f);
+            if (lastWild && !Data.Wild)
+            {
+                Sounds.Play(speaker, "snort", 1f);
+                if (Local != null && Vector3.Distance(Local.transform.position, transform.position) < 10f) Hud.Say("It's tame now!");
+            }
+            lastFood = Data.Food; lastHealth = Data.Health; lastWild = Data.Wild; lastBreak = Break;
+        }
+
         void HostChecks()
         {
-            if (Time.time < checkAt) return;
+            if (Time.time < checkAt || Dead) return;
             checkAt = Time.time + 0.25f;
+            if (Bagged.RemoveAll(id => Net.Find<GrabbableObject>(id) == null) > 0) { Cargo.Apply(this, null, null); Net.SendInfo(this); } // something else removed them
             if (Rider >= 0)
             {
                 var p = RiderPlayer;
-                if (p == null || !p.isPlayerControlled || p.isPlayerDead || p.isInsideFactory || p.inAnimationWithEnemy != null) { SetRider(-1); Net.SendInfo(this); }
+                if (p == null || !p.isPlayerControlled || p.isPlayerDead || p.isInsideFactory || p.inAnimationWithEnemy != null || Fox.Has(p)) { SetRider(-1); Net.SendInfo(this); }
             }
             // Home is where the jar was last put down outdoors
             var jar = Net.Find<Jar>(JarId);
@@ -150,7 +214,8 @@ namespace PegasusMod
         {
             var flat = new Vector3(Vel.x, 0f, Vel.z);
             float speed = flat.magnitude, full = Mathf.Max(1f, Riding.RunSpeed(Local));
-            if (Air)
+            if (Break != Breaking.No && speed < 1.5f && Mathf.Abs(Vel.y) < 1.5f) { Anim.Play("buck", 1f, 0.2f); Anim.Again(); }
+            else if (Air)
             {
                 if (Vel.y < -2.2f && speed > 1f || Vel.y < -4f) Anim.Play("glide", 1f);
                 else if (speed < 2.5f) Anim.Play("hover", 1.1f + Mathf.Clamp(Vel.y, 0f, 5f) * 0.08f);
@@ -160,6 +225,7 @@ namespace PegasusMod
             else if (speed < 3.5f) Anim.Play("walk", speed / (Model.WalkSpeed * Model.Scale), 0.25f);
             else Anim.Play("gallop", Mathf.Lerp(1.2f, 2.3f, speed / full), 0.25f);
 
+            Beats();
             float yaw = transform.eulerAngles.y;
             float turn = dt > 0f ? Mathf.DeltaAngle(lastYaw, yaw) / dt : 0f;
             lastYaw = yaw;
@@ -169,6 +235,19 @@ namespace PegasusMod
             pitch = Mathf.Lerp(pitch, wantPitch, 1f - Mathf.Exp(-4f * dt));
             look.localRotation = Quaternion.Euler(pitch, 0f, bank);
         }
+
+        /// <summary>Wing beats and hoofbeats, in time with its animations.</summary>
+        void Beats()
+        {
+            float now = Anim.Phase; string clip = Anim.Current;
+            if (clip != lastClip) { lastClip = clip; lastPhase = now; return; }
+            bool At(float beat) => lastPhase <= now ? beat > lastPhase && beat <= now : beat > lastPhase || beat <= now;
+            if (clip == "fly" || clip == "hover") { if (At(0.15f)) Sounds.Play(speaker, "flap", 0.7f); }
+            else if (clip == "gallop") { foreach (var b in gallop) if (At(b)) Sounds.Play(speaker, "hoof", 0.55f, 0.12f); }
+            else if (clip == "walk") { foreach (var b in walk) if (At(b)) Sounds.Play(speaker, "hoof", 0.25f, 0.12f); }
+            lastPhase = now;
+        }
+        static readonly float[] gallop = { 0.05f, 0.2f, 0.35f, 0.5f }, walk = { 0f, 0.25f, 0.5f, 0.75f };
 
         // ---------------- moving ----------------
         /// <summary>Moves towards this velocity. In the air it can go any way; on the ground only the sideways part counts.</summary>
@@ -330,14 +409,14 @@ namespace PegasusMod
     /// <summary>The host's pegasus when nobody is riding it: it wanders near its jar, and goes back exactly to it every 1 to 3 minutes.</summary>
     internal class Mind
     {
-        internal enum Doing { Wait, Go, Return }
+        internal enum Doing { Wait, Go, Return, GoEat, Eat }
         internal Doing Now = Doing.Wait;
         internal bool Grazing { get; private set; }
         internal float ReturnAt;         // when it next goes back
         internal bool AtJar;             // waiting exactly at its jar
         internal int Returns;            // how many times it has got there (for the test)
         Vector3 target, centre, stuckPos;
-        float until, stuckAt, waitFrom;
+        float until, stuckAt, waitFrom, hungryAt;
         bool fly, hoverThere, ghost;
         internal bool Ghost => ghost || Now == Doing.Return && homing; // passing through things, or on the exact last bit of the way home
         bool homing;
@@ -366,6 +445,24 @@ namespace PegasusMod
             var pos = p.transform.position;
             if (p.Home == Vector3.zero) p.Home = pos;
             if (Now != Doing.Return && Time.time >= ReturnAt) Begin(p, Doing.Return, p.Home);
+            // Going home comes first, and it never goes further from its jar to eat than it would anyway
+            if ((Now == Doing.Wait || Now == Doing.Go) && Time.time >= hungryAt)
+            {
+                hungryAt = Time.time + 1f;
+                if (Haynet.Wants(p, out var spot) && Vector3.Distance(spot, p.Home) <= Plugin.C.Wander.Value) { if (Vector3.Distance(pos, p.Home) <= Plugin.C.Wander.Value) centre = p.Home; Begin(p, Doing.GoEat, spot); }
+            }
+            if (Now == Doing.Eat)
+            {
+                Grazing = true;
+                p.Drive(Vector3.zero, 4f, 4f, dt);
+                if (Haynet.Net_ != null)
+                {
+                    var face = Flat(Haynet.Net_.transform.position - pos);
+                    if (face.sqrMagnitude > 0.05f) p.Yaw = Mathf.MoveTowardsAngle(p.Yaw, Quaternion.LookRotation(face).eulerAngles.y, 180f * dt);
+                }
+                if (Time.time >= until) { Haynet.Eat(p); Now = Doing.Wait; waitFrom = Time.time; until = Time.time + 4f; }
+                return;
+            }
 
             if (Now == Doing.Wait)
             {
@@ -393,10 +490,12 @@ namespace PegasusMod
                 }
                 return;
             }
-            if (Now == Doing.Go && (hoverThere ? left.magnitude < 2f : flat.magnitude < 1.5f && !p.Air || ghost && left.magnitude < 0.01f))
+            if ((Now == Doing.Go || Now == Doing.GoEat) && (hoverThere ? left.magnitude < 2f : flat.magnitude < 1.5f && !p.Air || ghost && left.magnitude < 0.01f))
             {
                 if (ghost && !hoverThere) { p.Air = false; p.Vel = Vector3.zero; } // it came down through something, right where it was going
-                Now = Doing.Wait; waitFrom = Time.time; until = Time.time + Random.Range(6f, 20f); ghost = false; corners = null;
+                bool eat = Now == Doing.GoEat;
+                Now = eat ? Doing.Eat : Doing.Wait; waitFrom = Time.time; ghost = false; corners = null;
+                until = Time.time + (eat ? Haynet.EatSeconds : Random.Range(6f, 20f));
                 return;
             }
 
@@ -423,7 +522,7 @@ namespace PegasusMod
                 // Up and over, then down when it's close. It never leaves the sphere around its centre.
                 float cruise = Mathf.Max(pos.y, target.y) + (far > 12f ? 3f : 0f);
                 cruise = Mathf.Min(cruise, target.y + 14f);
-                if (Now == Doing.Go)
+                if (Now != Doing.Return)
                 {
                     float r = Plugin.C.Wander.Value * 0.95f, across = Flat(pos - centre).magnitude;
                     cruise = Mathf.Min(cruise, centre.y + Mathf.Sqrt(Mathf.Max(0f, r * r - across * across)));

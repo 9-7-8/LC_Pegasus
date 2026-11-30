@@ -20,7 +20,7 @@ REPO="$(cd "$(dirname "$0")/.." && pwd)"
 mkdir -p "$BASE/BepInEx/plugins/Pegasus"
 rm -f "$BASE/BepInEx/plugins/Pegasus/Pegasus.dll"   # its old name, which would load as a second mod
 cp "$REPO/src/Pegasus/bin/Release/netstandard2.1/PegasusInAJar.dll" "$BASE/BepInEx/plugins/Pegasus/" || exit 2
-RND="$BASE/BepInEx/plugins/CompanyRnD"; EXTRA=""; TRIES=450
+RND="$BASE/BepInEx/plugins/CompanyRnD"; EXTRA=""; TRIES=520
 if [ "$1" = "rnd" ]; then
   R="$REPO/../lethal-company"; mkdir -p "$RND"
   cp "$R/src/CompanyRnD/bin/Release/netstandard2.1/CompanyRnD.dll" "$RND/" && cp "$R/unity-project/Build/companyrnd" "$RND/" || exit 2

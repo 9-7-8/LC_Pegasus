@@ -15,6 +15,11 @@
 
 There's no warning when the ship leaves without it.
 
+- **Its saddlebags go with it.** Empty ones stay on in its jar. If it's left behind, they're lost.
+- **Anything in its bags is dropped outdoors as the ship leaves, so it's lost,** even if the pegasus is put away automatically. At the Company with Company R&D, things left outside are normally kept, so these should be too. *Not confirmed.* **Unload before you go.**
+- **Hay left in the haynet always disappears.**
+- **A wild pegasus is gone** when the ship leaves, and so is a dead one.
+
 ## Putting pegasi away when you leave
 **The host can turn on `PutAwayWhenLeaving`, so fewer get left behind.** It's off by default. See [Settings](Settings.md). With it on, pegasi that are still outdoors when the ship leaves go into **empty jars in the ship**, one in each:
 - A pegasus's own empty jar comes first. Then the pegasi nearest the ship get any other empty jars.
@@ -29,7 +34,8 @@ There's no warning when the ship leaves without it.
 ## What else can happen
 | What happens | Your pegasus |
 |---|---|
-| You die while riding it | You come off. It lands and wanders, then goes back to its jar |
+| It dies | **It's gone for good.** Its saddlebags and everything in them drop where it died. See [Health and danger](Health-and-Danger.md) |
+| You die while riding it | You come off. It wanders, then goes back to its jar |
 | You die while carrying it in its jar | The game decides what happens to the jar. *Not confirmed* |
 | The whole crew dies | One outdoors is lost (unless `PutAwayWhenLeaving` puts it away), except at the Company with Company R&D. The game decides what happens to jars. *Not confirmed* |
 | You meet the quota | Nothing changes |
@@ -46,4 +52,4 @@ There's no warning when the ship leaves without it.
 *Not confirmed* means it depends on the game itself, and hasn't been tried.
 
 ## What it remembers
-Its **name, coat number and stamina**. Stamina doesn't change while it's in its jar or staying at the Company.
+Its **name, coat number, stamina, food, health and number of saddlebags**. Its stamina, food and health don't change while it's in its jar or staying at the Company.

@@ -21,17 +21,18 @@ namespace PegasusMod
         static Mesh mesh, jarGlass, jarLid;
         static Material eyes, glass, lid;
         static Texture2D wingTexture;
+        static Vector3[] bodyPoints; static int[] bodyBones;   // each point of its body, and the bone it follows most
         static System.Lazy<CoatMap> map;   // worked out once, off the main thread
 
 
-        static byte[] Resource(string name)
+        internal static byte[] Resource(string name)
         {
             using (var s = typeof(Model).Assembly.GetManifestResourceStream("Pegasus." + name))
             using (var m = new MemoryStream()) { s.CopyTo(m); return m.ToArray(); }
         }
 
-        static string Text(BinaryReader r) => Encoding.UTF8.GetString(r.ReadBytes(r.ReadByte()));
-        static Vector3 V3(BinaryReader r) => new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+        internal static string Text(BinaryReader r) => Encoding.UTF8.GetString(r.ReadBytes(r.ReadByte()));
+        internal static Vector3 V3(BinaryReader r) => new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
 
         internal static void Load()
         {
@@ -113,13 +114,21 @@ namespace PegasusMod
                 bones[i * 4] = w.boneIndex0; bones[i * 4 + 1] = w.boneIndex1; bones[i * 4 + 2] = w.boneIndex2; bones[i * 4 + 3] = w.boneIndex3;
                 share[i * 4] = w.weight0; share[i * 4 + 1] = w.weight1; share[i * 4 + 2] = w.weight2; share[i * 4 + 3] = w.weight3;
             }
+            bodyPoints = new Vector3[n]; bodyBones = new int[n];
+            for (int i = 0; i < n; i++)
+            {
+                bodyPoints[i] = verts[first + i];
+                int best = 0;
+                for (int k = 1; k < 4; k++) if (share[i * 4 + k] > share[i * 4 + best]) best = k;
+                bodyBones[i] = bones[i * 4 + best];
+            }
             var own = new int[tris.Length];
             for (int i = 0; i < own.Length; i++) own[i] = tris[i] - first;
             var names = Bones;
             map = new System.Lazy<CoatMap>(() => new CoatMap(pos, uv, bones, share, own, names));
         }
 
-        static Material Lit(string name, Color c, float smooth, Texture tex = null)
+        internal static Material Lit(string name, Color c, float smooth, Texture tex = null)
         {
             var m = new Material(Shader.Find("HDRP/Lit")) { name = name, hideFlags = HideFlags.HideAndDontSave };
             m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", smooth); m.SetFloat("_Metallic", 0f);
@@ -239,6 +248,31 @@ namespace PegasusMod
             return a;
         }
 
+        /// <summary>The bone that something hanging here should follow: the nearest part of its body that isn't a leg, so that it
+        /// doesn't swing. The place is from its resting pose, before Scale.</summary>
+        internal static int BoneNear(Vector3 at)
+        {
+            int best = 0; float near = float.MaxValue;
+            for (int i = 0; i < bodyPoints.Length; i++)
+            {
+                string bone = Bones[bodyBones[i]];
+                if (bone.StartsWith("b:Bone.") && int.TryParse(bone.Substring(7), out int n) && n >= 19) continue; // the legs
+                float d = (bodyPoints[i] - at).sqrMagnitude;
+                if (d < near) { near = d; best = bodyBones[i]; }
+            }
+            return best;
+        }
+
+        /// <summary>Hangs something from this bone, at this place in its resting pose (before Scale).</summary>
+        internal static void Hang(Transform thing, Transform[] bones, int bone, Vector3 at, Quaternion turn)
+        {
+            var m = bind[bone];
+            thing.SetParent(bones[bone], false);
+            thing.localPosition = m.MultiplyPoint3x4(at);
+            thing.localRotation = m.rotation * turn;
+            thing.localScale = m.lossyScale;
+        }
+
         /// <summary>The jar's mesh and materials, as one object under this one, this tall.</summary>
         internal static MeshRenderer BuildJar(Transform parent, float height, int layer)
         {
@@ -277,6 +311,34 @@ namespace PegasusMod
             Look = Model.Wear(Look, number);
             if (Look != null) Skin.sharedMaterials = Look.Materials;
             Skin.forceRenderingOff = Look == null;
+        }
+
+        internal float Phase => t;
+        /// <summary>Starts the clip it's playing again, if it has finished.</summary>
+        internal void Again() { if (now != null && !now.Loop && t >= 1f) t = 0f; }
+        readonly List<GameObject> bags = new List<GameObject>();
+        internal IReadOnlyList<GameObject> Bags => bags;
+
+        /// <summary>Shows this many saddlebags.</summary>
+        internal void SetBags(int count)
+        {
+            count = Mathf.Clamp(count, 0, Cargo.MostBags);
+            while (bags.Count > count) { Destroy(bags[bags.Count - 1]); bags.RemoveAt(bags.Count - 1); }
+            while (bags.Count < count)
+            {
+                var place = Cargo.BagPlaces[bags.Count / 2];
+                float side = bags.Count % 2 == 0 ? 1f : -1f;
+                var bag = new GameObject("Saddlebag") { layer = gameObject.layer };
+                var at = new Vector3(place.Out * side, place.Up, place.Forward) / Model.Scale;
+                var turn = Quaternion.AngleAxis(place.Tip * side, Vector3.forward) * Quaternion.AngleAxis(place.Turn * side, Vector3.up);
+                Model.Hang(bag.transform, Bones, Model.BoneNear(at), at, turn);
+                var middle = new GameObject("Middle").transform; // the model stands on its place, but it should be in the middle of it
+                middle.SetParent(bag.transform, false);
+                middle.localPosition = Vector3.down * (Cargo.BagTall / Model.Scale / 2f);
+                Shape.Bag.Build(middle, Cargo.BagTall / Model.Scale, gameObject.layer);
+                Shape.Bag.Paint(middle);
+                bags.Add(bag);
+            }
         }
 
         void Update() { if (Look != null && !Look.Ready) Look.Finish(); }

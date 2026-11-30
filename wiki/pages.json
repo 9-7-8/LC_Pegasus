@@ -15,58 +15,83 @@
    "id": null
   },
   {
+   "file": "Wild-Pegasi.md",
+   "title": "03 Wild Pegasi",
+   "id": null
+  },
+  {
    "file": "Riding-and-Flying.md",
-   "title": "03 Riding and Flying",
+   "title": "04 Riding and Flying",
+   "id": null
+  },
+  {
+   "file": "Food-and-Haynet.md",
+   "title": "05 Food and the Haynet",
+   "id": null
+  },
+  {
+   "file": "Health-and-Danger.md",
+   "title": "06 Health and Danger",
    "id": null
   },
   {
    "file": "Wandering-and-Scanning.md",
-   "title": "04 Wandering and Scanning",
+   "title": "07 Wandering and Scanning",
    "id": null
   },
   {
    "file": "What-You-Keep-and-Lose.md",
-   "title": "05 What You Keep and Lose",
+   "title": "08 What You Keep and Lose",
    "id": null
   },
   {
    "file": "Staying-at-the-Company.md",
-   "title": "06 Staying at the Company",
+   "title": "09 Staying at the Company",
    "id": null
   },
   {
    "file": "Playing-Together.md",
-   "title": "07 Playing Together",
+   "title": "10 Playing Together",
    "id": null
   },
   {
    "file": "Problems-and-Fixes.md",
-   "title": "08 Problems and Fixes",
+   "title": "11 Problems and Fixes",
    "id": null
   },
   {
    "file": "Settings.md",
-   "title": "09 Settings",
+   "title": "12 Settings",
    "id": null
   },
   {
    "file": "FAQ.md",
-   "title": "10 FAQ",
+   "title": "13 FAQ",
    "id": null
   },
   {
    "file": "Creature-Pegasus.md",
-   "title": "11 ature: Pegasus",
+   "title": "14 ature: Pegasus",
    "id": null
   },
   {
    "file": "Coats.md",
-   "title": "12 Coats",
+   "title": "15 Coats",
    "id": null
   },
   {
    "file": "Item-Pegasus-Jar.md",
-   "title": "13 m: Pegasus jar",
+   "title": "16 m: Pegasus jar",
+   "id": null
+  },
+  {
+   "file": "Item-Saddlebag.md",
+   "title": "17 Saddlebag",
+   "id": null
+  },
+  {
+   "file": "Item-Carrot.md",
+   "title": "18 Carrot",
    "id": null
   }
  ]

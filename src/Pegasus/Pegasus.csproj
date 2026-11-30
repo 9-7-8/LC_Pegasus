@@ -53,6 +53,11 @@
   <ItemGroup>
     <EmbeddedResource Include="Resources\pegasus.bytes" LogicalName="Pegasus.pegasus.bytes" />
     <EmbeddedResource Include="Resources\jar.bytes" LogicalName="Pegasus.jar.bytes" />
+    <EmbeddedResource Include="Resources\bag.bytes" LogicalName="Pegasus.bag.bytes" />
+    <EmbeddedResource Include="Resources\saddlebag_icon.png" LogicalName="Pegasus.saddlebag_icon.png" />
+    <EmbeddedResource Include="Resources\carrot_icon.png" LogicalName="Pegasus.carrot_icon.png" />
+    <EmbeddedResource Include="Resources\carrot.bytes" LogicalName="Pegasus.carrot.bytes" />
+    <EmbeddedResource Include="Resources\haynet.bytes" LogicalName="Pegasus.haynet.bytes" />
     <EmbeddedResource Include="Resources\wings.jpg" LogicalName="Pegasus.wings.jpg" />
   </ItemGroup>
 

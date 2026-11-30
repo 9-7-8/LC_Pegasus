@@ -41,8 +41,8 @@ namespace PegasusMod
 
         static IEnumerator Watchdog()
         {
-            yield return new WaitForSecondsRealtime(WithRnd ? 1500f : 780f);
-            if (!done) { Check($"finishes within {(WithRnd ? 25 : 13)} minutes", () => "still running"); Finish(); }
+            yield return new WaitForSecondsRealtime(WithRnd ? 1500f : 900f);
+            if (!done) { Check($"finishes within {(WithRnd ? 25 : 15)} minutes", () => "still running"); Finish(); }
         }
 
         /// <summary>Runs the steps (and any inside them), so an error ends the test with a result instead of hanging.</summary>
@@ -199,6 +199,9 @@ namespace PegasusMod
 
         static IEnumerator Run()
         {
+            // new jars are empty by default, but these tests need pegasi. And no wild ones can turn up by chance
+            Plugin.C.JarPrice.ConfigFile.SaveOnConfigSet = false; // only for this run, not in the profile's settings file
+            Plugin.C.FullJars.Value = true; Plugin.C.WildSafest.Value = Plugin.C.WildRiskiest.Value = 0f; Plugin.C.MoonChances.Value = "";
             PreInitSceneScript pre = null;
             yield return Until(() => (pre = Object.FindObjectOfType<PreInitSceneScript>()) != null, 60f);
             if (pre == null) { Check("launch screen", () => "never appeared"); yield break; }
@@ -301,11 +304,11 @@ namespace PegasusMod
 
             float run = me.movementSpeed * 2.25f;
             Note($"movementSpeed {me.movementSpeed:0.00}, so a running player goes {run:0.00} m/s; carryWeight {me.carryWeight:0.00}");
-            Check("with nothing carried, its top speed is a player's running speed", () => { float w = me.carryWeight; me.carryWeight = 1f; try { return Near(Riding.TopSpeed(me), run, 0.01f, "speed"); } finally { me.carryWeight = w; } });
+            Check("with nothing carried, its top speed is a player's running speed", () => { float w = me.carryWeight; me.carryWeight = 1f; try { return Near(Riding.TopSpeed(me, 0f), run, 0.01f, "speed"); } finally { me.carryWeight = w; } });
             Check("at 105 lb it's 80%, and at 200 lb it's about 68%", () =>
             {
                 float w = me.carryWeight;
-                try { me.carryWeight = 2f; float a = Riding.TopSpeed(me) / run; me.carryWeight = 1f + 200f / 105f; float b = Riding.TopSpeed(me) / run; return Near(a, 0.8f, 0.001f, "105 lb") ?? Near(b, 0.677f, 0.002f, "200 lb"); }
+                try { me.carryWeight = 2f; float a = Riding.TopSpeed(me, 0f) / run; me.carryWeight = 1f + 200f / 105f; float b = Riding.TopSpeed(me, 0f) / run; return Near(a, 0.8f, 0.001f, "105 lb") ?? Near(b, 0.677f, 0.002f, "200 lb"); }
                 finally { me.carryWeight = w; }
             });
 
@@ -351,10 +354,10 @@ namespace PegasusMod
             }
             keys.Look = air; keys.Move = Vector2.up;
             yield return Until(() => Mathf.Abs(Mathf.DeltaAngle(p.Yaw, air)) < 2f, 6f);
-            yield return Until(() => Flat(p.Vel) > Riding.TopSpeed(me) * 0.97f, 4f);
+            yield return Until(() => Flat(p.Vel) > Riding.TopSpeed(me, 0f) * 0.97f, 4f);
             float top = Flat(p.Vel);
-            Note($"flying with {best:0} m of room: {top:0.00} m/s, top speed {Riding.TopSpeed(me):0.00}");
-            Check("it reaches the same top speed in the air", () => Near(top, Riding.TopSpeed(me), 0.4f, "speed"));
+            Note($"flying with {best:0} m of room: {top:0.00} m/s, top speed {Riding.TopSpeed(me, 0f):0.00}");
+            Check("it reaches the same top speed in the air", () => Near(top, Riding.TopSpeed(me, 0f), 0.4f, "speed"));
             yield return Picture("07-fly", () => p.transform.position + Vector3.up * 1.4f, p.Yaw + 60f, 9f, 1f);
             me.transform.rotation = Quaternion.Euler(0f, p.Yaw, 0f); me.cameraUp = 0f; me.gameplayCamera.transform.localEulerAngles = Vector3.zero;
             yield return null;

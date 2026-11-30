@@ -5,20 +5,24 @@
 ## Riding
 | What's wrong | What to try |
 |---|---|
-| There's no "Ride : [E]" prompt | Get closer (about 4.5 m) and look at its body. Nothing else you can use can be in the way, and nobody can be riding it. The ship has to be landed and not leaving. It also needs to have been out for a moment, so your game knows about it |
+| There's no "Ride : [E]" prompt | Get closer (about 4.5 m) and look at its body. Nothing else you can use can be in the way, and nobody can be riding it. The ship has to be landed and not leaving. It also needs to have been out for a moment, so your game knows about it. It can't be ridden while it's too hungry, dying or dead. For a wild one, the prompt is "Jump on : [E]", and it doesn't show for 15 seconds after someone comes off |
 | "Land first" | You're too high to get off. Hold Crouch to go down |
 | It won't take off | It needs more than 10% stamina. Let it rest on the ground |
-| It's sinking and won't rise | It's out of stamina. It will glide down safely |
-| It's slow | You're carrying a lot. See [Riding and flying](Riding-and-Flying.md) |
+| It's sinking and won't rise | It's out of stamina or food, or it's dying. It will glide down safely |
+| It won't let you ride | It needs at least 2% food. See [Food and the haynet](Food-and-Haynet.md) |
+| It won't turn round | There isn't room. Push the other way to back out |
+| It's slow | You and its saddlebags are carrying a lot. See [Riding and flying](Riding-and-Flying.md) |
 | It turns back by itself | It's at the edge of where it can go, or at the height limit |
 | The keys aren't what you expect | Moving, Jump and Crouch use your game's own keys, and getting on and off uses Interact. The prompts always say E, even if you've changed it. The hint "Jump: take off / rise    Crouch: sink / land    E: get off" shows for 12 seconds after you get on |
-| You're standing on its back, or its head goes into a wall | Known problems. See the [FAQ](FAQ.md) |
+| Its wings or tail go into a wall | They don't stop at walls, but the rest of its body does |
+| A bag key does nothing | Look straight at the pegasus from close by, or ride it. Another mod may use the same key, so try changing `BagKey` or `UnloadKey` |
+| It won't go to the haynet | It only goes if it's below 90% food, nobody is riding it, and it's within 30 m. The net also has to be within 40 m of its jar |
 
 ## Your jar or pegasus
 | What's wrong | What to try |
 |---|---|
 | You can't open the jar | See the messages on [Pegasus jar](Item-Pegasus-Jar.md) |
-| Your new jar is empty | `NewJarsHaveAPegasus` might be off on the host's game, or it might still be loading. Wait a few seconds |
+| Your new jar is empty | New jars are empty now. [Tame a wild one](Wild-Pegasi.md), or the host can turn on `NewJarsHaveAPegasus` before you buy a jar |
 | You can't find your pegasus | Scan. If there's no label, it isn't out. If you left it on a moon, it's gone. See [What you keep and lose](What-You-Keep-and-Lose.md) |
 | A jar turned empty, and the log says "is already somewhere else, so this jar is empty" | The same pegasus was already outdoors or in another jar. There can only be one, so this jar was emptied. The pegasus isn't lost |
 
@@ -35,6 +39,7 @@ These are in `BepInEx/LogOutput.log`.
 | "Riders won't look like they're sitting, because some of their leg bones weren't found. These were:" | That player's body model isn't built like the game's own, so they'll look like they're standing on the pegasus. Riding still works. A mod that replaces player models could cause this |
 | "Couldn't load the saved pegasi" | The host couldn't read some or all of the saved details. Pegasi in jars may get new names and coats. **Stop playing and restore your backup** |
 | "Couldn't save the pegasi" | Changes to your pegasi may not be in the save |
+| "There's nowhere in the ship to unload the saddlebags" | The mod couldn't find a clear place on the ship's floor, so nothing was unloaded. Move some items, or take them out of the bags with the other key. A mod that changes the ship could cause this |
 | "Couldn't read a message" | Players' versions may not match |
 
 ## Reporting a problem

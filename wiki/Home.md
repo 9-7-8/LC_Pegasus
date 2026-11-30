@@ -2,7 +2,7 @@
 
 > **SPOILER WARNING.** This wiki explains everything in the mod. **If you'd rather find things out yourself, stop here.**
 
-Pegasus in a Jar gives you a pegasus to ride outdoors. It lives in a jar when you're not using it.
+Pegasus in a Jar gives you a pegasus to ride outdoors. Tame a wild one, keep it fed, give it saddlebags, and fly your scrap back to the ship. It lives in a jar when you're not using it.
 
 ![A pegasus gliding with its wings open](https://raw.githubusercontent.com/9-7-8/LC_PegasusInAJar/main/docs/wiki-images/gliding.jpg)
 
@@ -12,17 +12,22 @@ Pegasus in a Jar gives you a pegasus to ride outdoors. It lives in a jar when yo
 
 ## Pages
 - [Getting started](Getting-Started.md): your first ride.
+- [Wild pegasi](Wild-Pegasi.md): finding and taming one, and being thrown off.
 - [Pegasus jar](Item-Pegasus-Jar.md): letting your pegasus out and putting it back.
 - [Pegasus](Creature-Pegasus.md): its size, speed, names, and what it's doing.
 - [Coats](Coats.md): the colours and patterns they can have.
 - [Riding and flying](Riding-and-Flying.md): controls, speed, weight and stamina.
+- [Saddlebag](Item-Saddlebag.md): carrying more, and unloading it all at the ship.
+- [Food and the haynet](Food-and-Haynet.md): hunger, grazing and hay.
+- [Carrot](Item-Carrot.md): instant taming, and an emergency snack.
+- [Health and danger](Health-and-Danger.md): hits, lightning and dying.
 - [Wandering and scanning](Wandering-and-Scanning.md): what it does by itself, and how to find it.
 - [Staying at the Company](Staying-at-the-Company.md): what Company R&D adds.
 - [What you keep and lose](What-You-Keep-and-Lose.md): **read this before you leave a moon!**
 - [Playing together](Playing-Together.md): who can do what, and whose settings count.
 - [Problems and fixes](Problems-and-Fixes.md): messages, help, backups and reporting problems.
 - [Settings](Settings.md): every setting.
-- [FAQ](FAQ.md): quick answers, and what isn't made yet.
+- [FAQ](FAQ.md): quick answers.
 
 ## Before you play
 - Everyone in the lobby needs the mod, and the same version of it.

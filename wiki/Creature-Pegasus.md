@@ -2,9 +2,9 @@
 
 > **Spoilers:** this page explains how everything works.
 
-![A player riding a pegasus as it glides](https://raw.githubusercontent.com/9-7-8/LC_PegasusInAJar/main/docs/wiki-images/riding-in-game.jpg)
+![A player sitting on a pegasus](https://raw.githubusercontent.com/9-7-8/LC_PegasusInAJar/main/docs/wiki-images/riding-in-game.jpg)
 
-*Taken in the game (v81) by an automatic test of an older version, before coats and sitting were added. The horse is from [Pegasus](https://sketchfab.com/3d-models/pegasus-2e52fb6f83d145d09e8e32d57d24b404) by Erina eka syaharani, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed for this mod. See [CREDITS.md](https://github.com/9-7-8/LC_PegasusInAJar/blob/main/CREDITS.md) for the changes.*
+*Taken in the game (v81) by an automatic test. The horse is from [Pegasus](https://sketchfab.com/3d-models/pegasus-2e52fb6f83d145d09e8e32d57d24b404) by Erina eka syaharani, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed for this mod. See [CREDITS.md](https://github.com/9-7-8/LC_PegasusInAJar/blob/main/CREDITS.md) for the changes.*
 
 ![A pegasus standing with its wings folded](https://raw.githubusercontent.com/9-7-8/LC_PegasusInAJar/main/docs/wiki-images/wings-folded.jpg)
 
@@ -14,10 +14,11 @@
 
 | | |
 |---|---|
-| Where to get one | In a new [Pegasus jar](Item-Pegasus-Jar.md). There aren't any wild ones yet |
-| Is it dangerous? | No. It never attacks, and you can't be thrown off yet |
-| Can it be hurt? | Not yet |
-| Does it need feeding? | Not yet |
+| Where to get one | [Tame a wild one](Wild-Pegasi.md). If `NewJarsHaveAPegasus` is on, every new [jar](Item-Pegasus-Jar.md) has one too |
+| Is it dangerous? | It never attacks, but a wild one can throw you off, and the fall can kill you |
+| Can it be hurt? | Yes, and it can die. See [Health and danger](Health-and-Danger.md) |
+| Does it need feeding? | Yes. See [Food and the haynet](Food-and-Haynet.md) |
+| What can it carry? | Its rider, with everything they're carrying. Each of its [saddlebags](Item-Saddlebag.md) (up to 8) holds one more item |
 | Speed with a rider | A running player's speed, before weight. See [Riding and flying](Riding-and-Flying.md) |
 | Speed by itself | Walking: 1.5 m a second, or 6 if it's going home and still more than 8 m away. Flying: 6 m a second, or 9 if it's going home |
 | Upgrades | None |
@@ -30,12 +31,17 @@ That shape is the middle of its body, which is what it stands on. **Its head and
 | What you see | What it means |
 |---|---|
 | Standing | It isn't moving |
-| Head down, grazing | Nobody is riding it, and it has stopped for a few seconds. It's only for show |
+| Head down, grazing | Nobody is riding it, and it has stopped for a few seconds, or it's eating hay. It also gets food from grazing while it's walking or standing |
 | Walking | It's moving slower than 3.5 m a second on the ground |
 | Galloping | It's moving faster than that on the ground |
 | Flapping, with its legs hanging down | It's hovering, or moving slowly in the air |
 | Flapping, with its legs galloping | It's flying |
-| Wings held open | It's sinking quickly, or gliding down because it's out of stamina |
+| Wings held open | It's sinking quickly, or gliding down because it's out of stamina, out of food or dying |
+| Bucking | It's wild, and someone has jumped on |
+| Lying down | It's dead |
+
+## Sounds
+You can hear its wings, its hooves, and when it eats. It neighs when it's hurt, or when someone jumps on a wild one, and it snorts when it's tamed. They're all made with code. Monsters can't hear them, and each player can change their own `Volume`.
 
 ## Names and coats
 Each new pegasus gets one of these names. Names you already have aren't used again until every name has been taken:

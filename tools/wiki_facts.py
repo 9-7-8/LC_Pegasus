@@ -27,9 +27,9 @@ def settings(code):
     p = code["Plugin.cs"]
     sections = dict(re.findall(r'const string (\w) = "([^"]+)";', p))
     rows = []
-    for m in re.finditer(r'F\((\w), "(\w+)", ([\d.]+)f, [\d.]+f?, [\d.]+f?, "([^"]+)"\)|c\.Bind\((\w), "(\w+)", (\w+), (?:new ConfigDescription\()?"([^"]+)"', p):
+    for m in re.finditer(r'F\((\w), "(\w+)", ([\d.]+)f, [\d.]+f?, [\d.]+f?, "([^"]+)"\)|c\.Bind\((\w), "(\w+)", (""|[\w.]+), (?:new ConfigDescription\()?"([^"]+)"', p):
         a = m.groups(); a = a[:4] if a[0] else a[4:]
-        rows.append((sections[a[0]], *a[1:]))
+        rows.append((sections[a[0]], a[1], "(empty)" if a[2] == '""' else a[2].replace("Key.", ""), a[3]))
     made = len(re.findall(r"= (?:F\(|c\.Bind\()", p))
     assert rows and len(rows) == made, f"read {len(rows)} settings, but the code makes {made}"
     return rows
@@ -40,7 +40,7 @@ def found(code):
     text = "\n".join(code.values())
     say = set(re.findall(r'Hud\.Say\("([^"]+)"\)', text))
     assert len(re.findall(r"Hud\.Say\(", text)) == text.count('Hud.Say("'), "a message isn't plain text, so this script can't read it"
-    prompts = set(re.findall(r'\bTip = "([^"]+)"', text)) | set(x for g in re.findall(r"toolTips = new\[\] \{([^}]+)\}", text) for x in re.findall(r'"([^"]+)"', g)) | set(re.findall(r'"(Jump: [^"]+)"', text))
+    prompts = set(re.findall(r'\b\w*Tip = "([^"]+)"', text)) | set(x for g in re.findall(r"toolTips = new\[\] \{([^}]+)\}", text) for x in re.findall(r'"([^"]+)"', g)) | set(re.findall(r'"(Jump: [^"]+)"', text))
     warnings = set(re.sub(r"\{[^{}]*\}", "*", w) for w in re.findall(r'LogWarning\(\$?"([^"]+)"', text))
     return {"settings": {r[1] for r in settings(code)}, "messages": say, "prompts": prompts, "warnings": warnings,
             "items": set(re.findall(r'\.itemName = "([^"]+)"', text)), "creatures": {n for n in re.findall(r'CreateNetworkPrefab\("Pegasus_(\w+)"\)', text)} - {"Jar"}}
@@ -59,7 +59,7 @@ def facts(code):
     num = {k: one(code, f, p) for k, (f, p) in {
         "reach": ("Jar.cs", r"Reach = ([\d.]+)f"), "item": ("Jar.cs", r"Item\.weight = ([\d.]+)f"), "ahead": ("Net.cs", r"ahead \* ([\d.]+)f"),
         "edge": ("Pegasus.cs", r"Edge = ([\d.]+)f"), "graze": ("Pegasus.cs", r"waitFrom \+ ([\d.]+)f"), "scan": ("Hud.cs", r"ScanUntil = Time\.time \+ ([\d.]+)f"),
-        "takeoff": ("Riding.cs", r"k\.Up && p\.Stamina > ([\d.]+)f"), "sink": ("Riding.cs", r"want\.y = -([\d.]+)f"),
+        "takeoff": ("Riding.cs", r"k\.Up && !down && p\.Stamina > ([\d.]+)f"), "sink": ("Riding.cs", r"want\.y = -([\d.]+)f"),
         "off": ("Riding.cs", r"Ground\(p\.transform\.position, 0\.5f, ([\d.]+)f"), "radius": ("Pegasus.cs", r"Radius = ([\d.]+)f"),
         "tall": ("Pegasus.cs", r"float Radius = [\d.]+f, Tall = ([\d.]+)f"), "ridden": ("Pegasus.cs", r"TallRidden = ([\d.]+)f"), "step": ("Pegasus.cs", r"StepUp = ([\d.]+)f"),
     }.items()}
@@ -80,6 +80,31 @@ def facts(code):
         (PEG, f"| Collision shape | {2 * num['radius']:g} m wide and {num['tall']:g} m tall ({num['ridden']:g} m with a rider) |"),
         (PEG, f"| Steps it can walk up | Up to about {num['step']:g} m |"),
     ]
+    f = lambda file, p: one(code, file, p)
+    BAG, CAR, HAY, WILD, HP = "Item-Saddlebag.md", "Item-Carrot.md", "Food-and-Haynet.md", "Wild-Pegasi.md", "Health-and-Danger.md"
+    bagweight = f("Goods.cs", r'"Saddlebag"; i\.weight = ([\d.]+)f')
+    ride, heavy = float(s["RidingHunger"]), f("Care.cs", r"HeavyPounds = ([\d.]+)f")
+    most, ship, reach = f("Cargo.cs", r"MostBags = (\d+)"), f("Cargo.cs", r"ShipNear = ([\d.]+)f"), f("Goods.cs", r"Reach = ([\d.]+)f")
+    out += [
+        (BAG, f"| Price | {s['SaddlebagPrice']} credits each, so {int(s['SaddlebagPrice']) * most:g} for all {most:g} |"), (BAG, f"can wear up to {most:g}"),
+        (BAG, f"| Weight | {round((bagweight - 1) * 105)} lb while"), (BAG, f"within {reach:g} m of a tame pegasus"),
+        (BAG, f"within {ship:g} m of the ship"), (BAG, f"more than {ship:g} m from the ship"), (BAG, f"within about {f('Cargo.cs', r'Near = ([0-9.]+)f;      //'):g} m"),
+        (BAG, f"| {s['BagKey']}, while holding"), (BAG, f"| {s['UnloadKey']} ("), ("Getting-Started.md", f"({s['SaddlebagPrice']} credits each)"),
+        (CAR, f"| Price | {s['CarrotPrice']} credits |"), ("Getting-Started.md", f"({s['CarrotPrice']} credits)"), (CAR, f"it gets {n('CarrotFood')}% food"), (CAR, f"within {reach:g} m of a pegasus"),
+        (HAY, f"with no weight | Loses {ride:g}% a minute"), (HAY, f"with {heavy:g} lb"), (HAY, f"Loses {ride * 2:g}% a minute"), (HAY, f"Gains {n('GrazingPerTrip')}% over a whole trip"),
+        (HAY, f"| Loses {n('IdleHunger')}% a minute |"), (HAY, f"It costs {s['HayPrice']} credits"), (HAY, f"at least {f('Riding.cs', r'LeastFood = ([0-9.]+)f'):.0%}"),
+        (HAY, f"below {f('Care.cs', r'p.Data.Food < ([0-9.]+)f && sor'):.0%} food, within {f('Care.cs', r'Near = ([0-9.]+)f, EatSeconds'):g} m"),
+        (HAY, f"its {n('Distance')} m wandering distance"), (HAY, f"about {f('Care.cs', r'EatSeconds = ([0-9.]+)f'):g} second,"),
+        (WILD, f"| D | {n('ChanceOnSafestMoons')}% |"), (WILD, f"| S+++ | {n('ChanceOnRiskiestMoons')}% |"),
+        (WILD, f"climbs {n('ThrowHeightAtLeast')} to {n('ThrowHeightAtMost')} m"), (WILD, f"first try has a {n('TameChance')}% chance"), (WILD, f"goes up by {n('TameChanceAfterEachThrow')}%"),
+        (WILD, f"bucks for about {f('Wild.cs', r'BuckSeconds = ([0-9.]+)f'):g} seconds"), (WILD, f"less than about {f('Wild.cs', r'BailHeight = ([0-9.]+)f'):g} m up"),
+        (WILD, f"it needs {f('Wild.cs', r'Rest = ([0-9.]+)f'):g} seconds"),
+        (HP, f"| Lightning strikes it | It loses {n('LightningDamage')}% |"), (HP, f"**It heals {n('HealingPerMinute')}% a minute**"),
+    ]
+    low, high = float(s["ChanceOnSafestMoons"]), float(s["ChanceOnRiskiestMoons"])
+    for i, risk in enumerate(("C", "B", "A", "S", "S+", "S++"), 1):
+        out.append((WILD, f"| {risk} | {low + (high - low) * i / 7:.1f}% |"))
+    out.append((WILD, f"| Anything else | {(low + high) / 2:g}% |"))
     for lb in (0, 105, 200, 300):
         out.append(("Riding-and-Flying.md", f"| {lb} lb | {100 / (1 + per * lb / 105):.0f}% | {100 / (1 + lb / 105):.0f}% |"))
     names = re.search(r"static readonly string\[\] names = \{([^}]+)\}", code["Net.cs"]).group(1)
@@ -149,7 +174,7 @@ def selftest(code, wiki, cover):
         "a changed default": change("code", "Plugin.cs", '"FlyingSeconds", 90f', '"FlyingSeconds", 80f'),
         "a changed fixed number": change("code", "Jar.cs", "Reach = 6f", "Reach = 7f"),
         "a new message": change("code", "Jar.cs", 'Hud.Say("Get off first");', 'Hud.Say("Get off first"); Hud.Say("Something new");'),
-        "a new item": change("code", "Jar.cs", 'Item.itemName = "Pegasus jar";', 'Item.itemName = "Pegasus jar"; X.itemName = "Carrot";'),
+        "a new item": change("code", "Jar.cs", 'Item.itemName = "Pegasus jar";', 'Item.itemName = "Pegasus jar"; X.itemName = "Horseshoe";'),
         "a new creature": change("code", "Pegasus.cs", 'CreateNetworkPrefab("Pegasus_Pegasus")', 'CreateNetworkPrefab("Pegasus_Pegasus"); Y("x"); CreateNetworkPrefab("Pegasus_Foal")'),
         "a changed coat chance": change("code", "Coat.cs", "w < 0.68", "w < 0.71"),
         "a coat chance changed on its page": change("wiki", "Coats.md", "of its own colour. It can cover part of the body, or nearly all of it | 8% |", "of its own colour. It can cover part of the body, or nearly all of it | 9% |"),

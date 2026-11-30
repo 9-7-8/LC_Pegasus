@@ -6,7 +6,9 @@ With [Company R&D](https://github.com/9-7-8/company-rnd), things you leave at th
 
 - **Left outdoors:** it's waiting when you come back, exactly where its home was. Each empty jar remembers which pegasus it belongs to, so several can stay and each has its own jar.
 - **Left in a jar:** Company R&D keeps the jar, and this mod keeps that pegasus's details.
-- **While you're away:** nothing about it changes.
+- **While you're away:** nothing about it changes. It doesn't get hungry or heal.
+- **While you're there:** it can't graze, and slowly gets hungry when it's out of its jar. The [haynet](Food-and-Haynet.md) works.
+- **Saddlebags:** they stay on. Anything inside is put on the ground as the ship leaves, so Company R&D should keep it like anything else left there. *Not confirmed.*
 - **If you take the empty jar with you:** it stays at its last home spot. Any empty jar can pick it up.
 - **If you're fired:** Company R&D's `KeepScrap` setting decides whether they stay. It's on by default. This hasn't been tested.
 

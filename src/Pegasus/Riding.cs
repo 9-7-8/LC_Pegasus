@@ -19,10 +19,10 @@ namespace PegasusMod
         /// <summary>How fast a player runs when they aren't carrying anything (m/s): their own speed times the game's running multiplier.</summary>
         internal static float RunSpeed(PlayerControllerB p) => (p != null ? p.movementSpeed : 4.6f) * 2.25f * Plugin.C.Speed.Value;
 
-        /// <summary>The same, slowed by what they're carrying. The game's carryWeight is 1 with nothing and 2 at 105 lb.</summary>
-        internal static float TopSpeed(PlayerControllerB p) => RunSpeed(p) / (1f + Plugin.C.WeightEffect.Value * Mathf.Max(0f, p.carryWeight - 1f));
+        /// <summary>The same, slowed by what they're carrying and what's in its bags (see Cargo.Extra). The game's carryWeight is 1 with nothing and 2 at 105 lb.</summary>
+        internal static float TopSpeed(PlayerControllerB p, float bags) => RunSpeed(p) / (1f + Plugin.C.WeightEffect.Value * (Mathf.Max(0f, p.carryWeight - 1f) + bags));
 
-        static bool Busy(PlayerControllerB p) => p.isTypingChat || p.inTerminalMenu || p.quickMenuManager != null && p.quickMenuManager.isMenuOpen;
+        internal static bool Busy(PlayerControllerB p) => p.isTypingChat || p.inTerminalMenu || p.quickMenuManager != null && p.quickMenuManager.isMenuOpen;
 
         static Keys Read(PlayerControllerB p)
         {
@@ -41,7 +41,7 @@ namespace PegasusMod
             var player = p.RiderPlayer;
             var c = Plugin.C;
             var k = Read(player);
-            float top = TopSpeed(player), full = Mathf.Max(0.1f, RunSpeed(player));
+            float top = TopSpeed(player, Cargo.Extra(p)), full = Mathf.Max(0.1f, RunSpeed(player));
             float faster = full / c.StartTime.Value, slower = full / (p.Air ? c.AirStop.Value : c.GroundStop.Value);
 
             var want = Vector3.zero;
@@ -56,12 +56,13 @@ namespace PegasusMod
                 // No room to turn: it steps sideways or backwards out of there instead
                 if (!turned && off > 30f) want = Quaternion.Euler(0f, way, 0f) * Vector3.forward * Mathf.Min(1.5f, top);
             }
+            bool down = p.Stamina <= 0f || p.Dying || p.Data != null && p.Data.Food <= 0f;
             if (p.Air)
             {
-                if (p.Stamina <= 0f) want.y = -4f;             // too tired: it glides down, and can still be steered
+                if (down) want.y = -4f;             // too tired, hungry or hurt: it glides down, and can still be steered
                 else if (k.Up != k.Down) want.y = (k.Up ? 1f : -1f) * top * c.Climb.Value;
             }
-            else if (k.Up && p.Stamina > 0.1f) p.TakeOff(4f);
+            else if (k.Up && !down && p.Stamina > 0.1f) p.TakeOff(4f);
             p.Drive(want, faster, slower, dt);
         }
 
@@ -168,18 +169,22 @@ namespace PegasusMod
 
         internal static bool LowEnough(Pegasus p) => !p.Air || Pegasus.Ground(p.transform.position, 0.5f, 3f, out _);
 
+        internal const float LeastFood = 0.02f; // it has to have at least this much to let you on, so it doesn't keep changing its mind
+        internal static bool Hungry(Pegasus x) => x.Data != null && !x.Data.Wild && x.Data.Food < LeastFood;
+
         internal static bool CanMount(PlayerControllerB p, Pegasus x) =>
-            x.Known && x.Rider < 0 && !p.isPlayerDead && !p.isInsideFactory && !p.isInHangarShipRoom && p.inAnimationWithEnemy == null && !p.inSpecialInteractAnimation
+            x.Known && x.Data != null && !x.Dead && !x.Dying && !Hungry(x) && Time.time >= x.RestUntil && x.Rider < 0 && !p.isPlayerDead && !p.isInsideFactory && !p.isInHangarShipRoom && p.inAnimationWithEnemy == null && !p.inSpecialInteractAnimation
             && !p.isClimbingLadder && Pegasus.RiddenBy(p) == null && StartOfRound.Instance.shipHasLanded && !StartOfRound.Instance.shipIsLeaving;
 
         /// <summary>The pegasus this player is looking at from close by, if there's nothing else there to use.</summary>
         internal static Pegasus LookedAt(PlayerControllerB p)
         {
-            if (p.hoveringOverTrigger != null || p.cursorTip != null && !string.IsNullOrEmpty(p.cursorTip.text) && p.cursorTip.text != Tip) return null;
+            if (p.hoveringOverTrigger != null || p.cursorTip != null && !string.IsNullOrEmpty(p.cursorTip.text) && p.cursorTip.text != shown) return null;
             var cam = p.gameplayCamera.transform;
             Pegasus best = null; float bestFar = 4.5f;
             foreach (var x in Pegasus.All)
             {
+                if (x.Dead) continue;
                 // The nearest point of its body to the middle of the view
                 var body = x.transform.position + Vector3.up * 1.4f;
                 var to = body - cam.position;
@@ -191,7 +196,12 @@ namespace PegasusMod
             }
             return best;
         }
-        internal const string Tip = "Ride : [E]";
+        internal const string Tip = "Ride : [E]", WildTip = "Jump on : [E]";
+        static string shown; // the prompt we last showed, so it doesn't count as something else to use
+
+        /// <summary>Everything this player can do with the pegasus they're looking at.</summary>
+        static string Prompt(PlayerControllerB p, Pegasus x) => ((CanMount(p, x) ? x.Data.Wild ? WildTip : Tip : "") + Cargo.Tips(p, x)).TrimStart('\n');
+
 
         [HarmonyPatch(typeof(PlayerControllerB))]
         internal static class Patches
@@ -234,12 +244,19 @@ namespace PegasusMod
                 var riding = Pegasus.RiddenBy(__instance);
                 if (riding != null)
                 {
-                    if (LowEnough(riding)) Net.Act("off", riding.Id);
+                    if (riding.Break != Breaking.No) { if (Wild.CanBail(riding)) Net.Act("bail", riding.Id); else Hud.Say("It's too high to jump off now"); }
+                    else if (LowEnough(riding)) Net.Act("off", riding.Id);
                     else Hud.Say("Land first");
                     return false;
                 }
                 var x = LookedAt(__instance);
-                if (x == null || !CanMount(__instance, x)) return true;
+                if (x == null) return true;
+                if (!CanMount(__instance, x))
+                {
+                    if (x.Rider < 0 && Hungry(x)) Hud.Say("It's too hungry to be ridden");
+                    else if (x.Rider < 0 && Time.time < x.RestUntil) Hud.Say("Give it a moment to calm down");
+                    return true;
+                }
                 Net.Act("ride", x.Id);
                 return false;
             }
@@ -250,7 +267,8 @@ namespace PegasusMod
                 if (!Me(__instance) || Pegasus.All.Count == 0 || __instance.cursorTip == null || __instance.isGrabbingObjectAnimation) return;
                 if (!string.IsNullOrEmpty(__instance.cursorTip.text)) return;
                 var x = LookedAt(__instance);
-                if (x != null && CanMount(__instance, x)) __instance.cursorTip.text = Tip;
+                string text = x != null ? Prompt(__instance, x) : "";
+                if (text.Length > 0) __instance.cursorTip.text = shown = text;
             }
 
             /// <summary>Something else moved the player (like the ship's teleporter), so they're not riding any more.</summary>

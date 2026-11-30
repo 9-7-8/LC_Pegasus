@@ -18,6 +18,9 @@ namespace PegasusMod
         public string Name;
         public int Coat;        // all its colours come from this (see Coat.cs), so it must never change
         public float Stamina = 1f;
+        public float Food = 1f, Health = 1f; // see Care
+        public int Bags;        // how many saddlebags it has on
+        public bool Wild; public int Tries;  // not tamed yet, and how many tries have failed (see Wild)
         public bool Stays;      // it's waiting outdoors at the Company (see CompanyStay)
         public bool Kept;       // it's in a jar that Company R&D is keeping at the Company
         public float X, Y, Z, Yaw; // where it's waiting
@@ -72,8 +75,12 @@ namespace PegasusMod
     /// <summary>Messages between the host and the other players.</summary>
     internal static class Net
     {
-        class Msg { public string What; public ulong Id, Other; public int Rider = -1, Peg; public PegData Data; }
-        const string MAct = "Pegasus.Act", MInfo = "Pegasus.Info", MJar = "Pegasus.Jar", MState = "Pegasus.State", MAway = "Pegasus.Away";
+        class Msg
+        {
+            public string What; public ulong Id, Other; public int Rider = -1, Peg, By = -1; public PegData Data;
+            public ulong[] Bagged; public List<Cargo.Drop> Drops; public bool Dead, Dying, Fall; public Breaking Break; public float BreakTop, RestFor;
+        }
+        const string MAct = "Pegasus.Act", MInfo = "Pegasus.Info", MJar = "Pegasus.Jar", MState = "Pegasus.State", MAway = "Pegasus.Away", MCare = "Pegasus.Care", MHay = "Pegasus.Hay";
 
         static NetworkManager NM => NetworkManager.Singleton;
         internal static bool IsHost => NM != null && NM.IsServer;
@@ -85,7 +92,7 @@ namespace PegasusMod
         {
             var cm = NM?.CustomMessagingManager;
             if (cm == null) return;
-            foreach (var n in new[] { MAct, MInfo, MJar, MState, MAway }) cm.UnregisterNamedMessageHandler(n);
+            foreach (var n in new[] { MAct, MInfo, MJar, MState, MAway, MCare, MHay }) cm.UnregisterNamedMessageHandler(n);
             cm.RegisterNamedMessageHandler(MAct, (who, r) =>
             {
                 if (!IsHost) return;
@@ -97,13 +104,32 @@ namespace PegasusMod
                 if (IsHost || who != NetworkManager.ServerClientId) return;
                 var m = Read(r); var p = m == null ? null : Find<Pegasus>(m.Id);
                 if (p == null) return; // not here yet: it asks once it is
-                p.Known = true; p.Data = m.Data; p.SetRider(m.Rider);
+                p.Known = true; p.Data = m.Data;
+                p.Dying = m.Dying; p.RestUntil = Time.time + m.RestFor;
+                p.SetBreak(m.Break, m.BreakTop);
+                p.Fall = m.Fall; p.SetRider(m.Rider); p.Fall = false;
+                p.Dead = m.Dead;
+                p.Bagged.Clear(); if (m.Bagged != null) p.Bagged.AddRange(m.Bagged);
+                var players = StartOfRound.Instance.allPlayerScripts;
+                Cargo.Apply(p, m.Drops, m.By >= 0 && m.By < players.Length ? players[m.By] : null);
             });
             cm.RegisterNamedMessageHandler(MJar, (who, r) =>
             {
                 if (IsHost || who != NetworkManager.ServerClientId) return;
                 var m = Read(r);
                 if (m != null) Find<Jar>(m.Id)?.Set(m.Peg, m.Data);
+            });
+            cm.RegisterNamedMessageHandler(MCare, (who, r) =>
+            {
+                if (IsHost || who != NetworkManager.ServerClientId) return;
+                r.ReadValueSafe(out ulong id); r.ReadValueSafe(out float food); r.ReadValueSafe(out float health);
+                var p = Find<Pegasus>(id);
+                if (p?.Data != null) { p.Data.Food = food; p.Data.Health = health; }
+            });
+            cm.RegisterNamedMessageHandler(MHay, (who, r) =>
+            {
+                if (IsHost || who != NetworkManager.ServerClientId) return;
+                r.ReadValueSafe(out float hay); Haynet.Set(hay);
             });
             cm.RegisterNamedMessageHandler(MAway, (who, r) => { if (!IsHost && who == NetworkManager.ServerClientId) SayPutAway(); });
             cm.RegisterNamedMessageHandler(MState, (who, r) =>
@@ -152,8 +178,39 @@ namespace PegasusMod
             if (IsHost) Do(m, NM.LocalClientId); else Send(MAct, m, NetworkManager.ServerClientId);
         }
 
-        internal static void SendInfo(Pegasus p) { foreach (var c in Others.ToList()) SendInfo(p, c); }
-        static void SendInfo(Pegasus p, ulong to) => Send(MInfo, new Msg { Id = p.Id, Rider = p.Rider, Data = p.Data }, to);
+        /// <summary>Tells everyone about a pegasus. "drops" is what's just been taken out of its bags, and who did it.</summary>
+        internal static void SendInfo(Pegasus p, List<Cargo.Drop> drops = null, PlayerControllerB by = null)
+        {
+            if (p.Net_ == null || !p.Net_.IsSpawned) return;
+            foreach (var c in Others.ToList()) SendInfoTo(p, c, drops, by);
+        }
+
+        static void SendInfoTo(Pegasus p, ulong to, List<Cargo.Drop> drops = null, PlayerControllerB by = null) => Send(MInfo, new Msg
+        {
+            Id = p.Id, Rider = p.Rider, Data = p.Data, Dead = p.Dead, Dying = p.Dying, Fall = p.Fall, Break = p.Break, BreakTop = p.BreakTop,
+            RestFor = Mathf.Max(0f, p.RestUntil - Time.time), Bagged = p.Bagged.ToArray(), Drops = drops, By = by != null ? (int)by.playerClientId : -1,
+        }, to);
+
+        internal static void SendCare(Pegasus p)
+        {
+            if (p.Data == null) return;
+            foreach (var c in Others.ToList())
+                using (var w = new FastBufferWriter(32, Allocator.Temp))
+                {
+                    w.WriteValueSafe(p.Id); w.WriteValueSafe(p.Data.Food); w.WriteValueSafe(p.Data.Health);
+                    NM.CustomMessagingManager.SendNamedMessage(MCare, c, w, NetworkDelivery.ReliableSequenced);
+                }
+        }
+
+        internal static void SendHay() { foreach (var c in Others.ToList()) SendHay(c); }
+        static void SendHay(ulong to)
+        {
+            using (var w = new FastBufferWriter(8, Allocator.Temp))
+            {
+                w.WriteValueSafe(Haynet.Hay);
+                NM.CustomMessagingManager.SendNamedMessage(MHay, to, w, NetworkDelivery.ReliableSequenced);
+            }
+        }
 
         internal static void SendJar(Jar j) { foreach (var c in Others.ToList()) SendJar(j, c); }
         static void SendJar(Jar j, ulong to) => Send(MJar, new Msg { Id = j.NetworkObjectId, Peg = j.Peg, Data = j.Peg > 0 ? Store.Get(j.Peg) : null }, to);
@@ -183,17 +240,46 @@ namespace PegasusMod
         // ---------------- what the host does ----------------
         static void Do(Msg m, ulong who)
         {
-            var player = StartOfRound.Instance.allPlayerScripts.FirstOrDefault(x => x.isPlayerControlled && x.actualClientId == who);
+            // a hit can kill its rider before we hear about it, so dead players count too
+            var player = StartOfRound.Instance.allPlayerScripts.FirstOrDefault(x => (x.isPlayerControlled || x.isPlayerDead) && x.actualClientId == who);
             var p = Find<Pegasus>(m.Id);
             var jar = Find<Jar>(m.Id);
             switch (m.What)
             {
-                case "ask": if (p != null && p.Known) SendInfo(p, who); break;
-                case "askjar": if (jar != null && jar.Peg != 0) SendJar(jar, who); break;
+                case "ask": if (p != null && p.Known) { SendInfoTo(p, who); SendHay(who); } break;
+                case "askjar": if (jar != null && jar.Peg != 0) { SendJar(jar, who); SendHay(who); } break;
                 case "ride":
                     if (p == null || player == null || !Riding.CanMount(player, p) || Vector3.Distance(player.transform.position, p.transform.position) > 8f) break;
+                    if (p.Data.Wild) { Wild.JumpedOn(p, player, UnityEngine.Random.value); break; }
                     p.SetRider((int)player.playerClientId); SendInfo(p);
                     break;
+                case "bail": if (p != null && player != null && p.RiderPlayer == player && Wild.CanBail(p)) Wild.OffInTheAir(p, false); break;
+                case "thrown": if (p != null && player != null && p.RiderPlayer == player && p.Break == Breaking.Throws) Wild.OffInTheAir(p, true); break;
+                case "hurt":
+                    // the hit may have killed them, so they may not be riding it any more
+                    if (p == null || player == null) break;
+                    int n = (int)player.playerClientId;
+                    if (p.Rider == n || p.LastRider == n && Time.time < p.LastRiderAt + 3f) Care.Hurt(p, Math.Min(m.Other, 100UL) / 100f);
+                    break;
+                case "load": if (p != null) Cargo.Load(p, Find<GrabbableObject>(m.Other), player); break;
+                case "takeout": if (p != null) Cargo.TakeOut(p, player); break;
+                case "unload": if (p != null) Cargo.Unload(p, player); break;
+                case "fit":
+                    Goods.Spend(Find<Saddlebag>(m.Other), p, player, () =>
+                    {
+                        if (p.Data.Wild || p.Dying || p.Data.Bags >= Cargo.MostBags) return false;
+                        p.Data.Bags++; return true;
+                    });
+                    break;
+                case "feed":
+                    Goods.Spend(Find<Carrot>(m.Other), p, player, () =>
+                    {
+                        if (p.Data.Wild) { Wild.Tame(p); return true; }
+                        if (p.Data.Food >= 0.995f) return false;
+                        p.Data.Food = Mathf.Clamp01(p.Data.Food + Plugin.C.CarrotFood.Value / 100f); return true;
+                    });
+                    break;
+                case "hay": if (player != null) Haynet.Buy(); break;
                 case "off":
                     if (p != null && p.Rider >= 0 && player != null && p.RiderPlayer == player) { p.SetRider(-1); }
                     if (p != null) SendInfo(p);
@@ -231,13 +317,14 @@ namespace PegasusMod
 
         static void Close(Jar jar, Pegasus p, PlayerControllerB player)
         {
-            if (jar.Peg > 0 || p == null || p.Rider >= 0 || p.Data == null || Vector3.Distance(p.transform.position, player.transform.position) > Jar.Reach + 3f) return;
+            if (jar.Peg > 0 || p == null || p.Rider >= 0 || p.Data == null || p.Data.Wild || p.Dead || p.Dying || p.Bagged.Count > 0 || player.isPlayerDead || Vector3.Distance(p.transform.position, player.transform.position) > Jar.Reach + 3f) return;
             PutIn(jar, p);
         }
 
         /// <summary>Host: this pegasus goes into this jar.</summary>
         static void PutIn(Jar jar, Pegasus p)
         {
+            Cargo.DropAll(p); // only as the ship leaves: otherwise its bags have to be empty first
             p.Data.Stamina = p.Stamina; p.Data.Stays = p.Data.Kept = false;
             foreach (var j in Object.FindObjectsOfType<Jar>()) if (j == jar || j.HomeOf == p.Data.Id) j.HomeOf = 0;
             jar.Set(p.Data.Id, p.Data); SendJar(jar);
@@ -255,7 +342,7 @@ namespace PegasusMod
             var jars = Object.FindObjectsOfType<Jar>().Where(j => j.Peg == -1 && j.IsSpawned && j.isInShipRoom && !j.deactivated).ToList();
             var ship = StartOfRound.Instance.elevatorTransform.position;
             int done = 0;
-            foreach (var p in Pegasus.All.Where(p => p != null && p.Data != null && p.Net_ != null && p.Net_.IsSpawned)
+            foreach (var p in Pegasus.All.Where(p => p != null && p.Data != null && !p.Data.Wild && !p.Dead && !p.Dying && p.Net_ != null && p.Net_.IsSpawned)
                 .OrderByDescending(p => jars.Any(j => j.HomeOf == p.Data.Id)).ThenBy(p => Vector3.Distance(p.transform.position, ship)).ToList())
             {
                 var jar = jars.FirstOrDefault(j => j.HomeOf == p.Data.Id) ?? jars.OrderBy(j => j.HomeOf == 0 ? 0 : 1).FirstOrDefault();
@@ -288,6 +375,7 @@ namespace PegasusMod
                 if (p == null || p.Net_ == null || !p.Net_.IsSpawned) continue;
                 Plugin.Log.LogInfo($"{p.Data?.Name} {(keeps ? "is staying at the Company" : "was left behind")}");
                 if (p.Rider >= 0) { p.SetRider(-1); SendInfo(p); }
+                Cargo.DropAll(p);
                 if (p.Data != null && !keeps) Store.All.Remove(p.Data.Id);
                 p.Net_.Despawn(true);
             }
@@ -301,13 +389,13 @@ namespace PegasusMod
         static void Early() { Pegasus.All.Clear(); if (Net.IsHost) Store.Load(); } // before the ship's items load
 
         [HarmonyPatch(typeof(StartOfRound), "Start"), HarmonyPostfix]
-        static void Begin() { Net.Init(); Jar.Borrow(); }
+        static void Begin() { Net.Init(); Jar.Borrow(); Haynet.Make(); }
 
         [HarmonyPatch(typeof(StartOfRound), "OnShipLandedMiscEvents"), HarmonyPostfix]
-        static void Landed() => Area.Work();
+        static void Landed() { Area.Work(); Wild.Landed(); }
 
         [HarmonyPatch(typeof(StartOfRound), "ShipHasLeft"), HarmonyPostfix]
-        static void Left() => Net.LeaveBehind();
+        static void Left() { Haynet.Set(0f); if (Net.IsHost) Net.SendHay(); Net.LeaveBehind(); } // this happens on every game
 
         /// <summary>Before the game clears what was left outside, so the jars are still there to look at.</summary>
         [HarmonyPatch(typeof(RoundManager), "DespawnPropsAtEndOfRound"), HarmonyPrefix]

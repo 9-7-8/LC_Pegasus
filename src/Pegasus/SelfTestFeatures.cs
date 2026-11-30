@@ -30,8 +30,10 @@ namespace PegasusMod
             if (failed > 0) yield break;
             foreach (var e in Object.FindObjectsOfType<EnemyAI>()) if (e.IsSpawned) e.NetworkObject.Despawn(true);
             RoundManager.Instance.currentLevel.maxOutsideEnemyPowerCount = 0; RoundManager.Instance.currentLevel.maxDaytimeEnemyPowerCount = 0;
-            var spot = OpenSpot();
-            GoOutdoors(me, spot);
+            // the pictures are in the light by the ship, and the rest is where there's more room
+            var light = OpenSpot(); var spot = OpenSpotAway();
+            Note($"testing at {spot:F1}, {Vector3.Distance(spot, sor.elevatorTransform.position):0} m from the ship, with pictures at {light:F1}");
+            GoOutdoors(me, light);
             yield return Wait(1f);
             var jar = MakeJar(me.transform.position + me.transform.forward * 1.2f + Vector3.up * 0.5f, sor.propsContainer, false);
             yield return Wait(3f);
@@ -48,7 +50,49 @@ namespace PegasusMod
             yield return CoatPart(p, me);
             yield return SitPart(p, me);
             yield return WallPart(p, me, spot);
+            yield return BagPart(p, me, jar, spot, light);
+            p = Pegasus.All.FirstOrDefault(x => x.Data?.Id == id);
+            Check("features: it's still here after the bags test", () => p != null ? null : "it isn't");
+            if (p == null) yield break;
+            p.Mind.ReturnAt = Time.time + 5000f;
+            yield return CarePart(p, me, spot);
+            yield return WildPart(me, jar, spot);
+            yield return StormPart(p, me, spot);
+            yield return DeathPart(p, me, jar, spot);
+            SoundPart();
+            Check("the new settings are off or at their planned numbers by default", () =>
+            {
+                var c = Plugin.C;
+                return (bool)c.FullJars.DefaultValue || (bool)c.CrewCanHurt.DefaultValue ? "something is on" : null;
+            });
             Check("no Pegasus errors in the log", () => errors.Count == 0 ? null : string.Join(" || ", errors));
+        }
+
+        /// <summary>Open ground away from the ship, with the most room for the wall tests. It has to be nearly level all around.</summary>
+        static Vector3 OpenSpotAway()
+        {
+            var ship = StartOfRound.Instance.elevatorTransform.position;
+            int solid = StartOfRound.Instance.collidersAndRoomMaskAndDefault;
+            Vector3 best = Vector3.zero; float steepest = 99f;
+            for (float r = 28f; r < 95f; r += 4f)
+                for (float a = 0f; a < 360f; a += 12f)
+                {
+                    var at = ship + Quaternion.Euler(0f, a, 0f) * Vector3.forward * r;
+                    if (!Physics.Raycast(at + Vector3.up * 30f, Vector3.down, out var hit, 60f, solid, QueryTriggerInteraction.Ignore) || hit.normal.y < 0.97f) continue;
+                    if (Physics.CheckSphere(hit.point + Vector3.up * 8.6f, 7.5f, solid, QueryTriggerInteraction.Ignore)) continue;
+                    // Open sky. It has to look down, because rocks can't be hit from inside or underneath
+                    if (Physics.SphereCast(hit.point + Vector3.up * 100f, 5f, Vector3.down, out var sky, 100f, solid, QueryTriggerInteraction.Ignore) && sky.point.y > hit.point.y + 3f) continue;
+                    float most = 0f; bool ok = true;
+                    for (float b = 0f; ok && b < 360f; b += 30f)
+                        foreach (float d in new[] { 2.5f, 5f, 7.5f })
+                        {
+                            ok &= Physics.Raycast(hit.point + Quaternion.Euler(0f, b, 0f) * Vector3.forward * d + Vector3.up * 4f, Vector3.down, out var side, 8f, solid, QueryTriggerInteraction.Ignore);
+                            if (ok) most = Mathf.Max(most, Mathf.Abs(side.point.y - hit.point.y) / d);
+                        }
+                    if (ok && most < steepest) { steepest = most; best = hit.point; }
+                }
+            Check("features: there's level ground under open sky to test on", () => steepest < 0.45f ? null : $"the best slopes {steepest:0.00}");
+            return steepest < 0.45f ? best : OpenSpot();
         }
 
         /// <summary>Rides it, with these keys.</summary>

@@ -18,7 +18,7 @@ namespace PegasusMod
         internal int Peg;
         /// <summary>Host: if it's empty, the pegasus that's out of it now. It's saved, so each one can find its own jar again.</summary>
         internal int HomeOf;
-        string pegName; int coat;
+        string pegName; int coat, bags;
         GameObject tiny;
 
         internal static void Register()
@@ -64,7 +64,11 @@ namespace PegasusMod
             var items = StartOfRound.Instance?.allItemsList?.itemsList;
             var from = items?.FirstOrDefault(i => i != null && i.itemName == "Jar of pickles") ?? items?.FirstOrDefault(i => i != null && i.itemIcon != null);
             if (from == null) return;
-            Item.itemIcon = from.itemIcon; Item.grabSFX = from.grabSFX; Item.dropSFX = from.dropSFX; Item.pocketSFX = from.pocketSFX; Item.throwSFX = from.throwSFX;
+            Item.itemIcon = from.itemIcon;
+            foreach (var i in new[] { Item, Saddlebag.Item, Carrot.Item }) { i.pocketSFX = from.pocketSFX; i.throwSFX = from.throwSFX; i.grabSFX = from.grabSFX; i.dropSFX = from.dropSFX; }
+            // glass sounds would be wrong for these two
+            var soft = items.FirstOrDefault(i => i != null && i.itemName == "Plastic fish") ?? items.FirstOrDefault(i => i != null && i.itemName == "Rubber Ducky");
+            if (soft != null) foreach (var i in new[] { Saddlebag.Item, Carrot.Item }) { i.grabSFX = soft.grabSFX; i.dropSFX = soft.dropSFX; }
         }
 
         public override void Start()
@@ -105,7 +109,7 @@ namespace PegasusMod
         {
             Peg = peg;
             if (peg > 0 && data == null && Net.IsHost) data = Store.Get(peg);
-            pegName = peg > 0 ? data?.Name : null; coat = peg > 0 && data != null ? data.Coat : 0;
+            pegName = peg > 0 ? data?.Name : null; coat = peg > 0 && data != null ? data.Coat : 0; bags = peg > 0 && data != null ? data.Bags : 0;
             Show();
         }
 
@@ -119,17 +123,27 @@ namespace PegasusMod
                 a.transform.localPosition = new Vector3(0f, Tall * 0.3f, 0f);
                 a.Play("hover", 1.3f, 0f);
                 tiny = a.gameObject;
-                var s = a.Skin; s.enabled = mainObjectRenderer == null || mainObjectRenderer.enabled;
             }
             else if (Peg <= 0 && tiny != null) { Destroy(tiny); tiny = null; }
             else if (tiny != null) tiny.GetComponent<PegAnim>().SetCoat(coat);
+            if (Peg > 0 && tiny != null)
+            {
+                tiny.GetComponent<PegAnim>().SetBags(bags);
+                if (mainObjectRenderer != null) ShowTiny(mainObjectRenderer.enabled);
+            }
         }
 
         /// <summary>The game only hides ordinary meshes when an item is put away, so this does the tiny pegasus too.</summary>
         public override void EnableItemMeshes(bool enable)
         {
             base.EnableItemMeshes(enable);
-            if (tiny != null) tiny.GetComponent<PegAnim>().Skin.enabled = enable;
+            ShowTiny(enable);
+        }
+
+        void ShowTiny(bool show)
+        {
+            if (tiny == null) return;
+            foreach (var r in tiny.GetComponentsInChildren<Renderer>(true)) r.enabled = show;
         }
 
         internal static bool CanOpen(PlayerControllerB p) =>
@@ -148,9 +162,11 @@ namespace PegasusMod
                 if (p.currentlyHeldObjectServer == this) p.DiscardHeldObject(); // the pegasus stays near where its jar is
                 return;
             }
-            var near = Pegasus.All.Where(x => x.Known && x.Rider < 0 && Vector3.Distance(x.transform.position, p.transform.position) < Reach)
+            var near = Pegasus.All.Where(x => x.Known && x.Data != null && !x.Dead && !x.Dying && x.Rider < 0 && Vector3.Distance(x.transform.position, p.transform.position) < Reach)
                 .OrderBy(x => Vector3.Distance(x.transform.position, p.transform.position)).FirstOrDefault();
             if (near == null) Hud.Say("There's no pegasus close enough");
+            else if (near.Data.Wild) Hud.Say("You need to tame it first");
+            else if (near.Bagged.Count > 0) Hud.Say("Empty its saddlebags first");
             else Net.Act("close", NetworkObjectId, near.Id);
         }
 
