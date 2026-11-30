@@ -78,19 +78,45 @@ namespace PegasusMod
             player.fallValue = 0f; player.fallValueUncapped = 0f;
             if (!down || player.isPlayerDead || player.inAnimationWithEnemy != null || player.isInsideFactory) return;
             if (p == null || Vector3.Distance(player.transform.position, p.transform.position) > 6f) return;
+            // nowhere beside it: where it's standing
+            Move(player, (Beside(p.transform, player.thisController.slopeLimit, out var at) ? at + Vector3.up * 0.1f : p.transform.position + Vector3.up * 0.2f));
+        }
+
+        /// <summary>Somewhere beside the pegasus to get off: its left side if it can, then its right, behind it, in front, then the
+        /// corners. Players may slide on ground steeper than their slope limit, so it's the first side that's well under that.
+        /// If none are, it's the gentlest.</summary>
+        internal static bool Beside(Transform t, float slopeLimit, out Vector3 spot)
+        {
+            spot = Vector3.zero;
             int solid = StartOfRound.Instance.collidersAndRoomMaskAndDefault;
-            var t = p.transform;
-            foreach (var side in new[] { -t.right * 1.7f, t.right * 1.7f, -t.forward * 2.4f, t.forward * 2.4f })
+            float gentlest = float.MaxValue;
+            foreach (var side in Sides(t))
             {
                 var at = t.position + side;
                 if (Physics.Linecast(t.position + Vector3.up * 1.4f, at + Vector3.up * 1.4f, solid, QueryTriggerInteraction.Ignore)) continue;
                 if (!Pegasus.Ground(at, 1.2f, 4f, out var hit)) continue;
                 at.y = hit.point.y;
                 if (Physics.CheckCapsule(at + Vector3.up * 0.7f, at + Vector3.up * 2f, 0.4f, solid, QueryTriggerInteraction.Ignore)) continue;
-                Move(player, at + Vector3.up * 0.1f);
-                return;
+                float slope = Steepest(at);
+                if (slope < gentlest) { gentlest = slope; spot = at; }
+                if (slope <= slopeLimit - 10f) return true; // sides are in order, so the first gentle one wins
             }
-            Move(player, t.position + Vector3.up * 0.2f); // nowhere beside it: where it's standing
+            return gentlest < float.MaxValue;
+        }
+
+        internal static Vector3[] Sides(Transform t) => new[]
+        {
+            -t.right * 1.7f, t.right * 1.7f, -t.forward * 2.4f, t.forward * 2.4f,
+            (-t.right - t.forward).normalized * 2.4f, (t.right - t.forward).normalized * 2.4f, (-t.right + t.forward).normalized * 2.4f, (t.right + t.forward).normalized * 2.4f,
+        };
+
+        /// <summary>The steepest ground under someone's feet here, in degrees: the middle and four points around it.</summary>
+        internal static float Steepest(Vector3 at)
+        {
+            float most = 0f;
+            foreach (var o in new[] { Vector3.zero, Vector3.forward * 0.35f, Vector3.back * 0.35f, Vector3.left * 0.35f, Vector3.right * 0.35f })
+                most = Mathf.Max(most, Pegasus.Ground(at + o, 1.2f, 1.5f, out var hit) ? Vector3.Angle(hit.normal, Vector3.up) : 90f);
+            return most;
         }
 
         static void Move(PlayerControllerB player, Vector3 to)

@@ -1,3 +1,4 @@
+using GameNetcodeStuff;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -113,6 +114,85 @@ namespace PegasusMod
             RenderTexture.active = was;
             File.WriteAllBytes(Path.Combine(Pictures, file + ".png"), tex.EncodeToPNG());
             Object.Destroy(tex); cam.targetTexture = null; Object.Destroy(go); Object.Destroy(rt);
+        }
+
+        /// <summary>Getting off beside a steep slope, on the side that's tried first. It also puts the player on the slope to
+        /// see if they slide there, because without that, staying still wouldn't prove anything.</summary>
+        static IEnumerator SteepPart(Pegasus p, PlayerControllerB me)
+        {
+            var sor = StartOfRound.Instance;
+            float limit = me.thisController.slopeLimit;
+            var was = p.transform.position; float wasYaw = p.Yaw;
+            bool found = false; Vector3 stand = was, steep = was; float yaw = 0f, angle = 0f;
+            var probe = new GameObject("PegasusProbe").transform;
+            int tries = 0;
+            var ship = sor.elevatorTransform.position;
+            for (float r = 4f; r < 140f && !found; r += 3f)
+            {
+                for (float a = 0f; a < 360f && !found; a += Mathf.Max(4f, 200f / r))
+                {
+                    tries++;
+                    var at = was + Quaternion.Euler(0f, a, 0f) * Vector3.forward * r;
+                    if (!Physics.Raycast(at + Vector3.up * 60f, Vector3.down, out var hit, 140f, sor.collidersAndRoomMaskAndDefault, QueryTriggerInteraction.Ignore)) continue;
+                    if (Vector3.Angle(hit.normal, Vector3.up) > 30f || Vector3.Distance(hit.point, ship) < 14f || Area.Known && hit.point.y < Area.Min.y) continue;
+                    probe.position = hit.point;
+                    for (float y = 0f; y < 360f && !found; y += 45f)
+                    {
+                        probe.rotation = Quaternion.Euler(0f, y, 0f);
+                        var side = hit.point + Riding.Sides(probe)[0];
+                        if (Physics.Linecast(hit.point + Vector3.up * 1.4f, side + Vector3.up * 1.4f, sor.collidersAndRoomMaskAndDefault, QueryTriggerInteraction.Ignore)) continue;
+                        if (!Pegasus.Ground(side, 1.2f, 4f, out var down)) continue;
+                        side.y = down.point.y;
+                        if (Physics.CheckCapsule(side + Vector3.up * 0.7f, side + Vector3.up * 2f, 0.4f, sor.collidersAndRoomMaskAndDefault, QueryTriggerInteraction.Ignore)) continue; // the old code wouldn't use it either
+                        float s = Vector3.Angle(down.normal, Vector3.up);
+                        if (s < limit + 3f || s > 72f) continue;
+                        // it has to stay steep for a while downhill, or they'd stop almost straight away (0.28 m on 2026-11-29)
+                        var downhill = Vector3.ProjectOnPlane(Vector3.down, down.normal); downhill.y = 0f; downhill.Normalize();
+                        bool keepsGoing = true;
+                        for (float d = 0.5f; keepsGoing && d <= 2.5f; d += 0.5f)
+                            keepsGoing = Physics.Raycast(side + downhill * d + Vector3.up * 1f, Vector3.down, out var next, 8f, sor.collidersAndRoomMaskAndDefault, QueryTriggerInteraction.Ignore)
+                                && Vector3.Angle(next.normal, Vector3.up) > limit && next.point.y < side.y;
+                        if (!keepsGoing) continue;
+                        if (!Riding.Beside(probe, limit, out var good) || Riding.Steepest(good) > limit - 10f) continue; // there has to be a gentle side too
+                        found = true; stand = hit.point; steep = side; yaw = y; angle = s;
+                    }
+                }
+                if (((int)r & 7) == 0) yield return null;
+            }
+            Object.Destroy(probe.gameObject);
+            Check("there's a steep slope to test getting off beside", () => found ? null : $"none in {tries} places");
+            if (!found) yield break;
+            Note($"steep: standing at {stand:F1}, the side it tries first slopes {angle:0} degrees (the limit is {limit:0})");
+
+            // first, does the slope really make a player slide?
+            me.TeleportPlayer(steep + Vector3.up * 0.1f);
+            yield return Wait(0.2f);
+            var from = me.transform.position; bool slid = false;
+            for (float end = Time.time + 1.5f; Time.time < end;) { slid |= me.isPlayerSliding; yield return null; }
+            float slide = Vector3.Distance(me.transform.position, from);
+            Note($"steep: put straight on the slope, the player moved {slide:0.00} m in 1.5 s (sliding {slid})");
+
+            // then get off there
+            p.Place(stand); p.Vel = Vector3.zero; p.Air = false; p.Yaw = yaw; p.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            Riding.Pretend = () => default;
+            p.SetRider((int)me.playerClientId);
+            yield return Wait(0.8f);
+            var moved = Vector3.Distance(p.transform.position, stand);
+            Net.Act("off", p.Id);
+            yield return Until(() => p.Rider == -1 && !me.disableMoveInput, 2f);
+            yield return Wait(0.2f);
+            var off = me.transform.position;
+            float here = Riding.Steepest(off), away = Vector3.Distance(off, p.transform.position);
+            yield return Wait(1.5f);
+            float then = Vector3.Distance(me.transform.position, off);
+            Note($"steep: the pegasus moved {moved:0.00} m first. The rider got off on {here:0} degrees, {away:0.0} m from it, then moved {then:0.00} m");
+            Check("the slope makes a player slide, so this test means something", () => slide > 0.5f ? null : $"they only moved {slide:0.00} m");
+            Check("getting off beside a steep slope: gentle ground, and no sliding", () => here > limit ? $"on {here:0} degrees" : away > 3.5f ? $"{away:0.0} m away" : then > 0.3f ? $"slid {then:0.00} m" : null);
+            Riding.Pretend = null;
+            p.Place(was); p.Yaw = wasYaw; p.Vel = Vector3.zero;
+            p.Mind.Reset(p);
+            me.TeleportPlayer(was + p.transform.right * 2f + Vector3.up * 0.3f);
+            yield return Wait(1f);
         }
 
         static void DeleteTestSave() { var f = Path.Combine(Application.persistentDataPath, SaveName); if (File.Exists(f)) File.Delete(f); }
@@ -315,10 +395,21 @@ namespace PegasusMod
             var pegAt = p.transform.position;
             float beside = Vector3.Distance(offAt, pegAt);
             Check("getting off: the rider can walk again, and is beside it", () => p.Rider != -1 ? "still the rider" : me.disableMoveInput ? "can't walk" : beside > 3.5f ? $"{beside:0.0} m away" : null);
-            yield return Wait(1.4f);
+            // The rider sometimes keeps moving after getting off (1.9 m on 2026-11-29). This shows why
+            var walk = typeof(PlayerControllerB).GetField("walkForce", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            for (int n = 0; n < 14; n++)
+            {
+                string slope = Physics.Raycast(me.transform.position + Vector3.up * 0.5f, Vector3.down, out var under, 3f, sor.collidersAndRoomMaskAndDefault, QueryTriggerInteraction.Ignore)
+                    ? $"{Vector3.Angle(under.normal, Vector3.up):0} degrees on {under.collider.name}, {me.transform.position.y - under.point.y:0.00} m up" : "nothing underneath";
+                Note($"getting off +{0.1f + n * 0.1f:0.0} s: moved {(me.transform.position - offAt).ToString("F2")}, speed {me.thisController.velocity.magnitude:0.0}, ground {slope}, sliding {me.isPlayerSliding}, "
+                    + $"grounded {me.thisController.isGrounded}, limit {me.thisController.slopeLimit:0}, walk {walk?.GetValue(me)}, external {me.externalForces.ToString("F2")} / {me.externalForceAutoFade.ToString("F2")}, "
+                    + $"fall {me.fallValue:0.0}, from the pegasus {Vector3.Distance(me.transform.position, p.transform.position):0.00} m");
+                yield return Wait(0.1f);
+            }
             Note($"getting off: it was going {speed:0.0} m/s, put the rider {beside:0.0} m away, then moved {Vector3.Distance(p.transform.position, pegAt):0.0} m (the rider moved {Vector3.Distance(me.transform.position, offAt):0.0} m)");
             Check("getting off doesn't hurt", () => Near(me.health, health, 0.1f, "health"));
             Riding.Pretend = null;
+            yield return SteepPart(p, me);
 
             // The ship's teleporter (or anything else that moves the player) takes them off it
             p.SetRider((int)me.playerClientId);

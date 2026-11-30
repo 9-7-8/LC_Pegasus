@@ -18,7 +18,7 @@
 | Jump (hold) | Take off, then rise |
 | Crouch (hold) | Sink, and land |
 
-Jump, Crouch and moving use your game's own keys. E is your Interact key, though the message always says E. You can get off within about 3 m of the ground. Your crewmates can ride your pegasus too, one at a time.
+Jump, Crouch and moving use your game's own keys. E is your Interact key, though the message always says E. You can get off within about 3 m of the ground. It puts you beside the pegasus, on ground that's gentle enough to stand on if there is any. If it's all steep there, you get the gentlest side, so you might slide. If there's no space beside it, you get off where it's standing. Your crewmates can ride your pegasus too, one at a time.
 
 ## Speed and weight
 It goes as fast as **a running player who isn't carrying anything**, on the ground and in the air. Everything the rider carries slows it, but only a quarter as much as it would slow the player:

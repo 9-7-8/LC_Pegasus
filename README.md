@@ -31,7 +31,7 @@ Wild pegasi to tame (or be thrown off by), carrots, hunger, a haynet, saddlebags
 
 ## What's been tested
 
-Automatic tests on v81, with one player, on Experimentation and at the Company. The latest run, which also had Company R&D, passed all 84 checks. It also used the new wing texture and the mod's new name. Once, a rider was 5.1 m from the pegasus 1.5 seconds after getting off. We're looking into why. Not tested: other players, other moons, being fired, quitting and restarting the game, or a big modpack.
+Automatic tests on v81, with one player, on Experimentation and at the Company. The last run with Company R&D passed all 84 checks. A later run without it passed all 56 of its checks, including getting off beside a steep slope. On that 56-degree slope, a player slid 7.2 m in 1.5 seconds. Getting off now uses gentler ground when there is some, and the rider didn't slide. Not tested: other players, other moons, being fired, quitting and restarting the game, or a big modpack.
 
 ## Building it
 
