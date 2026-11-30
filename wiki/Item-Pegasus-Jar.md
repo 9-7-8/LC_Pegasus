@@ -2,6 +2,10 @@
 
 > **Spoilers:** this page explains how everything works.
 
+![A pegasus with its wings up, flying inside a glass jar with a green lid](https://raw.githubusercontent.com/9-7-8/LC_PegasusInAJar/main/docs/wiki-images/jar-in-game.jpg)
+
+*Taken in the game (v81) with an extra light. The horse is from [Pegasus](https://sketchfab.com/3d-models/pegasus-2e52fb6f83d145d09e8e32d57d24b404) by Erina eka syaharani, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The jar is [Transparent Glass Jar with Green Lid - 3D Model](https://sketchfab.com/3d-models/transparent-glass-jar-with-green-lid-3d-model-0f55d1afad3c4e6bb4537587de2110d9) by Cygnos, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Both have been changed for this mod. See [CREDITS.md](https://github.com/9-7-8/LC_PegasusInAJar/blob/main/CREDITS.md) for the changes.*
+
 **What it does:** it holds one pegasus. Use it outdoors to let the pegasus out, and use it again to put one back.
 
 | | |

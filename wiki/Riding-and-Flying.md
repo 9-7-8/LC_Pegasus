@@ -2,6 +2,10 @@
 
 > **Spoilers:** this page explains how everything works.
 
+![A player riding a pegasus as it glides](https://raw.githubusercontent.com/9-7-8/LC_PegasusInAJar/main/docs/wiki-images/riding-in-game.jpg)
+
+*Taken in the game (v81) by an automatic test. Riders stand for now, because there isn't a sitting pose yet. The horse is from [Pegasus](https://sketchfab.com/3d-models/pegasus-2e52fb6f83d145d09e8e32d57d24b404) by Erina eka syaharani, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed for this mod. See [CREDITS.md](https://github.com/9-7-8/LC_PegasusInAJar/blob/main/CREDITS.md) for the changes.*
+
 ![A pegasus flying, with one wing raised](https://raw.githubusercontent.com/9-7-8/LC_PegasusInAJar/main/docs/wiki-images/flying.jpg)
 
 *Rendered in Blender, not taken in the game. The horse is from [Pegasus](https://sketchfab.com/3d-models/pegasus-2e52fb6f83d145d09e8e32d57d24b404) by Erina eka syaharani, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed for this mod.*

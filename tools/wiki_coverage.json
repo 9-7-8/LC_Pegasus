@@ -43,7 +43,5 @@
  "creatures": {
   "Pegasus": "Creature-Pegasus.md"
  },
- "pictures_needed": {
-  "Item-Pegasus-Jar.md": "a screenshot of the pegasus in its jar. The next game test takes some, and the user picks one for this page and the icon."
- }
+ "pictures_needed": {}
 }

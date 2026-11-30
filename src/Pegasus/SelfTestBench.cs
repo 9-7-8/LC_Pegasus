@@ -154,6 +154,9 @@ namespace PegasusMod
                 Net.Act("off", p.Id);
                 yield return Wait(1f);
                 yield return Picture("27-pegasus-at-the-company", () => p.transform.position + Vector3.up * 1.3f, p.Yaw + 60f, 5.5f, 0.8f);
+                var saved = Store.OnDisk();
+                GameNetworkManager.Instance.SaveGame(); // what quitting does
+                Check("saving during a visit doesn't change the saved pegasi", () => Store.OnDisk() == saved ? null : "it changed");
                 yield return StayPart(p, jar, company);
             }
         }

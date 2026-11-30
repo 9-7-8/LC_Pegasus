@@ -41,6 +41,9 @@ namespace PegasusMod
 
         internal static PegData Get(int id) => All.TryGetValue(id, out var d) ? d : New(id);
 
+        /// <summary>For tests: what's saved right now, as text.</summary>
+        internal static string OnDisk() { var f = GameNetworkManager.Instance.currentSaveFileName; return ES3.KeyExists(Key, f) ? ES3.Load<string>(Key, f) : ""; }
+
         internal static void Load()
         {
             All.Clear(); next = 1;
@@ -314,7 +317,9 @@ namespace PegasusMod
         static void Saving()
         {
             if (!Net.IsHost || StartOfRound.Instance == null) return;
-            if (!StartOfRound.Instance.inShipPhase) { CompanyStay.SavedHere(); return; }
+            // The game only saves the ship's items in orbit, and Company R&D only saves its stored items then too. Saving during a
+            // visit could put pegasi out of step with their jars. After a crash, or quitting, they all go back to the last save.
+            if (!StartOfRound.Instance.inShipPhase) return;
             // Only pegasi in a jar on the ship, or kept at the Company, can still exist now
             var jarred = Object.FindObjectsOfType<Jar>().Where(j => j.Peg > 0).Select(j => j.Peg).ToList();
             foreach (var d in Store.All.Values.ToList())

@@ -45,14 +45,6 @@ namespace PegasusMod
                 if (j.Peg > 0 && !j.isHeld && !j.isPocketed && !j.isInShipRoom && !j.isInElevator && !j.deactivated) Store.Get(j.Peg).Kept = true;
         }
 
-        /// <summary>Host: the game is saving in the middle of a visit, so quitting now shouldn't lose them.</summary>
-        internal static void SavedHere()
-        {
-            if (!Here || !back) return; // until they've been put back, the saved details are the right ones
-            Remember();
-            Store.Save();
-        }
-
         /// <summary>Host, every frame: puts them back soon after the Company has loaded (Company R&D's items go first).</summary>
         internal static void Tick()
         {

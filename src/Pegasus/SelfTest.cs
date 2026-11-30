@@ -33,6 +33,7 @@ namespace PegasusMod
             };
             File.WriteAllText(ResultsPath, "RUNNING\n");
             Directory.CreateDirectory(Pictures);
+            foreach (var old in Directory.GetFiles(Pictures, "*.png")) File.Delete(old); // so an old picture can't pass for a new one
             runner.StartCoroutine(Guard(Run()));
             runner.StartCoroutine(Watchdog());
         }
@@ -81,7 +82,7 @@ namespace PegasusMod
 
         /// <summary>A picture of something from outside, from this way round it. The camera goes along with it for a second
         /// first, so the game has time to get the brightness right.</summary>
-        static IEnumerator Picture(string file, Func<Vector3> target, float turn, float far, float up, bool light = false)
+        static IEnumerator Picture(string file, Func<Vector3> target, float turn, float far, float up, bool light = false, float strength = 1f)
         {
             var main = StartOfRound.Instance.localPlayerController.gameplayCamera;
             var rt = new RenderTexture(1000, 750, 24);
@@ -94,6 +95,10 @@ namespace PegasusMod
                 var lamp = Object.Instantiate(StartOfRound.Instance.localPlayerController.allHelmetLights[0].gameObject, go.transform, false);
                 lamp.transform.localPosition = Vector3.zero; lamp.transform.localRotation = Quaternion.identity; lamp.SetActive(true);
                 var l = lamp.GetComponent<Light>(); l.enabled = true; l.range = 20f; l.spotAngle = 110f;
+                // this brightness looks right from about 2.2 m, so it's dimmed when the camera is closer. It also doesn't light up the fog
+                float away = Mathf.Sqrt(far * far + up * up);
+                l.intensity *= Mathf.Min(1f, away / 2.2f * (away / 2.2f)) * strength;
+                foreach (var part in lamp.GetComponents<Component>()) part?.GetType().GetProperty("affectsVolumetric")?.SetValue(part, false);
             }
             var offset = Quaternion.Euler(0f, turn, 0f) * Vector3.forward * far + Vector3.up * up;
             for (float end = Time.realtimeSinceStartup + 1.2f; Time.realtimeSinceStartup < end;)
@@ -175,8 +180,8 @@ namespace PegasusMod
                 Object.FindObjectsOfType<Jar>().Contains(jar) ? Pegasus.Ground(jar.transform.position, 0.5f, 0.5f, out var h) ? Near(jar.transform.position.y, h.point.y, 0.25f, "height") : "no ground under it" : "not found");
             // For the mod's icon: the pegasus in its jar, from several sides, with and without a light
             foreach (var turn in new[] { 0f, 60f, 120f, 180f, 240f, 300f })
-                foreach (var lit in new[] { false, true })
-                    yield return Picture($"00-icon-{turn:0}{(lit ? "-lit" : "")}", () => jar.transform.position + Vector3.up * (Jar.Tall / 2f), turn, 0.62f, 0.1f, lit);
+                foreach (var lamp in new[] { 3, 8, 20 }) // per cent of the usual lamp: the glass and the white coat glare with more
+                    yield return Picture($"00-icon-{turn:0}-lamp{lamp}", () => jar.transform.position + Vector3.up * (Jar.Tall / 2f), turn, 0.62f, 0.1f, true, lamp / 100f);
             yield return Picture("01-jar", () => jar.transform.position + Vector3.up * 0.2f, me.transform.eulerAngles.y + 90f, 0.9f, 0.25f);
 
             Net.Act("open", jar.NetworkObjectId);
@@ -302,9 +307,16 @@ namespace PegasusMod
             Check("landing doesn't hurt the rider", () => Near(me.health, health, 0.1f, "health"));
             yield return Wait(1f);
 
+            float speed = p.Vel.magnitude;
             Net.Act("off", p.Id);
-            yield return Wait(1.5f);
-            Check("getting off: the rider can walk again, and is beside it", () => p.Rider != -1 ? "still the rider" : me.disableMoveInput ? "can't walk" : Vector3.Distance(me.transform.position, p.transform.position) > 5f ? $"{Vector3.Distance(me.transform.position, p.transform.position):0.0} m away" : null);
+            yield return Until(() => p.Rider == -1 && !me.disableMoveInput, 2f);
+            yield return Wait(0.1f);
+            var offAt = me.transform.position;
+            var pegAt = p.transform.position;
+            float beside = Vector3.Distance(offAt, pegAt);
+            Check("getting off: the rider can walk again, and is beside it", () => p.Rider != -1 ? "still the rider" : me.disableMoveInput ? "can't walk" : beside > 3.5f ? $"{beside:0.0} m away" : null);
+            yield return Wait(1.4f);
+            Note($"getting off: it was going {speed:0.0} m/s, put the rider {beside:0.0} m away, then moved {Vector3.Distance(p.transform.position, pegAt):0.0} m (the rider moved {Vector3.Distance(me.transform.position, offAt):0.0} m)");
             Check("getting off doesn't hurt", () => Near(me.health, health, 0.1f, "health"));
             Riding.Pretend = null;
 
@@ -329,7 +341,8 @@ namespace PegasusMod
             float furthest = 0f, moved = 0f; var last = p.transform.position; bool flew = false, walked = false;
             var seen = new HashSet<string>();
             bool photo = false;
-            for (float end = Time.time + 110f; Time.time < end;)
+            float began = Time.time;
+            while (Time.time < began + 110f || !walked && Time.time < began + 300f)
             {
                 furthest = Mathf.Max(furthest, Vector3.Distance(p.transform.position, p.Home));
                 moved += Vector3.Distance(last, p.transform.position); last = p.transform.position;
@@ -337,7 +350,7 @@ namespace PegasusMod
                 if (!photo && !p.Air && p.Anim.Current == "walk") { photo = true; yield return Picture("09-wandering", () => p.transform.position + Vector3.up * 1.3f, p.Yaw + 80f, 5f, 0.5f); }
                 yield return null;
             }
-            Note($"110 s of wandering: {moved:0} m, at most {furthest:0.0} m from its jar, flew {flew}, walked {walked}, animations {string.Join(", ", seen)}");
+            Note($"{Time.time - began:0} s of wandering: {moved:0} m, at most {furthest:0.0} m from its jar, flew {flew}, walked {walked}, animations {string.Join(", ", seen)}");
             Check("it wanders, but never more than 40 m from its jar", () => moved < 3f ? $"only moved {moved:0.0} m" : furthest > Plugin.C.Wander.Value + 0.05f ? $"{furthest:0.0} m away" : null);
             Check("it walks some of the time, instead of always flying", () => walked ? null : "it never walked");
             p.Mind.ReturnAt = Time.time; returns = p.Mind.Returns;

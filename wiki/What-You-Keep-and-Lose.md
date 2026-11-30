@@ -33,7 +33,7 @@ There's no warning when the ship leaves without it.
 | You meet the quota | Nothing changes |
 | You're fired | Company R&D's `KeepScrap` setting decides about any at the Company (you keep them by default). The game decides what happens to jars on the ship. *Not confirmed* |
 | You quit in orbit, after the game has saved | You keep any in jars on the ship, and any staying at the Company |
-| You quit or crash during a landing | Anything since the last save should be undone. At the Company with Company R&D, if the game saves during your visit, any that are outdoors or in jars outside are saved too. *Not confirmed* |
+| You quit or crash during a landing | Everything should go back to the last save in orbit, including pegasi and jars at the Company. With Company R&D 0.5.2 or earlier, jars left there can still be lost or doubled. *Not confirmed* |
 | You delete the save | All of them are deleted with it |
 
 *Not confirmed* means it depends on the game itself, and hasn't been tried.
