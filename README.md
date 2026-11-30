@@ -34,7 +34,24 @@ New jars are empty, so you need to find a pegasus. If you'd rather start with on
 
 ## What's been tested
 
-Automatic tests on v81, with one player. **An older version,** from before coats and everything after them, was tested on Experimentation and at the Company. Its latest run, which also had Company R&D, passed all 87 checks. They include getting off beside a steep slope. In an earlier run, a player slid 7.2 m in 1.5 seconds on a 56-degree slope. Getting off now uses gentler ground when there is some, and the rider didn't slide. Four more launches tested a real crash, and quitting, at the Company with both mods. After loading the save, no pegasi were lost or doubled. Another test passed all 20 checks. It really left Experimentation with `PutAwayWhenLeaving` on and a player riding, then fired the crew. **Everything added since then** passed all 111 checks in its own test on Assurance, without Company R&D. It really picked up items, loaded and unloaded saddlebags, typed `hay` into the terminal, and let a hungry pegasus eat. It was thrown off from 35.9 m, which the game's own fall damage makes deadly (dying was turned off for the test). The game's own lightning hit the pegasus in the open. Under a roof, it hit the roof instead. **Staying out of hazards** passed all 40 checks in its own test. It used made-up water and deadly places on Assurance, then real hazards on March and Adamance, with its jar about 6 m from water or quicksand. In 210 seconds of wandering, it was never in a hazard or over nothing. Without the new checks, many of the places on the ground it could have chosen were in hazards (143 of 297 on March). Not tested: other players, monsters, most other moons, real flooding, being fired with pegasi at the Company, quitting or crashing anywhere else, or a big modpack.
+Automatic tests on v81, with one player. **They all pass on the latest code:**
+
+| Test | Checks |
+|---|---|
+| Everything, with Company R&D: Experimentation and the Company, then another moon and back | 91 |
+| The basics, without Company R&D | 55 |
+| Coats, sitting, walls, saddlebags, food, hay, wild ones, health, dying, lightning and sounds | 111 |
+| Staying out of hazards: made-up ones on Assurance, and real ones on March and Adamance | 40 |
+| Really leaving with `PutAwayWhenLeaving` on while riding, then being fired | 20 |
+| A real crash, and quitting, at the Company with Company R&D, then loading the save (four launches) | 41 |
+
+- **Saddlebags:** it really picked up items, and loaded and unloaded the bags. Scrap was counted once. Company R&D kept an item from the bags of a pegasus left at the Company.
+- **Throwing:** it threw its rider from 35.9 m, and the game's own fall damage makes that deadly. Dying was turned off for the test.
+- **Lightning:** the game's own lightning hit the pegasus in the open. Under a roof, it hit the roof instead.
+- **Hazards:** in 210 seconds of wandering, it was never in a hazard or over nothing. Without the new checks, many of the places on the ground it could have chosen were in hazards (143 of 297 near water on March).
+- **Getting off on steep ground:** a player put straight on a steep slope slid 6.7 m or more in 1.5 seconds. Getting off there put them on gentler ground, and they didn't slide.
+
+**Not tested:** other players, monsters, most other moons, modded moons, real flooding, how riding feels, how the sounds sound, being fired with pegasi at the Company, quitting or crashing anywhere else, or a big modpack.
 
 ## Building it
 

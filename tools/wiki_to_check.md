@@ -26,5 +26,5 @@ The code can't settle these, or they haven't been tried. The pages mark some as 
 | Wild-Pegasi | Wild ones turn up in sensible places on every moon, including modded ones | Set the chance to 100%, and land on lots of moons |
 | Health-and-Danger | What each monster does to a rider and the pegasus, including the kidnapper fox | Try each outdoor monster while riding |
 | Health-and-Danger | Lightning when the rider is carrying the metal scrap | Ride with metal scrap on a stormy moon |
-| What-You-Keep-and-Lose | Company R&D keeps what was in the bags of a pegasus left at the Company | Leave one there with full bags, then come back |
+| What-You-Keep-and-Lose | Company R&D keeps what was in **several** full bags, and after restarting the game. (**Checked 2026-11-29** with one player and one item, after a trip to another moon: `selftest.sh rnd`) | Leave one there with full bags, then come back. Do it again after restarting the game |
 | Wandering-and-Scanning | It stays out of hazards on every moon, including modded ones and flooded ones | Land on each moon, put its jar near hazards, and watch it for a while. Do it on a flooded moon until the water rises over the jar |
