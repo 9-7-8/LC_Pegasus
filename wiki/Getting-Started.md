@@ -23,6 +23,7 @@
 | Food | How full it is. At 0%, nobody can ride it |
 | Health | At 0%, it dies, and it's gone for good |
 | Wild | It hasn't been tamed, so it can throw you off |
+| Hazard | Somewhere a pegasus won't go by itself, such as water. See [Wandering and scanning](Wandering-and-Scanning.md) |
 | Haynet | The net on the outside of the ship. You buy hay for it at the terminal |
 | Coat number | The number its [colours](Coats.md) come from |
 | Outdoor monster points | Places the game uses to guide outdoor monsters. The mod uses them to work out how far a pegasus can go |

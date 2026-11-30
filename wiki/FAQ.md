@@ -8,6 +8,10 @@
 
 **I left it on a moon. Can I get it back?** No, unless `PutAwayWhenLeaving` had already put it away. It's gone, and so is its jar if you left that too. See [What you keep and lose](What-You-Keep-and-Lose.md) for the one exception.
 
+**Will it walk into water, or off the edge of the map?** Not by itself. It stays away from [hazards](Wandering-and-Scanning.md). You can still ride it into them.
+
+**Why is it hovering above its jar?** Its jar is in water or another hazard.
+
 **Where is it?** Scan, and you'll see its name and distance, or wait near its jar. It goes back every few minutes.
 
 **Why didn't it wait where I got off?** It always goes back to its jar. Put the jar down where you want it to stay.

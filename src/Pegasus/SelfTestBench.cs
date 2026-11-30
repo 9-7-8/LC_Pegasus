@@ -201,7 +201,22 @@ namespace PegasusMod
             int id2 = full.Peg, coat2 = Store.Get(id2).Coat; string name2 = Store.Get(id2).Name;
             Check("a second jar has a different pegasus", () => id2 > 0 && id2 != id ? null : $"{id2} and {id}");
 
+            // saddlebags with something in one, some hunger, and hay left over
+            p.Data.Bags = 3; p.Data.Food = 0.6f; p.Data.Health = 0.8f;
+            Check("at the Company, it can't graze, so it gets hungry", () => Near(Care.FoodRate(p) * 60f, -0.02f, 0.0001f, "each minute"));
+            Haynet.Set(0.7f);
+            Stand(p, home + Vector3.forward * 2.5f); // it may have wandered off
+            GoOutdoors(me, Beside(p, 2f));
+            var packed = Spawn<GrabbableObject>(Any(i => i.isScrap && !i.twoHanded), Beside(p, 2f), 47);
+            string packedName = packed.itemProperties.itemName;
+            yield return Wait(0.7f);
+            Net.Act("load", p.Id, packed.NetworkObjectId);
+            yield return Wait(0.8f);
+            Check("at the Company: an item goes in its bags", () => p.Packed.Contains(packed) ? null : Bags(p));
+
             yield return Leave();
+            float foodLeft = Store.Get(id).Food, healthLeft = Store.Get(id).Health;
+            Check("hay left in the haynet disappears when the ship leaves", () => Near(Haynet.Hay, 0f, 0.0001f, "hay"));
             Check("after leaving the Company, no pegasus is outdoors, but it's remembered", () =>
                 !sor.inShipPhase ? "the ship didn't leave" : Pegasus.All.Count > 0 ? "one is still outdoors"
                 : !Store.All.TryGetValue(id, out var d) ? "it's been forgotten" : !d.Stays ? "it isn't marked as staying" : null);
@@ -225,6 +240,12 @@ namespace PegasusMod
                 return d.Id == id && d.Coat == coat && d.Name == name ? null : $"it's {d.Name}, number {d.Id}";
             });
             var again = Pegasus.All.FirstOrDefault();
+            Note($"stay: food {foodLeft:0.000} and health {healthLeft:0.000} when the ship left, and {again?.Data.Food:0.000} and {again?.Data.Health:0.000} soon after landing again");
+            Check("its saddlebags are still on, and it didn't get hungry while you were away", () => again == null ? "no pegasus" : again.Data.Bags != 3 || again.Anim.Bags.Count != 3 ? Bags(again)
+                : Near(again.Data.Food, foodLeft, 0.02f, "food") ?? Near(again.Data.Health, healthLeft, 0.02f, "health"));
+            var kept = Object.FindObjectsOfType<GrabbableObject>().Where(g => g.itemProperties.itemName == packedName && g.scrapValue == 47).ToList();
+            Check("Company R&D kept what was in its bags, on the ground by it, and only once", () => kept.Count != 1 ? $"{kept.Count} of them" : !kept[0].grabbable || kept[0].isInShipRoom ? "it can't be picked up there"
+                : Vector3.Distance(kept[0].transform.position, home) > 60f ? $"{Vector3.Distance(kept[0].transform.position, home):0} m away" : null);
             var jars = Object.FindObjectsOfType<Jar>();
             Check("both jars are back, one empty and one full", () => jars.Length == 2 && jars.Count(j => j.Peg == -1) == 1 && jars.Count(j => j.Peg == id2) == 1 ? null : string.Join(", ", jars.Select(j => j.Peg)));
             Check("the one in the jar is the same one too", () => Store.All.TryGetValue(id2, out var d) && d.Coat == coat2 && d.Name == name2 ? null : "it changed");

@@ -392,7 +392,7 @@ namespace PegasusMod
         static void Begin() { Net.Init(); Jar.Borrow(); Haynet.Make(); }
 
         [HarmonyPatch(typeof(StartOfRound), "OnShipLandedMiscEvents"), HarmonyPostfix]
-        static void Landed() { Area.Work(); Wild.Landed(); }
+        static void Landed() { Area.Work(); Hazard.Forget(); Wild.Landed(); }
 
         [HarmonyPatch(typeof(StartOfRound), "ShipHasLeft"), HarmonyPostfix]
         static void Left() { Haynet.Set(0f); if (Net.IsHost) Net.SendHay(); Net.LeaveBehind(); } // this happens on every game

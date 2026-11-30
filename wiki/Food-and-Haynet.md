@@ -35,6 +35,7 @@ It grazes all the time it's on the ground by itself, even if its head isn't down
 
 - **A full net can feed an empty pegasus completely.** Several can share it, or one can eat some now and more later. You can see how much is left.
 - **If there's still some hay, refilling the net costs the same.** It's cheapest to wait until your pegasus is hungry.
+- **It won't go** if the place where it would stand is in water or another hazard.
 - **Going home comes first.** If it's time to go back to its jar, it does that before eating.
 - **Any hay left disappears when the ship leaves.** You can't buy any until you land.
 

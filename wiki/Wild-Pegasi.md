@@ -21,7 +21,7 @@ There's **never more than one a day**, and never any at the Company. They can tu
 
 The host can change these, and choose the chance for each moon with `MoonChances`. See [Settings](Settings.md).
 
-It starts at one of the moon's outdoor monster points with enough room, at least 50 m from the ship if there is one. It wanders like a tame one, and goes back to where it started. **Scanning doesn't show wild ones,** so you have to spot it yourself. They don't get hungry, and hits on their riders don't hurt them. If you don't tame it, it's gone when the ship leaves.
+It starts at one of the moon's outdoor monster points with enough room, away from [hazards](Wandering-and-Scanning.md), and at least 50 m from the ship if there is one. It wanders like a tame one, and goes back to where it started. **Scanning doesn't show wild ones,** so you have to spot it yourself. They don't get hungry, and hits on their riders don't hurt them. If you don't tame it, it's gone when the ship leaves.
 
 ## Taming one
 **The safe way:** use a [carrot](Item-Carrot.md) close to it. It always works.

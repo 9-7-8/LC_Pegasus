@@ -29,6 +29,7 @@ if [ "$1" = "rnd" ]; then
 else
   rm -f "$RND/CompanyRnD.dll" "$RND/companyrnd"
   [ "$2" = "features" ] && EXTRA="--pegasus-features"   # plain features: everything built after the first version
+  [ "$2" = "hazards" ] && EXTRA="--pegasus-hazards"     # plain hazards: staying out of water and deadly places, on three moons
   [ "$2" = "depart" ] && EXTRA="--pegasus-depart"   # plain depart: really leaving with PutAwayWhenLeaving on, then being fired
 fi
 PRELOADER="$(cygpath -w "$BASE/BepInEx/core/BepInEx.Preloader.dll")"
@@ -38,7 +39,8 @@ echo "Starting Lethal Company ($PROFILE) for the self-test..."
 for i in $(seq 1 60); do running && break; sleep 2; done
 running || { echo "The game didn't start."; exit 1; }
 for i in $(seq 1 $TRIES); do
-  if [ -f "$RESULTS" ] && ! head -1 "$RESULTS" | grep -q '^RUNNING'; then break; fi
+  # Only a final result counts. The file can be empty for a moment while the game rewrites it
+  if [ -f "$RESULTS" ] && head -1 "$RESULTS" | grep -qE '^(ALL PASSED|[0-9]+ FAILED)'; then break; fi
   running || break
   sleep 2
 done

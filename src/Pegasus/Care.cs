@@ -189,7 +189,7 @@ namespace PegasusMod
             spot = Vector3.zero;
             var sor = StartOfRound.Instance;
             return Hay > 0.004f && p.Data != null && !p.Data.Wild && !p.Dying && p.Data.Food < 0.9f && sor.shipHasLanded && !sor.shipIsLeaving
-                && Stand(out spot) && Vector3.Distance(p.transform.position, spot) <= Near;
+                && Stand(out spot) && Vector3.Distance(p.transform.position, spot) <= Near && !Hazard.Body(spot, 0.3f);
         }
 
         /// <summary>Host: it eats as much as it needs, if there's that much.</summary>

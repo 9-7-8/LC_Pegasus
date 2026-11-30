@@ -123,20 +123,23 @@ namespace PegasusMod
             var sor = StartOfRound.Instance;
             float limit = me.thisController.slopeLimit;
             var was = p.transform.position; float wasYaw = p.Yaw;
-            bool found = false; Vector3 stand = was, steep = was; float yaw = 0f, angle = 0f;
+            bool found = false; Vector3 stand = was, steep = was; float yaw = 0f, angle = 0f, slide = 0f;
+            var triedAt = new List<Vector3>();
+            int slopes = 0; // how many it has tried: a player doesn't slide on every steep place
             var probe = new GameObject("PegasusProbe").transform;
             int tries = 0;
             var ship = sor.elevatorTransform.position;
-            for (float r = 4f; r < 140f && !found; r += 3f)
+            for (float r = 4f; r < 140f && !found && slopes < 8; r += 3f)
             {
-                for (float a = 0f; a < 360f && !found; a += Mathf.Max(4f, 200f / r))
+                for (float a = 0f; a < 360f && !found && slopes < 8; a += Mathf.Max(4f, 200f / r))
                 {
+                    bool here0 = false;
                     tries++;
                     var at = was + Quaternion.Euler(0f, a, 0f) * Vector3.forward * r;
                     if (!Physics.Raycast(at + Vector3.up * 60f, Vector3.down, out var hit, 140f, sor.collidersAndRoomMaskAndDefault, QueryTriggerInteraction.Ignore)) continue;
                     if (Vector3.Angle(hit.normal, Vector3.up) > 30f || Vector3.Distance(hit.point, ship) < 14f || Area.Known && hit.point.y < Area.Min.y) continue;
                     probe.position = hit.point;
-                    for (float y = 0f; y < 360f && !found; y += 45f)
+                    for (float y = 0f; y < 360f && !here0; y += 45f)
                     {
                         probe.rotation = Quaternion.Euler(0f, y, 0f);
                         var side = hit.point + Riding.Sides(probe)[0];
@@ -145,7 +148,7 @@ namespace PegasusMod
                         side.y = down.point.y;
                         if (Physics.CheckCapsule(side + Vector3.up * 0.7f, side + Vector3.up * 2f, 0.4f, sor.collidersAndRoomMaskAndDefault, QueryTriggerInteraction.Ignore)) continue; // the old code wouldn't use it either
                         float s = Vector3.Angle(down.normal, Vector3.up);
-                        if (s < limit + 3f || s > 72f) continue;
+                        if (s < limit + 3f || s > 72f || triedAt.Any(t => Vector3.Distance(t, side) < 10f)) continue;
                         // it has to stay steep for a while downhill, or they'd stop almost straight away (0.28 m on 2026-11-29)
                         var downhill = Vector3.ProjectOnPlane(Vector3.down, down.normal); downhill.y = 0f; downhill.Normalize();
                         bool keepsGoing = true;
@@ -154,23 +157,25 @@ namespace PegasusMod
                                 && Vector3.Angle(next.normal, Vector3.up) > limit && next.point.y < side.y;
                         if (!keepsGoing) continue;
                         if (!Riding.Beside(probe, limit, out var good) || Riding.Steepest(good) > limit - 10f) continue; // there has to be a gentle side too
-                        found = true; stand = hit.point; steep = side; yaw = y; angle = s;
+                        here0 = true; stand = hit.point; steep = side; yaw = y; angle = s;
                     }
+                    if (!here0) continue;
+                    // first, does this slope really make a player slide?
+                    slopes++; triedAt.Add(steep);
+                    me.TeleportPlayer(steep + Vector3.up * 0.1f);
+                    yield return Wait(0.2f);
+                    var from = me.transform.position; bool slid = false;
+                    for (float end = Time.time + 1.5f; Time.time < end;) { slid |= me.isPlayerSliding; yield return null; }
+                    slide = Vector3.Distance(me.transform.position, from);
+                    Note($"steep: slope {slopes}, {angle:0} degrees at {steep:F1}: put straight on it, the player moved {slide:0.00} m in 1.5 s (sliding {slid})");
+                    found = slide > 0.5f;
                 }
                 if (((int)r & 7) == 0) yield return null;
             }
             Object.Destroy(probe.gameObject);
-            Check("there's a steep slope to test getting off beside", () => found ? null : $"none in {tries} places");
+            Check("there's a steep slope that makes a player slide, so this test means something", () => found ? null : $"none of {slopes} slopes did, in {tries} places");
             if (!found) yield break;
             Note($"steep: standing at {stand:F1}, the side it tries first slopes {angle:0} degrees (the limit is {limit:0})");
-
-            // first, does the slope really make a player slide?
-            me.TeleportPlayer(steep + Vector3.up * 0.1f);
-            yield return Wait(0.2f);
-            var from = me.transform.position; bool slid = false;
-            for (float end = Time.time + 1.5f; Time.time < end;) { slid |= me.isPlayerSliding; yield return null; }
-            float slide = Vector3.Distance(me.transform.position, from);
-            Note($"steep: put straight on the slope, the player moved {slide:0.00} m in 1.5 s (sliding {slid})");
 
             // then get off there
             p.Place(stand); p.Vel = Vector3.zero; p.Air = false; p.Yaw = yaw; p.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
@@ -186,7 +191,6 @@ namespace PegasusMod
             yield return Wait(1.5f);
             float then = Vector3.Distance(me.transform.position, off);
             Note($"steep: the pegasus moved {moved:0.00} m first. The rider got off on {here:0} degrees, {away:0.0} m from it, then moved {then:0.00} m");
-            Check("the slope makes a player slide, so this test means something", () => slide > 0.5f ? null : $"they only moved {slide:0.00} m");
             Check("getting off beside a steep slope: gentle ground, and no sliding", () => here > limit ? $"on {here:0} degrees" : away > 3.5f ? $"{away:0.0} m away" : then > 0.3f ? $"slid {then:0.00} m" : null);
             Riding.Pretend = null;
             p.Place(was); p.Yaw = wasYaw; p.Vel = Vector3.zero;
@@ -223,6 +227,7 @@ namespace PegasusMod
             sor.allowLocalPlayerDeath = false;
             if (Reload) { yield return ReloadRun(); yield break; }
             if (Depart) { yield return DepartRun(); yield break; }
+            if (Hazards) { yield return HazardRun(); yield break; }
             if (Features) { yield return FeaturesRun(); yield break; }
             Check("the store sells the jar", () =>
             {
