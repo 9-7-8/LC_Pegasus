@@ -28,6 +28,7 @@ if [ "$1" = "rnd" ]; then
   case "$2" in reload-crash|reload-quit|reload-check) EXTRA="$EXTRA --pegasus-$2";; esac   # see tools/reload_test.sh
 else
   rm -f "$RND/CompanyRnD.dll" "$RND/companyrnd"
+  [ "$2" = "depart" ] && EXTRA="--pegasus-depart"   # plain depart: really leaving with PutAwayWhenLeaving on, then being fired
 fi
 PRELOADER="$(cygpath -w "$BASE/BepInEx/core/BepInEx.Preloader.dll")"
 echo "Starting Lethal Company ($PROFILE) for the self-test..."

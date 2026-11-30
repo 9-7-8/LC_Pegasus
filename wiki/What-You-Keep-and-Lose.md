@@ -24,6 +24,8 @@ There's no warning when the ship leaves without it.
 - Everyone sees "Put away in an empty jar on the ship" when it happens.
 - At the Company with Company R&D, it doesn't do anything, because pegasi stay there. Without Company R&D, it works there too.
 
+**We tested this by really leaving Experimentation** with one player, on v81, without Company R&D. Three pegasi were outdoors, and one was being ridden. There were two empty jars in the ship. One pegasus went into its own jar, the ridden one went into the spare, and the furthest one was left behind. The two in jars kept their names and coats. Afterwards, the rider could move again.
+
 ## What else can happen
 | What happens | Your pegasus |
 |---|---|
@@ -31,7 +33,8 @@ There's no warning when the ship leaves without it.
 | You die while carrying it in its jar | The game decides what happens to the jar. *Not confirmed* |
 | The whole crew dies | One outdoors is lost (unless `PutAwayWhenLeaving` puts it away), except at the Company with Company R&D. The game decides what happens to jars. *Not confirmed* |
 | You meet the quota | Nothing changes |
-| You're fired | Company R&D's `KeepScrap` setting decides about any at the Company (you keep them by default). The game decides what happens to jars on the ship. *Not confirmed* |
+| You're fired, with jars on the ship | **Those jars and the pegasi in them are lost.** Tested with one player, without Company R&D |
+| You're fired, with pegasi at the Company | Company R&D's `KeepScrap` setting decides (you keep them by default). *Not confirmed* |
 | You quit in orbit, after the game has saved | You keep any in jars on the ship, and any staying at the Company |
 | You quit or crash at the Company, with Company R&D after 0.5.2 | **Everything goes back to the last save in orbit,** including pegasi and jars. See below |
 | You quit or crash at the Company, with Company R&D 0.5.2 or earlier | Jars left there can be lost or doubled. *Not confirmed* |
