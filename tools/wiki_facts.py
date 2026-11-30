@@ -84,6 +84,23 @@ def facts(code):
         out.append(("Riding-and-Flying.md", f"| {lb} lb | {100 / (1 + per * lb / 105):.0f}% | {100 / (1 + lb / 105):.0f}% |"))
     names = re.search(r"static readonly string\[\] names = \{([^}]+)\}", code["Net.cs"]).group(1)
     out += [("Creature-Pegasus.md", x) for x in re.findall(r'"([^"]+)"', names)]
+    # The chances in Coat.cs are running totals, so each one is the difference between two of them
+    coat = code["Coat.cs"]
+    def steps(var, names):
+        line = re.search(r"= " + var + r" < .*", coat).group(0)
+        tops = [float(x) for x in re.findall(var + r" < ([\d.]+)", line)] + [1.0]
+        assert len(tops) == len(names), (var, tops, names)
+        return {n: round((b - a) * 100) for n, a, b in zip(names, [0.0] + tops, tops)}
+    # 34% + 40% + 26%; the pages list them by how common they are
+    for n, pc in {**steps("c", ["Chestnut", "Bay", "Black"]), **steps("d", ["None", "Cream", "Double cream", "Champagne", "Dun", "Silver"])}.items():
+        out.append(("Coats.md", re.compile(rf"^\| {n}\b[^\n]*\| {pc}% \|$", re.M)))
+    for n, pc in steps("w", ["None", "Tobiano", "Splash", "Sabino", "Leopard", "Roan"]).items():
+        out.append(("Coats.md", re.compile(rf"^\| {n}\b[^\n]*\| {pc}% \|$", re.M)))
+    pc = lambda p: f"{float(re.search(p, coat).group(1)):.0%}"
+    out += [("Coats.md", f"**Grey:** a {pc(r'Grey = g < ([0-9.]+)')} chance"), ("Coats.md", f"**Magical:** a {pc(r'Magic = r.Next.. < ([0-9.]+)')} chance"),
+            ("Coats.md", f"a star ({pc(r'Star = face < ([0-9.]+)')}), a stripe ({pc(r'Stripe = r.Next.. < ([0-9.]+)')}) and a white nose ({pc(r'Snip = r.Next.. < ([0-9.]+)')})"),
+            ("Coats.md", f"a {pc(r'Sock.i. = a < ([0-9.]+)')} chance for each leg"), ("Coats.md", f"On {pc(r'lighter = shade < ([0-9.]+)')} of coats"),
+            ("Coats.md", f"{pc(r'Flaxen = r.Next.. < ([0-9.]+)')} of these have a pale")]
     return out
 
 
@@ -111,7 +128,7 @@ def check(code, wiki, cover):
     for page, why in cover.get("pictures_needed", {}).items():
         if "![" in wiki.get(page, ""): bad.append(f"{page} has a picture now, so take it off pictures_needed")
     for page, text in facts(code):
-        if text not in wiki.get(page, ""): bad.append(f"{page} should say {text!r}")
+        if not (text.search(wiki.get(page, "")) if hasattr(text, "search") else text in wiki.get(page, "")): bad.append(f"{page} should say {text!r}")
     if not wiki.get("Settings.md", "").endswith(table(code)): bad.append("Settings.md's tables are out of date: run wiki_facts.py settings")
     return bad
 
@@ -134,6 +151,8 @@ def selftest(code, wiki, cover):
         "a new message": change("code", "Jar.cs", 'Hud.Say("Get off first");', 'Hud.Say("Get off first"); Hud.Say("Something new");'),
         "a new item": change("code", "Jar.cs", 'Item.itemName = "Pegasus jar";', 'Item.itemName = "Pegasus jar"; X.itemName = "Carrot";'),
         "a new creature": change("code", "Pegasus.cs", 'CreateNetworkPrefab("Pegasus_Pegasus")', 'CreateNetworkPrefab("Pegasus_Pegasus"); Y("x"); CreateNetworkPrefab("Pegasus_Foal")'),
+        "a changed coat chance": change("code", "Coat.cs", "w < 0.68", "w < 0.71"),
+        "a coat chance changed on its page": change("wiki", "Coats.md", "of its own colour. It can cover part of the body, or nearly all of it | 8% |", "of its own colour. It can cover part of the body, or nearly all of it | 9% |"),
         "a changed number on a page": change("wiki", "Riding-and-Flying.md", "| 200 lb | 68% |", "| 200 lb | 69% |"),
         "a removed message": change("cover", lambda v: v["messages"].pop("Land first"), None, None),
         "a missing page": change("cover", lambda v: v["messages"].update({"Land first": "Nope.md"}), None, None),

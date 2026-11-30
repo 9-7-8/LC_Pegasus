@@ -4,7 +4,7 @@
 
 ![A player riding a pegasus as it glides](https://raw.githubusercontent.com/9-7-8/LC_PegasusInAJar/main/docs/wiki-images/riding-in-game.jpg)
 
-*Taken in the game (v81) by an automatic test. Riders stand for now, because there isn't a sitting pose yet. The horse is from [Pegasus](https://sketchfab.com/3d-models/pegasus-2e52fb6f83d145d09e8e32d57d24b404) by Erina eka syaharani, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed for this mod. See [CREDITS.md](https://github.com/9-7-8/LC_PegasusInAJar/blob/main/CREDITS.md) for the changes.*
+*Taken in the game (v81) by an automatic test of an older version, before coats and sitting were added. The horse is from [Pegasus](https://sketchfab.com/3d-models/pegasus-2e52fb6f83d145d09e8e32d57d24b404) by Erina eka syaharani, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed for this mod. See [CREDITS.md](https://github.com/9-7-8/LC_PegasusInAJar/blob/main/CREDITS.md) for the changes.*
 
 ![A pegasus standing with its wings folded](https://raw.githubusercontent.com/9-7-8/LC_PegasusInAJar/main/docs/wiki-images/wings-folded.jpg)
 
@@ -24,7 +24,7 @@
 | Collision shape | 1.2 m wide and 2.5 m tall (3.5 m with a rider) |
 | Steps it can walk up | Up to about 0.6 m |
 
-**Its body is longer than its collision shape,** so its head can go into walls.
+That shape is the middle of its body, which is what it stands on. **Its head and neck, and its rump, have their own shapes too, so they don't go into walls.** If it doesn't have room to turn, it steps away from the wall. If it still can't turn, its rider can back it out. Its wings can still go through things, and so can its tail. When nobody is riding it, it can also pass through things to get home if it's stuck, and its head can be in a wall if its jar is right next to one.
 
 ## What it's doing
 | What you see | What it means |
@@ -42,4 +42,4 @@ Each new pegasus gets one of these names. Names you already have aren't used aga
 
 Nimbus, Clover, Juniper, Thistle, Comet, Marzipan, Biscuit, Zephyr, Pudding, Cirrus, Bramble, Moth, Figgy, Halo, Sorrel, Dandelion, Mistral, Waffles, Aster, Teacup
 
-You can't rename one yet. Each one also has a **coat number** that never changes. They all look the same for now, but when colours are added, each one's colours will come from its number.
+You can't rename one yet. Each one also has a **coat number** that never changes. All its colours come from that number. See [Coats](Coats.md).

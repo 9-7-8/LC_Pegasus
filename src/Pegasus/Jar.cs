@@ -18,7 +18,7 @@ namespace PegasusMod
         internal int Peg;
         /// <summary>Host: if it's empty, the pegasus that's out of it now. It's saved, so each one can find its own jar again.</summary>
         internal int HomeOf;
-        string pegName;
+        string pegName; int coat;
         GameObject tiny;
 
         internal static void Register()
@@ -101,10 +101,11 @@ namespace PegasusMod
         }
 
         /// <summary>Everyone: what's inside now.</summary>
-        internal void Set(int peg, string name)
+        internal void Set(int peg, PegData data)
         {
             Peg = peg;
-            pegName = peg > 0 ? name ?? (Net.IsHost ? Store.Get(peg).Name : null) : null;
+            if (peg > 0 && data == null && Net.IsHost) data = Store.Get(peg);
+            pegName = peg > 0 ? data?.Name : null; coat = peg > 0 && data != null ? data.Coat : 0;
             Show();
         }
 
@@ -114,13 +115,14 @@ namespace PegasusMod
             if (node != null) { node.headerText = Peg > 0 ? pegName ?? "Pegasus" : "Jar"; node.subText = Peg > 0 ? "In its jar" : "Empty"; }
             if (Peg > 0 && tiny == null)
             {
-                var a = Model.Build(transform, Tall * 0.12f, gameObject.layer);
+                var a = Model.Build(transform, Tall * 0.12f, gameObject.layer, coat);
                 a.transform.localPosition = new Vector3(0f, Tall * 0.3f, 0f);
                 a.Play("hover", 1.3f, 0f);
                 tiny = a.gameObject;
                 var s = a.Skin; s.enabled = mainObjectRenderer == null || mainObjectRenderer.enabled;
             }
             else if (Peg <= 0 && tiny != null) { Destroy(tiny); tiny = null; }
+            else if (tiny != null) tiny.GetComponent<PegAnim>().SetCoat(coat);
         }
 
         /// <summary>The game only hides ordinary meshes when an item is put away, so this does the tiny pegasus too.</summary>

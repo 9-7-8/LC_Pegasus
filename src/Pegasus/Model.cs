@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace PegasusMod
@@ -18,8 +19,10 @@ namespace PegasusMod
         static Matrix4x4[] bind;
         internal static readonly Dictionary<string, Clip> Clips = new Dictionary<string, Clip>();
         static Mesh mesh, jarGlass, jarLid;
-        static Material[] coat;
-        static Material glass, lid;
+        static Material eyes, glass, lid;
+        static Texture2D wingTexture;
+        static System.Lazy<CoatMap> map;   // worked out once, off the main thread
+
 
         static byte[] Resource(string name)
         {
@@ -49,7 +52,7 @@ namespace PegasusMod
                 var tris = new int[parts][];
                 for (int p = 0; p < parts; p++)
                 {
-                    Text(r);
+                    string part = Text(r);
                     int first = verts.Count, count = r.ReadInt32();
                     for (int i = 0; i < count; i++)
                     {
@@ -63,7 +66,9 @@ namespace PegasusMod
                     }
                     tris[p] = new int[r.ReadInt32()];
                     for (int i = 0; i < tris[p].Length; i++) tris[p][i] = r.ReadInt32() + first;
+                    if (part == "body") MapFrom(verts, uvs, weights, first, tris[p]);
                 }
+                if (map == null) throw new InvalidDataException("the pegasus has no body");
                 mesh = new Mesh { name = "Pegasus", subMeshCount = parts, hideFlags = HideFlags.HideAndDontSave };
                 mesh.SetVertices(verts); mesh.SetNormals(normals); mesh.SetUVs(0, uvs);
                 for (int p = 0; p < parts; p++) mesh.SetTriangles(tris[p], p);
@@ -96,6 +101,24 @@ namespace PegasusMod
             }
         }
 
+        /// <summary>Copies what the coat painter needs, because it can't use Unity's types on another thread.</summary>
+        static void MapFrom(List<Vector3> verts, List<Vector2> uvs, List<BoneWeight> weights, int first, int[] tris)
+        {
+            int n = verts.Count - first;
+            var pos = new float[n * 3]; var uv = new float[n * 2]; var bones = new int[n * 4]; var share = new float[n * 4];
+            for (int i = 0; i < n; i++)
+            {
+                var v = verts[first + i]; var u = uvs[first + i]; var w = weights[first + i];
+                pos[i * 3] = v.x; pos[i * 3 + 1] = v.y; pos[i * 3 + 2] = v.z; uv[i * 2] = u.x; uv[i * 2 + 1] = u.y;
+                bones[i * 4] = w.boneIndex0; bones[i * 4 + 1] = w.boneIndex1; bones[i * 4 + 2] = w.boneIndex2; bones[i * 4 + 3] = w.boneIndex3;
+                share[i * 4] = w.weight0; share[i * 4 + 1] = w.weight1; share[i * 4 + 2] = w.weight2; share[i * 4 + 3] = w.weight3;
+            }
+            var own = new int[tris.Length];
+            for (int i = 0; i < own.Length; i++) own[i] = tris[i] - first;
+            var names = Bones;
+            map = new System.Lazy<CoatMap>(() => new CoatMap(pos, uv, bones, share, own, names));
+        }
+
         static Material Lit(string name, Color c, float smooth, Texture tex = null)
         {
             var m = new Material(Shader.Find("HDRP/Lit")) { name = name, hideFlags = HideFlags.HideAndDontSave };
@@ -107,15 +130,10 @@ namespace PegasusMod
         /// <summary>Made once the game's shaders are loaded. Kept between lobbies.</summary>
         static void Materials()
         {
-            if (coat != null && coat[0] != null) return;
-            var wings = new Texture2D(2, 2, TextureFormat.RGB24, true) { name = "PegasusWings", hideFlags = HideFlags.HideAndDontSave };
-            ImageConversion.LoadImage(wings, Resource("wings.jpg"));
-            coat = new[]
-            {
-                Lit("PegasusBody", new Color(0.80f, 0.80f, 0.83f), 0.04f),
-                Lit("PegasusWings", Color.white, 0.03f, wings),
-                Lit("PegasusEyes", new Color(0.03f, 0.02f, 0.02f), 0.85f),
-            };
+            if (eyes != null) return;
+            wingTexture = new Texture2D(2, 2, TextureFormat.RGB24, true) { name = "PegasusWings", hideFlags = HideFlags.HideAndDontSave };
+            ImageConversion.LoadImage(wingTexture, Resource("wings.jpg"));
+            eyes = Lit("PegasusEyes", new Color(0.03f, 0.02f, 0.02f), 0.85f);
             lid = Lit("PegasusJarLid", new Color(0.02f, 0.30f, 0.06f), 0.6f);
             glass = Lit("PegasusJarGlass", new Color(0.75f, 0.95f, 0.9f, 0.16f), 0.92f);
             glass.SetFloat("_SurfaceType", 1f); glass.SetFloat("_BlendMode", 0f); glass.SetFloat("_ZWrite", 0f);
@@ -124,8 +142,79 @@ namespace PegasusMod
             glass.renderQueue = 3000;
         }
 
-        /// <summary>Adds an animated pegasus under this object.</summary>
-        internal static PegAnim Build(Transform parent, float scale, int layer)
+        /// <summary>One coat's materials, shared by every model that's wearing it. The texture is painted on another thread,
+        /// and until it's ready the body is one plain colour.</summary>
+        internal class Look
+        {
+            internal readonly int Number;
+            internal Material[] Materials;
+            internal Texture2D Texture;
+            internal int Users; internal float Left;
+            Task<byte[]> job;
+            internal bool Ready => job == null;
+
+            internal Look(int number)
+            {
+                Number = number;
+                Model.Materials();
+                var coat = new Coat(number);
+                coat.Plain(out var r, out var g, out var b); coat.Wings(out var wr, out var wg, out var wb);
+                Materials = new[]
+                {
+                    Lit("PegasusBody", new Color((float)r, (float)g, (float)b), 0.06f),
+                    Lit("PegasusWings", new Color((float)wr, (float)wg, (float)wb), 0.03f, wingTexture),
+                    eyes,
+                };
+                job = Task.Run(() => coat.Paint(map.Value));
+            }
+
+            /// <summary>Puts the texture on once it's been painted. Only on the main thread.</summary>
+            internal void Finish()
+            {
+                if (job == null || !job.IsCompleted) return;
+                var done = job; job = null;
+                if (done.IsFaulted) { Plugin.Log.LogError($"Pegasus coat {Number} couldn't be painted: {done.Exception.GetBaseException()}"); return; }
+                if (Materials == null) return; // nothing is using it any more
+                Texture = new Texture2D(CoatMap.Size, CoatMap.Size, TextureFormat.RGB24, true) { name = "PegasusCoat" + Number, hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Clamp };
+                Texture.SetPixelData(done.Result, 0);
+                Texture.Apply(true, true);
+                Materials[0].SetTexture("_BaseColorMap", Texture);
+                Materials[0].SetColor("_BaseColor", Color.white);
+            }
+
+            internal void Destroy()
+            {
+                Object.Destroy(Materials[0]); Object.Destroy(Materials[1]);
+                if (Texture != null) Object.Destroy(Texture);
+                Materials = null; Texture = null;
+            }
+        }
+
+        internal static readonly Dictionary<int, Look> Looks = new Dictionary<int, Look>();
+        internal const int SpareLooks = 6; // how many coats nothing is wearing are kept, so opening a jar doesn't paint its pegasus again
+
+        /// <summary>Swaps one coat for another. 0 is none.</summary>
+        internal static Look Wear(Look old, int number)
+        {
+            Look next = null;
+            if (number != 0)
+            {
+                if (!Looks.TryGetValue(number, out next)) Looks[number] = next = new Look(number);
+                next.Users++;
+            }
+            if (old != null && --old.Users <= 0)
+            {
+                old.Left = Time.realtimeSinceStartup;
+                Look oldest = null; int spare = 0;
+                foreach (var l in Looks.Values)
+                    if (l.Users <= 0) { spare++; if (oldest == null || l.Left < oldest.Left) oldest = l; }
+                if (spare > SpareLooks) { Looks.Remove(oldest.Number); oldest.Destroy(); }
+            }
+            return next;
+        }
+
+        /// <summary>Adds an animated pegasus under this object. Its coat can be set now, or later if it isn't known yet (0).</summary>
+        internal static PegAnim Build(Transform parent, float scale, int layer, int coat)
         {
             Materials();
             var root = new GameObject("PegasusModel") { layer = layer };
@@ -140,11 +229,12 @@ namespace PegasusMod
             var skin = new GameObject("Skin") { layer = layer };
             skin.transform.SetParent(root.transform, false);
             var r = skin.AddComponent<SkinnedMeshRenderer>();
-            r.sharedMesh = mesh; r.bones = bones; r.rootBone = root.transform; r.sharedMaterials = coat;
+            r.sharedMesh = mesh; r.bones = bones; r.rootBone = root.transform;
             r.localBounds = new Bounds(new Vector3(0f, 1f, 0f), new Vector3(7f, 6f, 5f)); // big enough for the wings in any pose
             r.quality = SkinQuality.Bone4;
             var a = root.AddComponent<PegAnim>();
             a.Bones = bones; a.Skin = r;
+            a.SetCoat(coat);
             a.Play("idle", 1f, 0f);
             return a;
         }
@@ -178,6 +268,19 @@ namespace PegasusMod
         internal Transform[] Bones;
         internal SkinnedMeshRenderer Skin;
         internal string Current => now?.Name;
+        internal Model.Look Look { get; private set; }
+
+        /// <summary>Wears this coat. Nothing happens if it already is. It can't be seen until it has one.</summary>
+        internal void SetCoat(int number)
+        {
+            if (Look != null && Look.Number == number) return;
+            Look = Model.Wear(Look, number);
+            if (Look != null) Skin.sharedMaterials = Look.Materials;
+            Skin.forceRenderingOff = Look == null;
+        }
+
+        void Update() { if (Look != null && !Look.Ready) Look.Finish(); }
+        void OnDestroy() { Look = Model.Wear(Look, 0); }
         Model.Clip now, before;
         float t, tBefore, rate = 1f, rateBefore, fade = 1f, fadeTime;
 

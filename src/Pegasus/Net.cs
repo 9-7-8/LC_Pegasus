@@ -16,7 +16,7 @@ namespace PegasusMod
     {
         public int Id;          // the jar saves only this
         public string Name;
-        public int Coat;        // its future colours come from this, so it must never change
+        public int Coat;        // all its colours come from this (see Coat.cs), so it must never change
         public float Stamina = 1f;
         public bool Stays;      // it's waiting outdoors at the Company (see CompanyStay)
         public bool Kept;       // it's in a jar that Company R&D is keeping at the Company
@@ -103,7 +103,7 @@ namespace PegasusMod
             {
                 if (IsHost || who != NetworkManager.ServerClientId) return;
                 var m = Read(r);
-                if (m != null) Find<Jar>(m.Id)?.Set(m.Peg, m.Data?.Name);
+                if (m != null) Find<Jar>(m.Id)?.Set(m.Peg, m.Data);
             });
             cm.RegisterNamedMessageHandler(MAway, (who, r) => { if (!IsHost && who == NetworkManager.ServerClientId) SayPutAway(); });
             cm.RegisterNamedMessageHandler(MState, (who, r) =>
@@ -240,7 +240,7 @@ namespace PegasusMod
         {
             p.Data.Stamina = p.Stamina; p.Data.Stays = p.Data.Kept = false;
             foreach (var j in Object.FindObjectsOfType<Jar>()) if (j == jar || j.HomeOf == p.Data.Id) j.HomeOf = 0;
-            jar.Set(p.Data.Id, p.Data.Name); SendJar(jar);
+            jar.Set(p.Data.Id, p.Data); SendJar(jar);
             p.Net_.Despawn(true);
         }
 

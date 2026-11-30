@@ -220,6 +220,7 @@ namespace PegasusMod
             sor.allowLocalPlayerDeath = false;
             if (Reload) { yield return ReloadRun(); yield break; }
             if (Depart) { yield return DepartRun(); yield break; }
+            if (Features) { yield return FeaturesRun(); yield break; }
             Check("the store sells the jar", () =>
             {
                 var t = Object.FindObjectOfType<Terminal>();

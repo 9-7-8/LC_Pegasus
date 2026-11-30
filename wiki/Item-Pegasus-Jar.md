@@ -25,7 +25,7 @@ The prompt while you hold it is "Open / catch : [LMB]".
 - **Putting it back:** hold an empty jar within 6 m of a pegasus that nobody is riding, then use it. If there are several, it takes the nearest. Any empty jar will do.
 - **Where you can carry it:** anywhere, including inside the facility. You can't open it inside the facility or in the ship.
 - **Scanning a jar** shows the name of the pegasus inside, or that it's empty.
-- **What's remembered:** its name, its coat number and its stamina. The coat number is for future colours, and it never changes.
+- **What's remembered:** its name, its coat number and its stamina. Its [colours](Coats.md) come from its coat number, which never changes.
 - **One of each:** the same pegasus can't be in two jars, or in a jar and outdoors. If that would happen, the jar becomes empty.
 
 ## Home

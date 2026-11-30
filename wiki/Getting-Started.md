@@ -18,5 +18,5 @@
 | Hovering | Staying still in the air. It uses stamina |
 | Gliding | Sinking safely with its wings open. It always does this when it's out of stamina |
 | Stamina | How much longer it can fly. The bar shows while you're riding |
-| Coat number | The number its future colours will come from |
+| Coat number | The number its [colours](Coats.md) come from |
 | Outdoor monster points | Places the game uses to guide outdoor monsters. The mod uses them to work out how far a pegasus can go |

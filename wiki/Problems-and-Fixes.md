@@ -32,6 +32,7 @@
 These are in `BepInEx/LogOutput.log`.
 | Message | What it means |
 |---|---|
+| "Riders won't look like they're sitting, because some of their leg bones weren't found. These were:" | That player's body model isn't built like the game's own, so they'll look like they're standing on the pegasus. Riding still works. A mod that replaces player models could cause this |
 | "Couldn't load the saved pegasi" | The host couldn't read some or all of the saved details. Pegasi in jars may get new names and coats. **Stop playing and restore your backup** |
 | "Couldn't save the pegasi" | Changes to your pegasi may not be in the save |
 | "Couldn't read a message" | Players' versions may not match |

@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using GameNetcodeStuff;
 using HarmonyLib;
 using UnityEngine;
@@ -47,10 +49,12 @@ namespace PegasusMod
             {
                 // It turns its body towards where you're pushing, then goes the way it's facing. Its momentum takes a while to follow.
                 float way = k.Look + Mathf.Atan2(k.Move.x, k.Move.y) * Mathf.Rad2Deg;
-                p.Yaw = Mathf.MoveTowardsAngle(p.Yaw, way, (p.Air ? c.AirTurn.Value : c.GroundTurn.Value) * dt);
+                bool turned = p.Turn(Mathf.MoveTowardsAngle(p.Yaw, way, (p.Air ? c.AirTurn.Value : c.GroundTurn.Value) * dt));
                 float off = Mathf.Abs(Mathf.DeltaAngle(p.Yaw, way));
                 float go = off < 60f ? 1f : Mathf.Lerp(1f, 0.25f, (off - 60f) / 120f); // slower while turning right round
                 want = Quaternion.Euler(0f, p.Yaw, 0f) * Vector3.forward * (top * go * Mathf.Clamp01(k.Move.magnitude));
+                // No room to turn: it steps sideways or backwards out of there instead
+                if (!turned && off > 30f) want = Quaternion.Euler(0f, way, 0f) * Vector3.forward * Mathf.Min(1.5f, top);
             }
             if (p.Air)
             {
@@ -119,6 +123,43 @@ namespace PegasusMod
             return most;
         }
 
+        // ---------------- how riders look to everyone ----------------
+        static readonly Dictionary<PlayerControllerB, Transform[]> legs = new Dictionary<PlayerControllerB, Transform[]>();
+
+        /// <summary>Left thigh, shin and foot, then the right ones. Null if this player's model doesn't have them.</summary>
+        internal static Transform[] Legs(PlayerControllerB p)
+        {
+            if (legs.TryGetValue(p, out var l) && (l == null || l[0] != null)) return l;
+            if (legs.Count > 64) legs.Clear(); // from lobbies that have ended
+            var all = p.playerBodyAnimator != null ? p.playerBodyAnimator.GetComponentsInChildren<Transform>(true) : new Transform[0];
+            l = new[] { "thigh.L", "shin.L", "foot.L", "thigh.R", "shin.R", "foot.R" }.Select(n => all.FirstOrDefault(t => t.name == n)).ToArray();
+            if (l.Any(t => t == null))
+            {
+                string found = string.Join(", ", l.Where(t => t != null).Select(t => t.name));
+                Plugin.Log.LogWarning($"Riders won't look like they're sitting, because some of their leg bones weren't found. These were: {found}");
+                l = null;
+            }
+            return legs[p] = l;
+        }
+
+        /// <summary>After the game's animations, bends their legs around the pegasus. It only changes how they look: the game's
+        /// seated flags stay off (see above).</summary>
+        static void Sit(PlayerControllerB player, Pegasus p)
+        {
+            var l = Legs(player);
+            if (l == null) return;
+            for (int side = 0; side < 2; side++)
+            {
+                var outwards = p.Back.right * (side == 0 ? -1f : 1f);
+                Point(l[side * 3], l[side * 3 + 1], outwards * 0.62f + p.Back.forward * 0.62f - p.Back.up * 0.48f);
+                Point(l[side * 3 + 1], l[side * 3 + 2], outwards * 0.06f - p.Back.forward * 0.28f - p.Back.up);
+            }
+        }
+
+        /// <summary>Turns this bone so that the next one is this way from it.</summary>
+        static void Point(Transform bone, Transform next, Vector3 way) =>
+            bone.rotation = Quaternion.FromToRotation(next.position - bone.position, way) * bone.rotation;
+
         static void Move(PlayerControllerB player, Vector3 to)
         {
             placing = true;
@@ -169,6 +210,14 @@ namespace PegasusMod
                 __instance.fallValue = 0f; __instance.fallValueUncapped = 0f; // riding isn't falling
                 __instance.externalForces = Vector3.zero; __instance.externalForceAutoFade = Vector3.zero;
                 Physics.SyncTransforms();
+            }
+
+            [HarmonyPostfix, HarmonyPatch("LateUpdate")]
+            static void SitDown(PlayerControllerB __instance)
+            {
+                if (Pegasus.All.Count == 0) return;
+                var p = Pegasus.RiddenBy(__instance);
+                if (p != null && !__instance.isPlayerDead && __instance.inAnimationWithEnemy == null) Sit(__instance, p);
             }
 
             [HarmonyPrefix, HarmonyPatch("Jump_performed")]

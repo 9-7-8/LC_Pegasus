@@ -11,3 +11,5 @@ src/**/obj/
 **/__pycache__/
 release/*.zip
 release/wiki/
+tools/**/bin/
+tools/**/obj/

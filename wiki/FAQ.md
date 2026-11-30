@@ -18,17 +18,17 @@
 
 **Does it need feeding?** Not yet. Grazing is just for show.
 
-**Why does its head go through walls?** It's a known problem. Its collision shape is shorter than its body.
+**Why won't it turn round?** There isn't room for its whole body. Push the other way, and it will back out.
 
-**Why am I standing on its back?** There's no sitting pose yet.
+**What colours can it be?** Lots, and some are magical. See [Coats](Coats.md).
 
-**What isn't made yet?** Wild pegasi and taming, carrots, hunger, the haynet, saddlebags, health, lightning, sounds and colours.
+**What isn't made yet?** Wild pegasi and taming, carrots, hunger, the haynet, saddlebags, health, lightning and sounds.
 
 **Does it work with friends?** It's made for multiplayer, but nobody has tried it. Everyone needs the same version. See [Playing together](Playing-Together.md).
 
 **Something's not working. What should I do?** See [Problems and fixes](Problems-and-Fixes.md).
 
-**Can I rename it, or change its colour?** Not yet.
+**Can I rename it, or change its colour?** You can't rename it yet. Its colours never change.
 
 **How many can I have?** The mod doesn't set a limit. You need a jar for each one you want to take with you, and the more that are out, the more work the game has to do.
 

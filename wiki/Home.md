@@ -14,6 +14,7 @@ Pegasus in a Jar gives you a pegasus to ride outdoors. It lives in a jar when yo
 - [Getting started](Getting-Started.md): your first ride.
 - [Pegasus jar](Item-Pegasus-Jar.md): letting your pegasus out and putting it back.
 - [Pegasus](Creature-Pegasus.md): its size, speed, names, and what it's doing.
+- [Coats](Coats.md): the colours and patterns they can have.
 - [Riding and flying](Riding-and-Flying.md): controls, speed, weight and stamina.
 - [Wandering and scanning](Wandering-and-Scanning.md): what it does by itself, and how to find it.
 - [Staying at the Company](Staying-at-the-Company.md): what Company R&D adds.

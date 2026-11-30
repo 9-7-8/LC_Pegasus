@@ -102,6 +102,40 @@ if mode == "export":
     print(f'the wings join the body at {joins:.3f} (it should be about 1.16)')
     assert 1.145 < joins < 1.175, 'the wings are in the wrong place'
     parts = [("body", "Mesh.003", "b:"), ("wings", "Mesh.001", "w:"), ("eyes", "Mesh", None)]
+    # The whole body used one spot on its texture, so give each part of it its own space (in the resting pose). Coat.cs works
+    # out where each pixel is on the body from this. The coat numbers don't depend on it, so it can change later.
+    # We choose the cuts: down the middle, around each leg, the head, the ears and the tail, and down the back of each leg.
+    # (Blender's automatic cuts made 454 pieces, most of them tiny, and used a third of the texture. These make about 40.)
+    import bmesh, collections
+    body = bpy.data.objects["Mesh.003"]
+    for o in bpy.context.view_layer.objects: o.select_set(False)
+    body.hide_set(False); body.select_set(True); bpy.context.view_layer.objects.active = body
+    body.data.uv_layers.active = body.data.uv_layers.new(name="Coat")
+    bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
+    bm = bmesh.from_edit_mesh(body.data); bw = body.matrix_world; dl = bm.verts.layers.deform.active
+    PIECES = {1: ("023", "024", "025"), 2: ("030", "031", "032"), 3: ("019", "020", "021", "022"), 4: ("026", "027", "028", "029"), 5: ("007", "008", "009"), 6: ("004",), 7: ("003",)}
+    piece = {"Bone." + b: k for k, bs in PIECES.items() for b in bs}
+    LEG_X = {1: 0.11, 2: -0.11, 3: 0.17, 4: -0.18}
+    def kind(v):
+        groups = v[dl]
+        return piece.get(body.vertex_groups[max(groups.items(), key=lambda t: t[1])[0]].name, 0) if len(groups) else 0
+    of = {f: collections.Counter(kind(v) for v in f.verts).most_common(1)[0][0] for f in bm.faces}
+    for e in bm.edges:
+        two = len(e.link_faces) == 2
+        e.seam = (two and of[e.link_faces[0]] != of[e.link_faces[1]]) or all(abs((bw @ v.co).x - 0.005) < 0.004 for v in e.verts) \
+            or (two and e.calc_face_angle(0) > math.radians(75))
+        k = of[e.link_faces[0]] if e.link_faces else 0
+        if k in LEG_X and not e.seam:
+            a, b = (bw @ v.co for v in e.verts)
+            e.seam = abs(a.z - b.z) > abs(a.x - b.x) * 1.5 and all(abs(q.x - LEG_X[k]) < 0.012 for q in (a, b)) and sum(f.normal.y for f in e.link_faces) > 0.8
+    bmesh.update_edit_mesh(body.data)
+    bpy.ops.uv.unwrap(method="MINIMUM_STRETCH", fill_holes=True, no_flip=True, iterations=30, margin=0.004)
+    bpy.ops.uv.select_all(action="SELECT")
+    bpy.ops.uv.average_islands_scale()   # the same amount of detail everywhere
+    bpy.ops.uv.pack_islands(rotate=True, scale=True, margin_method="FRACTION", margin=0.008, shape_method="CONCAVE")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    us = [l.uv for l in body.data.uv_layers.active.data]
+    assert body.data.uv_layers.active.name == "Coat" and 0.5 < max(u.x for u in us) <= 1.0001 and min(u.x for u in us) >= -0.0001, "the new texture layout didn't work"
     w("i", len(parts))
     for label, oname, prefix in parts:
         o = bpy.data.objects[oname]; me = o.data; me.calc_loop_triangles()

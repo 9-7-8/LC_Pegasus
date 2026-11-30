@@ -56,12 +56,17 @@
   },
   {
    "file": "Creature-Pegasus.md",
-   "title": "Creature: Pegasus",
+   "title": "11 ature: Pegasus",
+   "id": null
+  },
+  {
+   "file": "Coats.md",
+   "title": "12 Coats",
    "id": null
   },
   {
    "file": "Item-Pegasus-Jar.md",
-   "title": "Item: Pegasus jar",
+   "title": "13 m: Pegasus jar",
    "id": null
   }
  ]

@@ -29,6 +29,8 @@ namespace PegasusMod
         internal readonly Mind Mind = new Mind();
 
         Transform look;
+        /// <summary>The way its body leans.</summary>
+        internal Transform Back => look;
         internal PegAnim Anim;
         float bank, pitch, sendAt, sinceTakeOff, askAt, checkAt;
         Vector3 netPos; float netAt; bool heard;
@@ -68,7 +70,7 @@ namespace PegasusMod
             netPos = transform.position;
             look = new GameObject("Look").transform;
             look.SetParent(transform, false);
-            Anim = Model.Build(look, Model.Scale, 0);
+            Anim = Model.Build(look, Model.Scale, 0, Data?.Coat ?? 0);
             if (Net.IsHost) { Known = true; Net.SendInfo(this); }
         }
 
@@ -106,6 +108,7 @@ namespace PegasusMod
                 if (Air) { sinceTakeOff += dt; Stamina -= Rider >= 0 ? dt / Plugin.C.Stamina.Value : 0f; }
                 else Stamina += dt / Plugin.C.Rest.Value;
                 Stamina = Mathf.Clamp01(Stamina);
+                if (Rider >= 0 || !Mind.Ghost && !Mind.AtJar) Turn(Yaw); // something may have moved it close to a wall
                 transform.rotation = Quaternion.Euler(0f, Yaw, 0f);
                 if (Time.time >= sendAt) { sendAt = Time.time + 1f / 15f; Net.SendState(this); }
             }
@@ -117,6 +120,7 @@ namespace PegasusMod
                 transform.position = far > 12f ? to : Vector3.Lerp(transform.position, to, 1f - Mathf.Exp(-12f * dt));
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0f, Yaw, 0f), 1f - Mathf.Exp(-10f * dt));
             }
+            if (Data != null) Anim.SetCoat(Data.Coat);
             Animate(dt);
         }
 
@@ -193,16 +197,66 @@ namespace PegasusMod
         internal static bool Ground(Vector3 at, float above, float below, out RaycastHit hit) =>
             Physics.SphereCast(at + Vector3.up * (above + 0.3f), 0.3f, Vector3.down, out hit, above + below, Solid, QueryTriggerInteraction.Ignore);
 
+        // Its body is much longer than it's wide. The upright shape in the middle is what it stands on, and these are the rest:
+        // its head and neck, and its rump. Each is a ball this far forwards, this high and this big. (Its wings can still go through things.)
+        internal struct End { public float Forward, Up, Size; }
+        internal static readonly End[] Ends =
+        {
+            new End { Forward = 1.08f, Up = 2.15f, Size = 0.40f },
+            new End { Forward = -0.95f, Up = 1.50f, Size = 0.42f },
+        };
+        internal static Vector3 EndAt(Vector3 pos, float yaw, End e) => pos + Quaternion.Euler(0f, yaw, 0f) * new Vector3(0f, e.Up, e.Forward);
+
+        /// <summary>How far this end of it is into something, facing this way (m): 0 if there's room for all of it. It looks
+        /// from the middle of its body, so a wall in between counts too.</summary>
+        internal static float Into(Vector3 pos, float yaw, End e)
+        {
+            var dir = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * Mathf.Sign(e.Forward);
+            float far = Mathf.Abs(e.Forward);
+            return Physics.SphereCast(pos + Vector3.up * e.Up, e.Size, dir, out var hit, far, Solid, QueryTriggerInteraction.Ignore) ? far - hit.distance : 0f;
+        }
+
+        /// <summary>Turns to face this way. If its head or rump would go into something, it steps away to make room. If there
+        /// isn't any, it doesn't turn. Returns whether it turned.</summary>
+        internal bool Turn(float yaw)
+        {
+            var was = transform.position; float wasYaw = transform.eulerAngles.y;
+            var pos = was;
+            for (int i = 0; i < 3; i++)
+            {
+                float most = 0f; var push = Vector3.zero;
+                foreach (var e in Ends)
+                {
+                    float into = Into(pos, yaw, e);
+                    if (into <= most) continue;
+                    most = into; push = Quaternion.Euler(0f, yaw, 0f) * Vector3.back * (Mathf.Sign(e.Forward) * (into + 0.02f));
+                }
+                if (most < 0.01f) break;
+                pos = Sweep(pos, push, Air ? 0f : StepUp, yaw, false);
+            }
+            float left = Ends.Max(e => Into(pos, yaw, e)), before = Ends.Max(e => Into(was, wasYaw, e));
+            // It can always turn to somewhere no worse than where it is, so it can't get stuck
+            if (left > 0.05f && left > before + 0.001f) { Yaw = wasYaw; return false; }
+            Yaw = yaw;
+            if (pos != was) transform.position = pos;
+            transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            return true;
+        }
+
         /// <summary>Moves its body, sliding along whatever it meets. "raise" lets it pass over low things like steps.</summary>
-        Vector3 Sweep(Vector3 pos, Vector3 move, float raise)
+        Vector3 Sweep(Vector3 pos, Vector3 move, float raise, float yaw, bool slide = true)
         {
             for (int i = 0; i < 4 && move.sqrMagnitude > 1e-7f; i++)
             {
                 float dist = move.magnitude; var dir = move / dist;
                 var low = pos + Vector3.up * (Radius + raise); var high = pos + Vector3.up * Mathf.Max(Radius + raise + 0.01f, Height - Radius);
-                if (!Physics.CapsuleCast(low, high, Radius, dir, out var hit, dist + 0.03f, Solid, QueryTriggerInteraction.Ignore)) { pos += move; break; }
+                bool any = Physics.CapsuleCast(low, high, Radius, dir, out var hit, dist + 0.03f, Solid, QueryTriggerInteraction.Ignore);
+                foreach (var e in Ends)
+                    if (Physics.SphereCast(EndAt(pos, yaw, e), e.Size, dir, out var h, dist + 0.03f, Solid, QueryTriggerInteraction.Ignore) && (!any || h.distance < hit.distance)) { hit = h; any = true; }
+                if (!any) { pos += move; break; }
                 float go = Mathf.Clamp(hit.distance - 0.03f, 0f, dist);
                 pos += dir * go;
+                if (!slide) break;
                 var n = hit.normal;
                 if (!Air) { n.y = 0f; if (n.sqrMagnitude < 0.001f) break; n.Normalize(); }
                 move = Vector3.ProjectOnPlane(dir * (dist - go), n);
@@ -214,7 +268,7 @@ namespace PegasusMod
         void WalkStep(float dt)
         {
             var from = transform.position;
-            var pos = Sweep(from, new Vector3(Vel.x, 0f, Vel.z) * dt, StepUp);
+            var pos = Sweep(from, new Vector3(Vel.x, 0f, Vel.z) * dt, StepUp, transform.eulerAngles.y);
             if (Ground(pos, StepUp + 0.4f, 1f, out var hit))
             {
                 if (hit.normal.y < 0.55f && hit.point.y > from.y + 0.02f) { Vel = Vector3.zero; return; } // too steep to climb
@@ -227,7 +281,7 @@ namespace PegasusMod
 
         void FlyStep(float dt)
         {
-            var pos = Sweep(transform.position, Vel * dt, 0f);
+            var pos = Sweep(transform.position, Vel * dt, 0f, transform.eulerAngles.y);
             if (sinceTakeOff > 0.4f && Vel.y <= 0.05f && Ground(pos, 0.5f, 0.2f, out var hit) && hit.normal.y > 0.55f && (Vel.y < -0.3f || hit.point.y > pos.y - 0.05f))
             {
                 Air = false; Vel.y = 0f; pos.y = hit.point.y;
@@ -280,16 +334,19 @@ namespace PegasusMod
         internal Doing Now = Doing.Wait;
         internal bool Grazing { get; private set; }
         internal float ReturnAt;         // when it next goes back
+        internal bool AtJar;             // waiting exactly at its jar
         internal int Returns;            // how many times it has got there (for the test)
         Vector3 target, centre, stuckPos;
         float until, stuckAt, waitFrom;
         bool fly, hoverThere, ghost;
+        internal bool Ghost => ghost || Now == Doing.Return && homing; // passing through things, or on the exact last bit of the way home
+        bool homing;
         readonly UnityEngine.AI.NavMeshPath path = new UnityEngine.AI.NavMeshPath();
         Vector3[] corners; int corner;
 
         internal void Reset(Pegasus p)
         {
-            Now = Doing.Wait; Grazing = false; corners = null; ghost = false;
+            Now = Doing.Wait; Grazing = false; corners = null; ghost = homing = AtJar = false;
             waitFrom = Time.time; until = Time.time + 2f;
             centre = p.transform.position;
             NextReturn();
@@ -314,6 +371,7 @@ namespace PegasusMod
             {
                 // Waiting in the air is hovering; on the ground it stands or grazes
                 Grazing = !p.Air && Time.time > waitFrom + 3f;
+                if (AtJar) { p.Vel = Vector3.zero; if (Time.time >= until) { AtJar = false; Choose(p); } return; } // exactly there, even if it's close to a wall
                 p.Drive(Vector3.zero, 4f, 4f, dt);
                 if (Time.time >= until) Choose(p);
                 return;
@@ -322,14 +380,15 @@ namespace PegasusMod
             var left = target - pos; var flat = new Vector3(left.x, 0f, left.z);
 
             // The last bit of the way home is exact
-            if (Now == Doing.Return && flat.magnitude < 2.5f && Mathf.Abs(left.y) < 3f)
+            homing = Now == Doing.Return && flat.magnitude < 2.5f && Mathf.Abs(left.y) < 3f;
+            if (homing)
             {
                 p.Vel = Vector3.zero;
                 p.Place(Vector3.MoveTowards(pos, target, 3f * dt));
                 if (Vector3.Distance(p.transform.position, target) < 0.001f)
                 {
                     p.Place(target); p.Air = false; ghost = false; corners = null;
-                    Now = Doing.Wait; waitFrom = Time.time; until = Time.time + Plugin.C.WaitAtJar.Value;
+                    Now = Doing.Wait; waitFrom = Time.time; until = Time.time + Plugin.C.WaitAtJar.Value; AtJar = true; homing = false;
                     centre = target; Returns++; NextReturn();
                 }
                 return;
@@ -411,7 +470,7 @@ namespace PegasusMod
 
         void Begin(Pegasus p, Doing what, Vector3 to)
         {
-            Now = what; target = to; hoverThere = false; ghost = false; corners = null; corner = 1; fly = true;
+            Now = what; target = to; AtJar = false; hoverThere = false; ghost = false; corners = null; corner = 1; fly = true;
             stuckPos = p.transform.position; stuckAt = Time.time + 6f;
             var from = p.transform.position;
             // It walks if there's a short enough way. Otherwise it flies.
