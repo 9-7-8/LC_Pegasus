@@ -4,7 +4,7 @@
 
 ![A player sitting on a pegasus](https://raw.githubusercontent.com/9-7-8/LC_PegasusInAJar/main/docs/wiki-images/riding-in-game.jpg)
 
-*Taken in the game (v81) by an automatic test. The horse is from [Pegasus](https://sketchfab.com/3d-models/pegasus-2e52fb6f83d145d09e8e32d57d24b404) by Erina eka syaharani, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed for this mod. See [CREDITS.md](https://github.com/9-7-8/LC_PegasusInAJar/blob/main/CREDITS.md) for the changes.*
+*Taken in the game (v81) by an automatic test, with an extra light. The horse is from [Pegasus](https://sketchfab.com/3d-models/pegasus-2e52fb6f83d145d09e8e32d57d24b404) by Erina eka syaharani, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed for this mod. See [CREDITS.md](https://github.com/9-7-8/LC_PegasusInAJar/blob/main/CREDITS.md) for the changes.*
 
 ![A pegasus flying, with one wing raised](https://raw.githubusercontent.com/9-7-8/LC_PegasusInAJar/main/docs/wiki-images/flying.jpg)
 
@@ -20,6 +20,8 @@
 | B and U | Use its [saddlebags](Item-Saddlebag.md) |
 
 Jump, Crouch and moving use your game's own keys. E is your Interact key, though the message always says E. You can get off within about 3 m of the ground. It puts you beside the pegasus, on ground that's gentle enough to stand on if there is any. If it's all steep there, you get the gentlest side, so you might slide. If there's no space beside it, you get off where it's standing. Your crewmates can ride your pegasus too, one at a time.
+
+**How you look to others:** you sit facing the same way as the pegasus, with a leg on each side. Your chest and head turn towards where you're looking. Your head turns up to 75 degrees, and your chest turns a bit less. Your own view can still go all the way round.
 
 ## Speed and weight
 It goes as fast as **a running player who isn't carrying anything**, on the ground and in the air. Everything the rider carries, and everything in its [saddlebags](Item-Saddlebag.md), slows it, but only a quarter as much as it would slow the player:

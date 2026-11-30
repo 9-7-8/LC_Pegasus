@@ -34,24 +34,25 @@ New jars are empty, so you need to find a pegasus. If you'd rather start with on
 
 ## What's been tested
 
-Automatic tests on v81, with one player. **They all pass on the latest code:**
+Automatic tests on v81, with one player. **They all pass.** The last change only affects which way riders' bodies face. After that, only the test of coats, sitting and the rest (134 checks) was run again.
 
 | Test | Checks |
 |---|---|
 | Everything, with Company R&D: Experimentation and the Company, then another moon and back | 91 |
 | The basics, without Company R&D | 55 |
-| Coats, sitting, walls, saddlebags, food, hay, wild ones, health, dying, lightning and sounds | 111 |
+| Coats, sitting, walls, saddlebags, food, hay, wild ones, health, dying, lightning and sounds | 134 |
 | Staying out of hazards: made-up ones on Assurance, and real ones on March and Adamance | 40 |
 | Really leaving with `PutAwayWhenLeaving` on while riding, then being fired | 20 |
 | A real crash, and quitting, at the Company with Company R&D, then loading the save (four launches) | 41 |
 
+- **Sitting:** whichever way the rider looked, even straight behind, their hips faced exactly the same way as the pegasus, and their camera wasn't changed. Before, looking back turned the whole rider backwards.
 - **Saddlebags:** it really picked up items, and loaded and unloaded the bags. Scrap was counted once. Company R&D kept an item from the bags of a pegasus left at the Company.
 - **Throwing:** it threw its rider from 35.9 m, and the game's own fall damage makes that deadly. Dying was turned off for the test.
 - **Lightning:** the game's own lightning hit the pegasus in the open. Under a roof, it hit the roof instead.
 - **Hazards:** in 210 seconds of wandering, it was never in a hazard or over nothing. Without the new checks, many of the places on the ground it could have chosen were in hazards (143 of 297 near water on March).
 - **Getting off on steep ground:** a player put straight on a steep slope slid 6.7 m or more in 1.5 seconds. Getting off there put them on gentler ground, and they didn't slide.
 
-**Not tested:** other players, monsters, most other moons, modded moons, real flooding, how riding feels, how the sounds sound, being fired with pegasi at the Company, quitting or crashing anywhere else, or a big modpack.
+**Not tested:** other players, modded player models, monsters, most other moons, modded moons, real flooding, how riding feels, how the sounds sound, being fired with pegasi at the Company, quitting or crashing anywhere else, or a big modpack.
 
 ## Building it
 

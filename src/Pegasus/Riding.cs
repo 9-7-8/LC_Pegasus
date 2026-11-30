@@ -143,12 +143,64 @@ namespace PegasusMod
             return legs[p] = l;
         }
 
-        /// <summary>After the game's animations, bends their legs around the pegasus. It only changes how they look: the game's
-        /// seated flags stay off (see above).</summary>
+        internal const float MostTwist = 75f; // how far their chest and head turn from the way the pegasus faces (degrees)
+
+        /// <summary>A rider's hips, and the bones from there up to their head. The game turns a player's whole body to
+        /// where they're looking, but a rider's hips have to face the same way as the pegasus.</summary>
+        class Torso
+        {
+            internal Transform Hips; internal Transform[] Up; // lowest first, with the head last
+            internal Quaternion[] Was, Set;                   // how the animation had each one, and how we left it
+            internal Pegasus On; internal float Twist;
+        }
+        static readonly Dictionary<PlayerControllerB, Torso> torsos = new Dictionary<PlayerControllerB, Torso>();
+
+        static Torso TorsoOf(PlayerControllerB p, Transform[] l)
+        {
+            if (torsos.TryGetValue(p, out var t) && (t == null || t.Hips != null)) return t;
+            if (torsos.Count > 64) torsos.Clear();
+            t = new Torso { Hips = l[0].parent };
+            // Nothing here can move the player's own camera
+            if (t.Hips == null || !l[3].IsChildOf(t.Hips) || p.gameplayCamera != null && p.gameplayCamera.transform.IsChildOf(t.Hips))
+            {
+                Plugin.Log.LogWarning("Riders' bodies will face where they're looking, because this player's hips can't be turned by themselves");
+                return torsos[p] = null;
+            }
+            var up = new List<Transform>();
+            for (var b = t.Hips.GetComponentsInChildren<Transform>(true).FirstOrDefault(x => x.name == "spine.004"); b != null && b != t.Hips; b = b.parent) up.Insert(0, b);
+            t.Up = up.ToArray(); t.Was = new Quaternion[up.Count]; t.Set = new Quaternion[up.Count];
+            return torsos[p] = t;
+        }
+
+        /// <summary>Which way their hips face, flat. It's worked out from where their legs join, so it doesn't depend on how the model's bones are turned.</summary>
+        internal static Vector3 HipsFacing(Transform[] l) => Vector3.ProjectOnPlane(Vector3.Cross(l[3].position - l[0].position, Vector3.up), Vector3.up).normalized;
+
+        /// <summary>After the game's animations, sits them facing forwards with their legs around the pegasus, and turns their
+        /// chest and head towards where they're looking. It only changes how they look: the game's seated flags stay off (see above).</summary>
         static void Sit(PlayerControllerB player, Pegasus p)
         {
             var l = Legs(player);
             if (l == null) return;
+            var ahead = Vector3.ProjectOnPlane(p.Back.forward, Vector3.up).normalized;
+            var t = TorsoOf(player, l);
+            if (t != null)
+            {
+                // The animation may not have moved the bones since last time, so nothing here adds to what it did then
+                t.Hips.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(HipsFacing(l), ahead, Vector3.up), Vector3.up) * t.Hips.rotation;
+                float look = Mathf.DeltaAngle(Quaternion.LookRotation(ahead).eulerAngles.y, player.transform.eulerAngles.y);
+                if (t.On != p) { t.On = p; t.Twist = 0f; }
+                // Nearly straight behind them, it keeps to the side it's already on, so they don't flick from side to side
+                float to = Mathf.Abs(look) > 150f && Mathf.Abs(t.Twist) > 1f ? MostTwist * Mathf.Sign(t.Twist) : Mathf.Clamp(look, -MostTwist, MostTwist);
+                t.Twist = Mathf.Lerp(t.Twist, to, 1f - Mathf.Exp(-8f * Time.deltaTime));
+                for (int i = 0; i < t.Up.Length; i++)
+                {
+                    var b = t.Up[i];
+                    if (!b.localRotation.Equals(t.Set[i])) t.Was[i] = b.localRotation; // the animation has moved it
+                    b.localRotation = t.Was[i];
+                    b.rotation = Quaternion.AngleAxis(t.Twist / t.Up.Length, Vector3.up) * b.rotation;
+                    t.Set[i] = b.localRotation;
+                }
+            }
             for (int side = 0; side < 2; side++)
             {
                 var outwards = p.Back.right * (side == 0 ? -1f : 1f);

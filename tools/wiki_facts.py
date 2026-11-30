@@ -103,6 +103,7 @@ def facts(code):
     ]
     out += [(WS, f"about {f('Hazard.cs', r'Margin = ([0-9.]+)f'):g} m away from hazards when it chooses"), (WS, f"no more than about {f('Hazard.cs', r'Drop = ([0-9.]+)f'):g} m up or down"),
             (WS, f"hovers about {f('Hazard.cs', r'Above = ([0-9.]+)f'):g} m above that hazard")]
+    out.append((RF, f"Your head turns up to {f('Riding.cs', r'MostTwist = ([0-9.]+)f'):g} degrees"))
     low, high = float(s["ChanceOnSafestMoons"]), float(s["ChanceOnRiskiestMoons"])
     for i, risk in enumerate(("C", "B", "A", "S", "S+", "S++"), 1):
         out.append((WILD, f"| {risk} | {low + (high - low) * i / 7:.1f}% |"))

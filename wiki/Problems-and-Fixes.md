@@ -37,6 +37,7 @@ These are in `BepInEx/LogOutput.log`.
 | Message | What it means |
 |---|---|
 | "Riders won't look like they're sitting, because some of their leg bones weren't found. These were:" | That player's body model isn't built like the game's own, so they'll look like they're standing on the pegasus. Riding still works. A mod that replaces player models could cause this |
+| "Riders' bodies will face where they're looking, because this player's hips can't be turned by themselves" | That player's body model isn't built like the game's own, so their whole body turns to where they're looking. They can look like they're riding backwards. Riding still works. A mod that replaces player models could cause this |
 | "Couldn't load the saved pegasi" | The host couldn't read some or all of the saved details. Pegasi in jars may get new names and coats. **Stop playing and restore your backup** |
 | "Couldn't save the pegasi" | Changes to your pegasi may not be in the save |
 | "There's nowhere in the ship to unload the saddlebags" | The mod couldn't find a clear place on the ship's floor, so nothing was unloaded. Move some items, or take them out of the bags with the other key. A mod that changes the ship could cause this |

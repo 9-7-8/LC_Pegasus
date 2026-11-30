@@ -118,6 +118,8 @@ namespace PegasusMod
             Stand(p, light);
             yield return Mount(p, me);
             ShowBody(me, true);
+            me.transform.rotation = Quaternion.Euler(0f, p.Yaw, 0f);
+            yield return Wait(0.5f);
             foreach (var t in new[] { 35f, 90f, 145f, 215f, 270f }) yield return Picture($"24-saddlebags-{t:0}", () => p.transform.position + Vector3.up * 1.6f, p.Yaw + t, 4.2f, 0.7f, true, 0.25f);
             ShowBody(me, false);
             yield return Dismount(p, me);

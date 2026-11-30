@@ -79,7 +79,8 @@
   "Couldn't read a message: *": "Problems-and-Fixes.md",
   "Couldn't save the pegasi: *": "Problems-and-Fixes.md",
   "Riders won't look like they're sitting, because some of their leg bones weren't found. These were: *": "Problems-and-Fixes.md",
-  "There's nowhere in the ship to unload the saddlebags": "Problems-and-Fixes.md"
+  "There's nowhere in the ship to unload the saddlebags": "Problems-and-Fixes.md",
+  "Riders' bodies will face where they're looking, because this player's hips can't be turned by themselves": "Problems-and-Fixes.md"
  },
  "items": {
   "Pegasus jar": "Item-Pegasus-Jar.md",

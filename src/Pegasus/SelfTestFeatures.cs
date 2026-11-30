@@ -165,7 +165,41 @@ namespace PegasusMod
             Check("sit: its rider's legs are either side of it", () => sitting < standing + 0.3f || feet < 0.5f ? "they aren't apart enough" : null);
             Check("sit: their thighs are bent forwards", () => knees > 0.75f ? "they're straight down" : null);
             Check("sit: they still aren't marked as seated", () => me.inSpecialInteractAnimation || me.inVehicleAnimation ? "they are" : null);
+            // wherever they look, they face the same way as the pegasus, with each leg on its own side
+            var bones = me.playerBodyAnimator.GetComponentsInChildren<Transform>(true);
+            var head = bones.FirstOrDefault(b => b.name == "spine.004");
+            var arms = new[] { "shoulder.L", "shoulder.R" }.Select(n => bones.FirstOrDefault(b => b.name == n)).ToArray();
+            Check("sit: their head and shoulders were found", () => head == null || arms.Any(a => a == null) ? "they weren't" : null);
+            if (head == null || arms.Any(a => a == null)) yield break;
+            float Yaw(Vector3 v) => Quaternion.LookRotation(Vector3.ProjectOnPlane(v, Vector3.up)).eulerAngles.y;
+            float chestAhead = 0f; Vector3 axis = Vector3.zero; float headAhead = 0f;
             ShowBody(me, true);
+            foreach (float turn in new[] { 0f, 60f, 120f, 180f, -90f, -135f, 0f })
+            {
+                me.transform.rotation = Quaternion.Euler(0f, p.Yaw + turn, 0f);
+                yield return Wait(1.5f);
+                yield return new WaitForEndOfFrame();
+                float body = Mathf.DeltaAngle(p.Yaw, me.transform.eulerAngles.y), camera = Mathf.DeltaAngle(p.Yaw, me.gameplayCamera.transform.eulerAngles.y);
+                float hipsOff = Mathf.DeltaAngle(p.Yaw, Yaw(Riding.HipsFacing(legs)));
+                float chest = Mathf.DeltaAngle(p.Yaw, Yaw(Vector3.Cross(arms[1].position - arms[0].position, Vector3.up)));
+                if (axis == Vector3.zero)
+                {
+                    // whichever of the head bone's own directions is flattest
+                    axis = new[] { Vector3.right, Vector3.up, Vector3.forward }.OrderBy(a => Mathf.Abs(head.TransformDirection(a).y)).First();
+                    headAhead = Yaw(head.TransformDirection(axis)); chestAhead = chest;
+                }
+                float headTurn = Mathf.DeltaAngle(headAhead, Yaw(head.TransformDirection(axis)));
+                float left = p.transform.InverseTransformPoint(legs[2].position).x, right = p.transform.InverseTransformPoint(legs[5].position).x;
+                Note($"sit: looking {turn:0} degrees round (player {body:0}, camera {camera:0}): hips {hipsOff:0}, chest {chest - chestAhead:0}, head {headTurn:0}; feet at {left:0.00} and {right:0.00} m");
+                Check($"sit: looking {turn:0} degrees round, the player and their camera really face that way", () => Near(Mathf.DeltaAngle(turn, body), 0f, 3f, "player") ?? Near(Mathf.DeltaAngle(turn, camera), 0f, 3f, "camera"));
+                Check($"sit: looking {turn:0} degrees round, their hips still face forwards, and their feet are on their own sides", () => Near(hipsOff, 0f, 5f, "hips") ?? (left > -0.2f || right < 0.2f ? $"feet at {left:0.00} and {right:0.00}" : null));
+                Check($"sit: looking {turn:0} degrees round, their chest isn't backwards, and their head turns as far as it can", () =>
+                    Mathf.Abs(chest) > 85f ? $"their chest is {chest:0} degrees round" : Near(Mathf.Abs(headTurn), Mathf.Min(Mathf.Abs(turn), Riding.MostTwist), 8f, "head")
+                    ?? (Mathf.Abs(turn) > 5f && Mathf.Abs(turn) < 150f && Mathf.Sign(headTurn) != Mathf.Sign(turn) ? "their head turned the wrong way" : null));
+                yield return Picture($"21-sitting-looking-{turn:0}", () => p.transform.position + Vector3.up * 1.9f, p.Yaw + 90f, 4f, 0.5f, true, 0.25f);
+            }
+            me.transform.rotation = Quaternion.Euler(0f, p.Yaw, 0f);
+            yield return Wait(1f);
             foreach (var t in new[] { 0f, 90f, 150f })
                 yield return Picture($"21-sitting-{t:0}", () => p.transform.position + Vector3.up * 2f, p.Yaw + t, 3.6f, 0.4f);
             ShowBody(me, false);
@@ -174,6 +208,10 @@ namespace PegasusMod
             yield return new WaitForEndOfFrame();
             float after = Apart();
             Check("sit: getting off makes them stand normally again", () => Near(after, standing, 0.15f, "knees apart"));
+            me.transform.rotation = Quaternion.Euler(0f, p.Yaw + 180f, 0f);
+            yield return Wait(1f);
+            yield return new WaitForEndOfFrame();
+            Check("sit: after getting off, their hips turn with them again", () => Near(Mathf.DeltaAngle(me.transform.eulerAngles.y, Yaw(Riding.HipsFacing(legs))), 0f, 40f, "hips"));
         }
 
         // ---------------- walls
