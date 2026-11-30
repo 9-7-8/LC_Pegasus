@@ -79,6 +79,10 @@ def check(cfg, texts, exists):
         if f in seen or f not in texts: continue
         seen.add(f)
         todo += [to for pic, _, to in LINK.findall(prose(texts[f])) if not pic and to in files]
+    for p in cfg["pages"]:
+        # Renumbering the titles once cut letters off two of them ("14 ature: Pegasus"), and they went up like that
+        bare = lambda t: re.sub(r"^(item|creature)-", "", slug(re.sub(r"^\d\d ", "", t)))
+        if not bare(p["title"]).startswith(bare(p["file"][:-3].replace("-", " ")).split("-")[0]): bad.append(f"the title {p['title']!r} doesn't start like its file's name, {p['file']}")
     for f in files:
         if f in texts and f not in seen: bad.append(f"you can't get to {f} from {files[0]}")
     return bad
@@ -112,6 +116,7 @@ def selftest():
         "HTML": run(**add("<script>x</script>")), "a task list": run(**add("- [ ] do it")), "a footnote": run(**add("so[^1]")), "an emoji code": run(**add("hi :smile:")),
         "a page that isn't listed": run(**{"Three.md": "x"}), "a page that's too long": run(**add("x" * LIMIT)), "a page you can't get to from Home": run(**{"Home.md": "# Hi"}), "a sidebar link isn't enough": run(**{"Home.md": "# Hi", "_Sidebar.md": "[two](Two.md)"}),
         "a page linked from another page is fine": check({**cfg, "pages": cfg["pages"] + [dict(file="Three.md", title="Item: Three")]}, {**good, **add("[three](Three.md)"), "Three.md": "x"}, here) == [],
+        "a title with its first letters cut off": len(check({**cfg, "pages": [cfg["pages"][0], {**cfg["pages"][1], "title": "02 o's page"}]}, good, here)) > 0,
         "titles in the wrong order": len(check({**cfg, "pages": [{**cfg["pages"][0], "title": "09 Home"}, cfg["pages"][1]]}, good, here)) > 0,
         "file names work on Windows": filename("Item: Arc / Rifle?") == "Item - Arc  - Rifle -.md" and not any(ch in filename('a<b>c:d"e/f\\g|h?i*j') for ch in '<>:"/\\|?*'),
         "two titles with the same file name": len(check({**cfg, "pages": [cfg["pages"][0], {**cfg["pages"][1], "title": "Item: X"}, dict(file="Three.md", title="Item/ X")]}, {**good, **add("[three](Three.md)"), "Three.md": "x"}, here)) > 0,
