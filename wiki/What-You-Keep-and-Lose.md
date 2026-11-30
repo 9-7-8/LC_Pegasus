@@ -33,8 +33,12 @@ There's no warning when the ship leaves without it.
 | You meet the quota | Nothing changes |
 | You're fired | Company R&D's `KeepScrap` setting decides about any at the Company (you keep them by default). The game decides what happens to jars on the ship. *Not confirmed* |
 | You quit in orbit, after the game has saved | You keep any in jars on the ship, and any staying at the Company |
-| You quit or crash during a landing | Everything should go back to the last save in orbit, including pegasi and jars at the Company. With Company R&D 0.5.2 or earlier, jars left there can still be lost or doubled. *Not confirmed* |
+| You quit or crash at the Company, with Company R&D after 0.5.2 | **Everything goes back to the last save in orbit,** including pegasi and jars. See below |
+| You quit or crash at the Company, with Company R&D 0.5.2 or earlier | Jars left there can be lost or doubled. *Not confirmed* |
+| You quit or crash on another moon, or at the Company without Company R&D | Everything should go back to the last save in orbit. *Not confirmed* |
 | You delete the save | All of them are deleted with it |
+
+**We tested quitting and crashing at the Company** with one player, on v81. We used a Company R&D build after 0.5.2. One pegasus was in its jar in the ship, and another was outdoors at the Company by its empty jar. We swapped them over, then crashed the game and loaded the save again. Then we did it all again, but quit using the same code as the game's menu. Both times, **each pegasus was back where it was, with the same name and coat, and only one of each**. Both jars came back too.
 
 *Not confirmed* means it depends on the game itself, and hasn't been tried.
 

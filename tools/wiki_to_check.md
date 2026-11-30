@@ -8,7 +8,7 @@ The code can't settle these, or they haven't been tried. The pages mark some as 
 | What-You-Keep-and-Lose | You die while carrying the jar: what happens to it? | Die outdoors, and again indoors, holding a full jar. Look for the jar, and at what's inside |
 | What-You-Keep-and-Lose | The whole crew dies: are full jars on the ship kept? | With a full jar on the ship, have everyone die. Look in orbit |
 | What-You-Keep-and-Lose | You're fired: what happens to jars on the ship, and to pegasi at the Company with `KeepScrap` on and off? | Be fired with each setting (use a copied save) |
-| What-You-Keep-and-Lose | You quit in orbit, or in the middle of a landing on a moon and at the Company: which pegasi come back? | Restart the game fully each time, then check the names and coat numbers |
+| What-You-Keep-and-Lose | You quit in orbit, or on a moon that isn't the Company: which pegasi come back? (**Checked 2026-11-29** with one player and Company R&D after 0.5.2: a real crash, and quitting, during a visit to the Company. See `tools/reload_test.sh`) | Restart the game fully each time, then check the names and coat numbers |
 | Playing-Together | Everything on the page | Two players: ride and watch, get on at the same time, join late, disconnect while riding, and be teleported |
 | Playing-Together | A save works for another host | Copy the save to another PC, along with Company R&D's if you use it |
 | Problems-and-Fixes | Adding the mod to a save, updating it, and removing it | Try each on a copied save that has other mods' items |

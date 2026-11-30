@@ -25,6 +25,7 @@ if [ "$1" = "rnd" ]; then
   R="$REPO/../lethal-company"; mkdir -p "$RND"
   cp "$R/src/CompanyRnD/bin/Release/netstandard2.1/CompanyRnD.dll" "$RND/" && cp "$R/unity-project/Build/companyrnd" "$RND/" || exit 2
   EXTRA="--pegasus-rnd"; TRIES=800
+  case "$2" in reload-crash|reload-quit|reload-check) EXTRA="$EXTRA --pegasus-$2";; esac   # see tools/reload_test.sh
 else
   rm -f "$RND/CompanyRnD.dll" "$RND/companyrnd"
 fi
@@ -40,6 +41,6 @@ for i in $(seq 1 $TRIES); do
   sleep 2
 done
 for i in $(seq 1 30); do running || break; sleep 2; done
-running && echo "WARNING: the game is still open."
+STUCK=0; running && { echo "FAILED: the game is still open."; STUCK=1; }
 if [ -f "$RESULTS" ]; then cat "$RESULTS"; else echo "No results file. See $BASE/BepInEx/LogOutput.log"; exit 1; fi
-head -1 "$RESULTS" | grep -q '^ALL PASSED'
+[ "$STUCK" -eq 0 ] && head -1 "$RESULTS" | grep -q "^ALL PASSED"

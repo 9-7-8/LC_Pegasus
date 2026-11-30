@@ -207,7 +207,7 @@ namespace PegasusMod
             MenuManager menu = null;
             yield return Until(() => (menu = Object.FindObjectOfType<MenuManager>()) != null && !menu.isInitScene && GameNetworkManager.Instance != null, 60f);
             yield return new WaitForSecondsRealtime(3f);
-            DeleteTestSave();
+            if (!ReloadCheck) DeleteTestSave(); // that one loads what the last launch left
             GameNetworkManager.Instance.currentSaveFileName = SaveName;
             GameNetworkManager.Instance.lobbyHostSettings = new HostSettings("Pegasus self-test", false);
             GameNetworkManager.Instance.StartHost();
@@ -218,6 +218,7 @@ namespace PegasusMod
             var me = sor.localPlayerController;
             yield return new WaitForSecondsRealtime(10f);
             sor.allowLocalPlayerDeath = false;
+            if (Reload) { yield return ReloadRun(); yield break; }
             Check("the store sells the jar", () =>
             {
                 var t = Object.FindObjectOfType<Terminal>();
@@ -529,13 +530,18 @@ namespace PegasusMod
         static void Finish()
         {
             if (done) return;
-            done = true;
             Riding.Pretend = null;
-            try { DeleteTestSave(); } catch (Exception e) { results.Add("NOTE  couldn't delete the test save: " + e.Message); }
+            if (!keepSave) try { DeleteTestSave(); } catch (Exception e) { results.Add("NOTE  couldn't delete the test save: " + e.Message); }
+            WriteResults();
+            Application.Quit();
+        }
+
+        static void WriteResults()
+        {
+            done = true;
             results.Insert(0, (failed == 0 && passed > 0 ? "ALL PASSED" : $"{failed} FAILED") + $": {passed} passed, {failed} failed  ({DateTime.Now:yyyy-MM-dd HH:mm:ss}, {Plugin.Name} {Plugin.Version})");
             if (errors.Count > 0) results.Add("ERRORS  " + string.Join(" || ", errors));
             File.WriteAllLines(ResultsPath, results);
-            Application.Quit();
         }
     }
 }
