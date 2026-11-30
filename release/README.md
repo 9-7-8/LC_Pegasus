@@ -8,9 +8,9 @@
 
 **Tame a wild pegasus, keep it in a jar, and fly your scrap back to the ship.**
 
-![A player riding a pegasus with eight saddlebags](https://raw.githubusercontent.com/9-7-8/LC_PegasusInAJar/main/docs/wiki-images/saddlebags-in-game.jpg)
+![A player gliding on a pegasus with its wings spread, high above Experimentation](https://raw.githubusercontent.com/9-7-8/LC_PegasusInAJar/main/docs/wiki-images/gliding-in-game.jpg)
 
-*Taken in the game with an extra light.*
+*All the screenshots on this page were taken in the game by automatic tests, and all except this one used an extra light. The credits are at the bottom.*
 
 **Stuck? [The wiki](https://github.com/9-7-8/LC_PegasusInAJar/blob/main/wiki/Home.md) explains everything (spoilers!).**
 
@@ -22,6 +22,28 @@
 4. **Give it saddlebags** (60 credits each, up to 8). Each one holds an item of any size, except bodies. Press **B** to put an item in or take one out, and **U** by the ship to unload everything. What you and its bags are carrying slows it a quarter as much as it would slow you.
 5. **Keep it fed.** Riding makes it hungry, and heavy loads make it hungrier. It slowly grazes when nobody is riding it. For a quick meal, land and type `hay` at the terminal (50 credits) to fill the haynet on the outside of the ship.
 6. **Put it back in its jar before you leave.** Use the empty jar near your pegasus. **If you leave it behind, it's gone for good.** The host can turn on `PutAwayWhenLeaving` to put pegasi in empty jars on the ship.
+
+## Screenshots
+
+**Riding one:**
+
+![A player sitting on a pegasus](https://raw.githubusercontent.com/9-7-8/LC_PegasusInAJar/main/docs/wiki-images/riding-in-game.jpg)
+
+**All 8 saddlebags:**
+
+![A player on a pegasus wearing eight saddlebags](https://raw.githubusercontent.com/9-7-8/LC_PegasusInAJar/main/docs/wiki-images/saddlebags-in-game.jpg)
+
+**The haynet on the outside of the ship, half eaten:**
+
+![A net with some hay left in it, hanging from a bracket on the ship](https://raw.githubusercontent.com/9-7-8/LC_PegasusInAJar/main/docs/wiki-images/haynet-in-game.jpg)
+
+**A pegasus in its jar** (taken before coats were added):
+
+![A tiny white pegasus flying inside a glass jar with a green lid](https://raw.githubusercontent.com/9-7-8/LC_PegasusInAJar/main/docs/wiki-images/jar-in-game.jpg)
+
+**A carrot,** for taming wild ones:
+
+![A carrot standing on its tip](https://raw.githubusercontent.com/9-7-8/LC_PegasusInAJar/main/docs/wiki-images/carrot-in-game.jpg)
 
 ## Also
 

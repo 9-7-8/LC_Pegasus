@@ -4,9 +4,9 @@
 
 Pegasus in a Jar gives you a pegasus to ride outdoors. Tame a wild one, keep it fed, give it saddlebags, and fly your scrap back to the ship. It lives in a jar when you're not using it.
 
-![A pegasus gliding with its wings open](https://raw.githubusercontent.com/9-7-8/LC_PegasusInAJar/main/docs/wiki-images/gliding.jpg)
+![A player gliding on a pegasus with its wings spread, high above Experimentation](https://raw.githubusercontent.com/9-7-8/LC_PegasusInAJar/main/docs/wiki-images/gliding-in-game.jpg)
 
-*Rendered in Blender, not taken in the game. The horse is from [Pegasus](https://sketchfab.com/3d-models/pegasus-2e52fb6f83d145d09e8e32d57d24b404) by Erina eka syaharani, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed for this mod.*
+*Taken in the game (v81) by an automatic test. The horse is from [Pegasus](https://sketchfab.com/3d-models/pegasus-2e52fb6f83d145d09e8e32d57d24b404) by Erina eka syaharani, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed for this mod.*
 
 This wiki covers version 0.1.0, the first release. Numbers are the default settings, and you can change many of them. See [Settings](Settings.md).
 
