@@ -2,7 +2,7 @@
 
 A Lethal Company mod: **a pegasus you keep in a jar, and ride outdoors.** Tame a wild one, give it saddlebags, and fly your scrap from the front door to the ship. Keep it fed, and put it back in its jar when you're done.
 
-**This is an early version, and it isn't on Thunderstore yet.** Everything that was planned for the first version is in, but nobody has tried it with friends.
+**[Get it on Thunderstore](https://thunderstore.io/c/lethal-company/p/9_7_8/PegasusInAJar/).** It's the first release, and nobody has tried it with friends yet.
 
 **[Read the wiki](wiki/Home.md)** for how everything works (spoilers!).
 

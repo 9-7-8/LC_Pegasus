@@ -8,7 +8,7 @@ Pegasus in a Jar gives you a pegasus to ride outdoors. Tame a wild one, keep it 
 
 *Rendered in Blender, not taken in the game. The horse is from [Pegasus](https://sketchfab.com/3d-models/pegasus-2e52fb6f83d145d09e8e32d57d24b404) by Erina eka syaharani, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed for this mod.*
 
-**This is an early version (0.0.1), and it isn't on Thunderstore yet.** These pages only cover what works now. Numbers are the default settings, and you can change many of them. See [Settings](Settings.md).
+This wiki covers version 0.1.0, the first release. Numbers are the default settings, and you can change many of them. See [Settings](Settings.md).
 
 ## Pages
 - [Getting started](Getting-Started.md): your first ride.

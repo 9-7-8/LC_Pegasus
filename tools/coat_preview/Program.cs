@@ -56,7 +56,7 @@ static class Program
         Must("the same number always gives the same coat", Same(one, new Coat(12345).Paint(map)));
         Must("different numbers give different coats", !Same(one, new Coat(12346).Paint(map)));
         Must("the biggest number works", new Coat(int.MaxValue).Paint(map).Length == one.Length);
-        Must("the first coats are what they've always been", new Coat(1).Describe() + "/" + new Coat(2).Describe() + "/" + new Coat(1000).Describe() is string first && (Known == "" || first == Known) && Show(first));
+        Must("the locked coats are what they've always been, down to every pixel", Locked(map) is string first && (Known == "" || first == Known) && Show(first));
         var many = Enumerable.Range(1, 20000).Select(i => new Coat(i * 7919)).ToList();
         string Share<T>(Func<Coat, T> f) => string.Join(", ", many.GroupBy(f).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count() * 100.0 / many.Count:0.0}%"));
         Console.WriteLine("colours: " + Share(c => c.Colour)); Console.WriteLine("dilutions: " + Share(c => c.Dilute)); Console.WriteLine("patterns: " + Share(c => c.Pattern));
@@ -67,8 +67,21 @@ static class Program
         return bad == 0 ? 0 : 1;
     }
 
-    /// <summary>Saved pegasi keep only their number, so these must never change once the mod is released. Empty until the coats are final.</summary>
-    const string Known = "";
+    /// <summary>Saved pegasi keep only their number, so these can't change: 0.1.0 is released with them. If the model's texture layout changes, the pixels will move, so check the pictures before changing this.</summary>
+    const string Known = "black champagne/grey bay/grey chestnut/d45ff5a329af39f8";
+    static string Locked(CoatMap map)
+    {
+        // some of each kind: every pixel, and the colour of the wings
+        ulong h = 14695981039346656037UL;
+        foreach (int n in new[] { 1, 2, 27, 28, 33, 41, 60, 64, 71, 1000, 12345, int.MaxValue })
+        {
+            var c = new Coat(n);
+            foreach (var b in c.Paint(map)) h = unchecked((h ^ b) * 1099511628211UL);
+            c.Wings(out var r, out var g, out var bl);
+            foreach (var v in new[] { r, g, bl }) h = unchecked((h ^ (ulong)Math.Round(v * 255)) * 1099511628211UL);
+        }
+        return new Coat(1).Describe() + "/" + new Coat(2).Describe() + "/" + new Coat(1000).Describe() + "/" + h.ToString("x16");
+    }
     static bool Show(string s) { Console.WriteLine("first coats: " + s); return true; }
 
     static CoatMap Load(string file, out int points)
