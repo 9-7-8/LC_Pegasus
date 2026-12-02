@@ -32,3 +32,12 @@ On stormy moons, **lightning can strike the pegasus if its rider is carrying met
 
 ## Monsters
 **Monsters go after the rider, never the pegasus.** They can still attack or grab you while you're riding. *How each monster acts around a rider hasn't been tested.*
+
+## With Coroner
+With [Coroner](https://thunderstore.io/c/lethal-company/p/EliteMasterEric/Coroner/) installed, deaths a pegasus causes get their own lines on the performance report (from 0.1.1):
+
+- **Thrown off while taming a wild one**, or let off it high up, and the fall kills you.
+- **Falling off a tame one** high up.
+- **Lightning** that strikes a pegasus kills you close by. *Only the host's game can tell this one; other players' deaths from it show Coroner's usual line.*
+
+Without Coroner, nothing changes.

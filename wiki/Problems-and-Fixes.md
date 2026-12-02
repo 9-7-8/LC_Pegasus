@@ -45,3 +45,9 @@ These are in `BepInEx/LogOutput.log`.
 
 ## Reporting a problem
 [Open an issue](https://github.com/9-7-8/LC_PegasusInAJar/issues/new). Say what happened, how to make it happen again, how many players there were and your mod versions, and add your `LogOutput.log`. **Check the log for anything private first**, like your Windows username.
+
+## Warnings about LethalConfig or Coroner
+These only appear if one of those mods is installed but has changed in a way this version doesn't expect. The pegasus works the same either way.
+
+- `Couldn't add the settings to LethalConfig: ...`: the settings aren't in LethalConfig's menu. They still work from the settings file.
+- `Couldn't set up Coroner's death lines: ...` or `Couldn't tell Coroner how a player died: ...`: the report shows Coroner's usual line instead of a pegasus one.

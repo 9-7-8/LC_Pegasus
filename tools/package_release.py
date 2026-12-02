@@ -34,6 +34,8 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     for name in ("icon.png", "README.md", "CHANGELOG.md"): z.write(at("release", name), name)
     for name in ("LICENSE", "CREDITS.md"): z.write(at(name), name)
     z.write(dll, "BepInEx/plugins/PegasusInAJar/PegasusInAJar.dll")
+    # Coroner death lines: Coroner reads every Strings_<lang>_<suffix>.xml in this folder (only used if Coroner is installed)
+    z.write(at("release", "coroner", "Strings_en-us_pegasusinajar.xml"), "BepInEx/config/EliteMasterEric-Coroner/Strings_en-us_pegasusinajar.xml")
 print("PACKAGE", out, os.path.getsize(out) // 1024, "KB; description", len(manifest["description"]), "characters")
 expected = {"manifest.json", "icon.png", "README.md", "CHANGELOG.md", "LICENSE", "CREDITS.md", "BepInEx/plugins/PegasusInAJar/PegasusInAJar.dll"}
 with zipfile.ZipFile(out) as z:

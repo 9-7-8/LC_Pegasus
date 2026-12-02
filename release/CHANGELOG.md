@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- **New: LethalConfig support.** With LethalConfig installed, every setting shows in its in-game menu with the right control (sliders, dropdowns, checkboxes) and its description. Nothing changes without it, and no setting was renamed, so your settings file keeps working.
+- **New: Coroner support.** With Coroner installed, deaths a pegasus causes get their own lines on the performance report: thrown off while taming one, falling off a tame one, and lightning that strikes it. Nothing changes without Coroner.
+
 ## 0.1.0
 
 First release, made for Lethal Company v81:

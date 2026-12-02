@@ -33,6 +33,7 @@ namespace PegasusMod
             if (p == null || !item.itemProperties.isScrap || Vector3.Distance(at, p.Pack.position) > Hits) return;
             Plugin.Log.LogInfo($"Lightning struck {p.Data?.Name ?? "a pegasus"}, because of {item.itemProperties.itemName}");
             Care.Hurt(p, Plugin.C.LightningDamage.Value / 100f);
+            CoronerSupport.Struck(at);
         }
 
         [HarmonyPatch(typeof(StormyWeather))]

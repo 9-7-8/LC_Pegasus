@@ -2,7 +2,7 @@
 
 > **Spoilers:** this page explains how everything works.
 
-They're in `BepInEx/config/nine78.pegasusinajar.cfg`.
+They're in `BepInEx/config/nine78.pegasusinajar.cfg`. With [LethalConfig](https://thunderstore.io/c/lethal-company/p/AinaVT/LethalConfig/) installed (from 0.1.1), they're all in its in-game menu too, with sliders and dropdowns.
 
 - **The host's count for** everything in Wandering, Wild pegasi, and Food and health (except prices and `CrewCanHurtIt`), and for `NewJarsHaveAPegasus` and `PutAwayWhenLeaving`.
 - **Each player has their own** `BagKey`, `UnloadKey`, `Volume` and `CrewCanHurtIt`. For the keys, use Unity's names, such as `B`, `U` or `LeftAlt`. `None` turns one off.

@@ -81,6 +81,7 @@ namespace PegasusMod
             if (player == null) return;
             player.disableMoveInput = false;
             player.fallValue = 0f; player.fallValueUncapped = 0f;
+            if (!down) CoronerSupport.LeftInTheAir(p);
             if (!down || player.isPlayerDead || player.inAnimationWithEnemy != null || player.isInsideFactory) return;
             if (p == null || Vector3.Distance(player.transform.position, p.transform.position) > 6f) return;
             // nowhere beside it: where it's standing

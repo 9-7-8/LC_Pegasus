@@ -10,11 +10,13 @@ namespace PegasusMod
     /// <summary>A pegasus you keep in a jar and ride outdoors.
     /// The host decides who rides, what's in each jar and what's saved. Whoever is riding moves the pegasus; otherwise the host does.</summary>
     [BepInPlugin(Guid, Name, Version)]
+    [BepInDependency("ainavt.lc.lethalconfig", BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency("com.elitemastereric.coroner", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("evaisa.lethallib")]
     [BepInDependency("nine78.companyrnd", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
-        public const string Guid = "nine78.pegasusinajar", Name = "Pegasus in a Jar", Version = "0.1.0";
+        public const string Guid = "nine78.pegasusinajar", Name = "Pegasus in a Jar", Version = "0.1.1";
         internal static ManualLogSource Log;
         internal static Cfg C;
 
@@ -22,6 +24,8 @@ namespace PegasusMod
         {
             Log = Logger;
             C = new Cfg(Config);
+            LethalConfigSupport.TryRegister(Config, "A rideable pegasus kept in a jar. Prices need a restart.", Logger);
+            CoronerSupport.Setup();
             Model.Load();
             Pegasus.Register();
             Jar.Register();

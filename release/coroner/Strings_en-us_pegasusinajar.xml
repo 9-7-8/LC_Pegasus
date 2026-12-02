@@ -1,0 +1,23 @@
+<base>
+    <tags>
+        <tag language="en-us" />
+    </tags>
+
+    <strings>
+        <!-- Pegasus in a Jar. The first line of each is the plain one (shown when Coroner's SeriousDeathNotes is on). -->
+        <DeathPegasusTaming text="Was thrown off a wild pegasus and fell to their death." />
+        <DeathPegasusTaming text="Tried to tame a pegasus. The pegasus disagreed." />
+        <DeathPegasusTaming text="Got bucked into low orbit by an unbroken pegasus." />
+        <DeathPegasusTaming text="Learned that &quot;wild&quot; was not a suggestion." />
+        <DeathPegasusTaming text="Became the pegasus's first lesson in the word &quot;no&quot;." />
+
+        <DeathPegasusFellOff text="Fell off a pegasus and fell to their death." />
+        <DeathPegasusFellOff text="Forgot to hold on to the pegasus." />
+        <DeathPegasusFellOff text="Dismounted at altitude." />
+        <DeathPegasusFellOff text="Took the scenic route down." />
+
+        <DeathPegasusLightning text="Was struck by lightning while next to a pegasus." />
+        <DeathPegasusLightning text="Rode a pegasus into a thunderstorm with metal in the saddlebags." />
+        <DeathPegasusLightning text="Found out why you don't fly with scrap in a storm." />
+    </strings>
+</base>
