@@ -37,7 +37,8 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     # Coroner death lines: Coroner reads every Strings_<lang>_<suffix>.xml in this folder (only used if Coroner is installed)
     z.write(at("release", "coroner", "Strings_en-us_pegasusinajar.xml"), "BepInEx/config/EliteMasterEric-Coroner/Strings_en-us_pegasusinajar.xml")
 print("PACKAGE", out, os.path.getsize(out) // 1024, "KB; description", len(manifest["description"]), "characters")
-expected = {"manifest.json", "icon.png", "README.md", "CHANGELOG.md", "LICENSE", "CREDITS.md", "BepInEx/plugins/PegasusInAJar/PegasusInAJar.dll"}
+expected = {"manifest.json", "icon.png", "README.md", "CHANGELOG.md", "LICENSE", "CREDITS.md", "BepInEx/plugins/PegasusInAJar/PegasusInAJar.dll",
+            "BepInEx/config/EliteMasterEric-Coroner/Strings_en-us_pegasusinajar.xml"}
 with zipfile.ZipFile(out) as z:
     assert set(z.namelist()) == expected, z.namelist()   # nothing from the game or other mods
     for i in z.infolist():
