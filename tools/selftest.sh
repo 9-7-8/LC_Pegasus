@@ -17,9 +17,11 @@ echo "Memory available: $FREE MB"
 [ "$FREE" -ge 5500 ] || { echo "Not enough memory: not starting."; exit 3; }
 rm -f "$RESULTS"
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
+# only Debug builds have the self-test (release builds have no test code), so test a fresh Debug build
+dotnet build -c Debug -nologo -v q "$REPO/src/Pegasus" >/dev/null || { echo "The Debug build failed."; exit 2; }
 mkdir -p "$BASE/BepInEx/plugins/Pegasus"
 rm -f "$BASE/BepInEx/plugins/Pegasus/Pegasus.dll"   # its old name, which would load as a second mod
-cp "$REPO/src/Pegasus/bin/Release/netstandard2.1/PegasusInAJar.dll" "$BASE/BepInEx/plugins/Pegasus/" || exit 2
+cp "$REPO/src/Pegasus/bin/Debug/netstandard2.1/PegasusInAJar.dll" "$BASE/BepInEx/plugins/Pegasus/" || exit 2
 RND="$BASE/BepInEx/plugins/CompanyRnD"; EXTRA=""; TRIES=520
 if [ "$1" = "rnd" ]; then
   R="$REPO/../lethal-company"; mkdir -p "$RND"

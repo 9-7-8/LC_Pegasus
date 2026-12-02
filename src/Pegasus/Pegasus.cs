@@ -415,7 +415,9 @@ namespace PegasusMod
         internal bool Grazing { get; private set; }
         internal float ReturnAt;         // when it next goes back
         internal bool AtJar;             // waiting exactly at its jar
+#if DEBUG
         internal int Returns;            // how many times it has got there (for the test)
+#endif
         Vector3 target, centre, stuckPos, homeAt;
         float until, stuckAt, waitFrom, hungryAt, lookAt, stepAt;
         internal bool HoverHome { get; private set; } // its jar is in a hazard, so it hovers above it
@@ -490,7 +492,11 @@ namespace PegasusMod
                 {
                     p.Place(target); p.Air = HoverHome; ghost = false; corners = null;
                     Now = Doing.Wait; waitFrom = Time.time; until = Time.time + Plugin.C.WaitAtJar.Value; AtJar = true; homing = false;
-                    centre = homeAt; Returns++; NextReturn();
+                    centre = homeAt;
+#if DEBUG
+                    Returns++;
+#endif
+                    NextReturn();
                 }
                 return;
             }
@@ -572,8 +578,10 @@ namespace PegasusMod
             return new Vector3(homeAt.x, y, homeAt.z);
         }
 
+#if DEBUG
         /// <summary>For the test: stops waiting.</summary>
         internal void Hurry() { if (Now == Doing.Wait && !AtJar) until = Time.time; }
+#endif
 
         void Stop(Pegasus p)
         {

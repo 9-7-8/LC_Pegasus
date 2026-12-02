@@ -38,12 +38,12 @@ New jars are empty, so you need to find a pegasus. If you'd rather start with on
 
 ## Testing
 
-Pegasus in a Jar has only been tested by automatic tests in the game, on Lethal Company v81, on one Windows PC, with **one player** (the host). **Nobody has played it by hand yet, and multiplayer hasn't been tested.** The full set of tests ran on the 0.1.0 code. 0.1.1 added LethalConfig and Coroner support; two of the tests and a smoke test were run for it.
+**Nobody has played it by hand yet, and nobody has played it with other people: human multiplayer play hasn't been done.** So far it has only been through our automated checks in the game, on Lethal Company v81, on one Windows PC, with one player (the host). They're our own checks, not proof that it works in a real game with friends. The full set ran on the 0.1.0 code. 0.1.1 added LethalConfig and Coroner support; two of the checks and a smoke test were run for it.
 
 ### How a test run works
 
 1. `tools/check_patches.ps1` checks that every game method the mod changes exists.
-2. `sh tools/selftest.sh` copies the current build into a test profile in the mod manager that has only this mod and LethalLib (with `rnd`, the Company R&D build too), and starts the game through Steam with `--pegasus-selftest`. It won't start if the game is already open, or with less than 5.5 GB of memory free.
+2. `sh tools/selftest.sh` builds the mod in Debug (only Debug builds have the self-test; release builds have no test code), copies it into a test profile in the mod manager that has only this mod and LethalLib (with `rnd`, the Company R&D build too), and starts the game through Steam with `--pegasus-selftest`. It won't start if the game is already open, or with less than 5.5 GB of memory free.
 3. The mod's own test driver (`src/Pegasus/SelfTest*.cs`) hosts a LAN game on a throwaway save, lands, and does things a player would: opens the jar, mounts, rides and flies, loads and unloads the saddlebags, feeds it, lets it wander, and so on. It measures what happened (positions, speeds, slopes, health, items) and takes pictures.
 4. It writes every check, passed or failed, to `BepInEx/Pegasus-selftest.txt` in the profile, and quits. The script prints that file.
 5. `sh tools/reload_test.sh` is four launches in a row, with Company R&D: during a visit to the Company, the first one makes the game really crash, and the second loads the save and checks the pegasi. The third really quits, and the fourth checks again.
@@ -68,17 +68,6 @@ Some of what was measured:
 - **Hazards:** in 210 seconds of wandering, it was never in a hazard or over nothing. Without the new checks, many of the places on the ground it could have chosen were in hazards (143 of 297 near water on March).
 - **Getting off on steep ground:** a player put straight on a steep slope slid 6.7 m or more in 1.5 seconds. Getting off there put them on gentler ground, and they didn't slide.
 
-### Runs
-
-| Date | Version | Other mods installed | Result |
-|---|---|---|---|
-| 2026-11-29 | First version | None, then Company R&D | 4 runs: 41/45, then 46/46, 47/47, and a pass with Company R&D. Fixed: new items count as indoors until picked up, so it didn't treat its jar as home; grazing lowered its head; it hovered instead of walking |
-| 2026-11-29 | While features were added | None, or Company R&D | Many runs. Failures found and fixed include: the rider landing 5.1 m away after getting off, riders sliding off steep slopes, a throw that couldn't kill, and a lightning check under a rock that proved nothing |
-| 2026-11-29 | Final 0.1.0 code, before the rider fix | None, or Company R&D | Every test passed: hazards 40/40, features 111/111, with Company R&D 91/91, leaving and being fired 20/20, crash and quit 10 + 10 + 11 + 10, without Company R&D 55/55 |
-| 2026-11-29 | 0.1.0 (rider fix) | None | Riders faced backwards when they looked behind them. Fixed, then features 134/134. The other tests weren't run again: the fix only changes which way riders face |
-| 2026-12-01 | 0.1.1 | None | Features 134/134, without Company R&D 55/55 |
-| 2026-12-01 | 0.1.1 | LethalConfig, Coroner, Company R&D 0.5.4, Crew Expendable 0.1.2, Collider Fix 0.1.1, Firing & Team Wipe Patcher 0.1.1 | Smoke test: 6 of 6 steps, 0 errors, 0 exceptions. All 38 settings were registered with LethalConfig, and Coroner loaded the pegasus death lines |
-
 ### Not tested
 
 - playing with other people
@@ -92,57 +81,14 @@ Some of what was measured:
 - the Coroner death lines in a real death (being thrown off, falling off, lightning): they were loaded, but none of those deaths has happened in a test
 - the LethalConfig menu itself, opened and changed by hand
 
+Every run and its result: [TESTING.md](TESTING.md).
+
 ## Building it
 
-- `dotnet build -c Release src/Pegasus`. The paths in the project file may need changing for your computer.
+- `dotnet build -c Release src/Pegasus` builds it for release, without any test code; `-c Debug` builds it with the self-test, which `tools/selftest.sh` uses. The paths in the project file may need changing for your computer.
 - The models' original downloads aren't in this repo. To rebuild the animations, get them from the links in [CREDITS.md](CREDITS.md), then use Blender 4.4 with scripts turned off (see the top of each script in `tools/`).
 - `tools/make_wings.py` paints the wing texture with code alone. `tools/export_goods.py` makes the carrot and the haynet, and exports the saddlebag. `tools/coat_preview` paints coats without the game.
 
 ## Licence
 
 The code is GPL-3.0, see [LICENSE](LICENSE). The horse and jar models aren't, and the saddlebag is CC0; see [CREDITS.md](CREDITS.md). This is an unofficial fan mod, not connected to the game's developer. Most of it was made with Claude, an AI.
-
-<details>
-<summary>Every test run (35)</summary>
-
-Launches that never started (not enough memory) aren't listed. The crash and quit test is four launches; where the records give them together, they're one row.
-
-| Date | Mod version | Game | Players | Other mods installed | What was done | Result |
-|---|---|---|---|---|---|---|
-| 2026-11-29 | First version (before 0.1.0) | v81 | 1 | None (LethalLib only) | Self-test: jar, riding, wandering | 41/45: new items count as indoors, grazing lowered its head, it hovered instead of walking; fixed |
-| 2026-11-29 | First version | v81 | 1 | None | Self-test | 46/46 |
-| 2026-11-29 | First version | v81 | 1 | None | Self-test, with higher wings and the seat further back | 47/47 |
-| 2026-11-29 | First version | v81 | 1 | Company R&D | Self-test, then the Company: a pegasus left there while the ship went to another moon | 77/77 |
-| 2026-11-29 | Before 0.1.0 | v81 | 1 | Company R&D | Self-test with putting away and saving | 82/84: the rider landed 5.1 m away after getting off, and it never walked in 110 s; fixed |
-| 2026-11-29 | Before 0.1.0 | v81 | 1 | Company R&D | Self-test | 84/84, but the rider still moved 1.9 m after getting off; looked into |
-| 2026-11-29 | Before 0.1.0 | v81 | 1 | None | Self-test, logging the rider after getting off | 53/53 |
-| 2026-11-29 | Before 0.1.0 | v81 | 1 | Not recorded | Getting off beside a steep slope | 55/56: the slope was too short to make the player slide; test changed |
-| 2026-11-29 | Before 0.1.0 | v81 | 1 | Not recorded | Getting off beside a steep slope at least 2.5 m long | 56/56: a player slid 7.21 m on 56 degrees; getting off there put them on 35 degrees, and they didn't slide |
-| 2026-11-29 | Before 0.1.0 | v81 | 1 | Company R&D | Self-test with every fix | 87/87 |
-| 2026-11-29 | Before 0.1.0 | v81 | 1 | Company R&D | Crash and quit test, first launch | 8/9: the test put the jar's resting place in the ship, and stopped before the crash; test fixed |
-| 2026-11-29 | Before 0.1.0 | v81 | 1 | Company R&D | Crash and quit test, first launch | Failed before the crash: the pegasus outdoors had wandered off and didn't go into its jar; test fixed |
-| 2026-11-29 | Before 0.1.0 | v81 | 1 | Company R&D | Crash and quit test, first launch | 10/10, but it stopped before the crash; test fixed |
-| 2026-11-29 | Before 0.1.0 | v81 | 1 | Company R&D | Crash and quit test, all four launches | All passed: pegasi came back after a real crash and after quitting |
-| 2026-11-29 | Before 0.1.0 | v81 | 1 | None | Really leaving with `PutAwayWhenLeaving` on while riding, then being fired | 20/20 |
-| 2026-11-29 | Before 0.1.0 | v81 | 1 | None | Features: coats, sitting, whole-body collision | 26/26 |
-| 2026-11-29 | Before 0.1.0 | v81 | 1 | None | Features, with everything new | 95/98: all 3 failures were in the test; a throw couldn't kill, so throws go higher now |
-| 2026-11-29 | Before 0.1.0 | v81 | 1 | None | Features | 104/108: lightning hurt it when the strike hit a rock above, and throws measured height wrongly; both fixed |
-| 2026-11-29 | Before 0.1.0 | v81 | 1 | None | Features, with a roof test | 109/110: the roof check was under a rock, so it proved nothing; test fixed |
-| 2026-11-29 | Before 0.1.0 | v81 | 1 | None | Features | 111/111 |
-| 2026-11-29 | Before 0.1.0 | v81 | 1 | Company R&D | Everything with Company R&D, with saddlebags, food and hay | 90/92: both failures were in the test; fixed |
-| 2026-11-29 | Before 0.1.0 | v81 | 1 | Company R&D | Everything with Company R&D | 91/91 |
-| 2026-11-29 | Before 0.1.0 | v81 | 1 | None | Leaving and being fired | 20/20 |
-| 2026-11-29 | Before 0.1.0 | v81 | 1 | Company R&D | Crash and quit test, all four launches (three used an in-between build) | All passed |
-| 2026-11-29 | Before 0.1.0 | v81 | 1 | None | The basics | 55/55 |
-| 2026-11-29 | 0.1.0 code, before the rider fix | v81 | 1 | None | Hazards: made-up ones on Assurance, real ones on March and Adamance | 40/40 |
-| 2026-11-29 | 0.1.0 code, before the rider fix | v81 | 1 | None | Features | 111/111 |
-| 2026-11-29 | 0.1.0 code, before the rider fix | v81 | 1 | Company R&D | Everything with Company R&D | 91/91 |
-| 2026-11-29 | 0.1.0 code, before the rider fix | v81 | 1 | None | Leaving and being fired | 20/20 |
-| 2026-11-29 | 0.1.0 code, before the rider fix | v81 | 1 | Company R&D | Crash and quit test, all four launches | 10 + 10 + 11 + 10, all passed |
-| 2026-11-29 | 0.1.0 code, before the rider fix | v81 | 1 | None | The basics | 55/55 |
-| 2026-11-29 | 0.1.0 | v81 | 1 | None | Features, with new checks that riders face forward | 134/134 |
-| 2026-12-01 | 0.1.1 | v81 | 1 | None | Features | 134/134 |
-| 2026-12-01 | 0.1.1 | v81 | 1 | None | The basics | 55/55 |
-| 2026-12-01 | 0.1.1 | v81 | 1 | LethalConfig, Coroner, Company R&D 0.5.4, Crew Expendable 0.1.2, Collider Fix 0.1.1, Firing & Team Wipe Patcher 0.1.1 | Smoke test: menu, new save, land on Experimentation, die, take off, back in orbit; LethalConfig and Coroner | 6/6 steps, 0 errors, 0 exceptions; 38 settings registered with LethalConfig; Coroner loaded the death lines |
-
-</details>

@@ -44,8 +44,10 @@ namespace PegasusMod
 
         internal static PegData Get(int id) => All.TryGetValue(id, out var d) ? d : New(id);
 
+#if DEBUG
         /// <summary>For tests: what's saved right now, as text.</summary>
         internal static string OnDisk() { var f = GameNetworkManager.Instance.currentSaveFileName; return ES3.KeyExists(Key, f) ? ES3.Load<string>(Key, f) : ""; }
+#endif
 
         internal static void Load()
         {

@@ -116,7 +116,9 @@ namespace PegasusMod
             return a;
         }
 
+#if DEBUG
         internal static int Played; // for the test
+#endif
 
         internal static void Play(AudioSource on, string name, float volume, float spread = 0.08f)
         {
@@ -124,7 +126,9 @@ namespace PegasusMod
             if (on == null || volume <= 0f) return;
             on.pitch = 1f + UnityEngine.Random.Range(-spread, spread);
             on.PlayOneShot(Clip(name), volume);
+#if DEBUG
             Played++;
+#endif
         }
     }
 }

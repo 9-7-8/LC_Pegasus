@@ -13,7 +13,9 @@ namespace PegasusMod
     internal static class Riding
     {
         internal struct Keys { public Vector2 Move; public bool Up, Down; public float Look; }
+#if DEBUG
         internal static System.Func<Keys> Pretend; // the self-test's keys
+#endif
         static bool placing;                       // we're putting the player down ourselves
 
         /// <summary>How fast a player runs when they aren't carrying anything (m/s): their own speed times the game's running multiplier.</summary>
@@ -26,7 +28,9 @@ namespace PegasusMod
 
         static Keys Read(PlayerControllerB p)
         {
+#if DEBUG
             if (Pretend != null) return Pretend();
+#endif
             var k = new Keys { Look = p.gameplayCamera.transform.eulerAngles.y };
             if (Busy(p)) return k;
             var a = IngamePlayerSettings.Instance.playerInput.actions;

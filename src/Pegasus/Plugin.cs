@@ -36,7 +36,9 @@ namespace PegasusMod
             DontDestroyOnLoad(runner);
             runner.hideFlags = HideFlags.HideAndDontSave;
             var hud = runner.AddComponent<Hud>();
+#if DEBUG // the self-test is only in Debug builds (tools/selftest.sh); release builds have no test code
             SelfTest.Start(hud); // only with --pegasus-selftest
+#endif
             Log.LogInfo($"{Name} {Version} loaded");
         }
     }

@@ -67,5 +67,10 @@
     <EmbeddedResource Include="Resources\wings.jpg" LogicalName="Pegasus.wings.jpg" />
   </ItemGroup>
 
+  <!-- the self-test is test code: only in Debug builds, never in a release -->
+  <ItemGroup Condition="'$(Configuration)' != 'Debug'">
+    <Compile Remove="SelfTest*.cs" />
+  </ItemGroup>
+
   <!-- this never copies itself into a profile -->
 </Project>
