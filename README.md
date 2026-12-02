@@ -2,7 +2,7 @@
 
 A Lethal Company mod: **a pegasus you keep in a jar, and ride outdoors.** Tame a wild one, give it saddlebags, and fly your scrap from the front door to the ship. Keep it fed, and put it back in its jar when you're done.
 
-**[Get it on Thunderstore](https://thunderstore.io/c/lethal-company/p/9_7_8/PegasusInAJar/).** It's the first release, and nobody has tried it with friends yet.
+**[Get it on Thunderstore](https://thunderstore.io/c/lethal-company/p/9_7_8/PegasusInAJar/).** Nobody has tried it with friends yet: see [Testing](#testing).
 
 **[Read the wiki](wiki/Home.md)** for how everything works (spoilers!).
 
@@ -36,9 +36,19 @@ New jars are empty, so you need to find a pegasus. If you'd rather start with on
 
 - Its wings can go through walls. The rest of its body can't, unless it's stuck on the way home with no rider, or its jar is right next to a wall. Its tail can too.
 
-## What's been tested
+## Testing
 
-Automatic tests on v81, with one player. **They all pass.** The last change only affects which way riders' bodies face. After that, only the test of coats, sitting and the rest (134 checks) was run again.
+Pegasus in a Jar has only been tested by automatic tests in the game, on Lethal Company v81, on one Windows PC, with **one player** (the host). **Nobody has played it by hand yet, and multiplayer hasn't been tested.** The full set of tests ran on the 0.1.0 code. 0.1.1 added LethalConfig and Coroner support; two of the tests and a smoke test were run for it.
+
+### How a test run works
+
+1. `tools/check_patches.ps1` checks that every game method the mod changes exists.
+2. `sh tools/selftest.sh` copies the current build into a test profile in the mod manager that has only this mod and LethalLib (with `rnd`, the Company R&D build too), and starts the game through Steam with `--pegasus-selftest`. It won't start if the game is already open, or with less than 5.5 GB of memory free.
+3. The mod's own test driver (`src/Pegasus/SelfTest*.cs`) hosts a LAN game on a throwaway save, lands, and does things a player would: opens the jar, mounts, rides and flies, loads and unloads the saddlebags, feeds it, lets it wander, and so on. It measures what happened (positions, speeds, slopes, health, items) and takes pictures.
+4. It writes every check, passed or failed, to `BepInEx/Pegasus-selftest.txt` in the profile, and quits. The script prints that file.
+5. `sh tools/reload_test.sh` is four launches in a row, with Company R&D: during a visit to the Company, the first one makes the game really crash, and the second loads the save and checks the pegasi. The third really quits, and the fourth checks again.
+
+The smoke test for 0.1.1 is a separate automated run: start the game, reach the main menu, start a new save, land on Experimentation, die, let the ship take off, and be alive again in orbit (6 steps). It then reads the log for errors and exceptions.
 
 | Test | Checks |
 |---|---|
@@ -49,6 +59,8 @@ Automatic tests on v81, with one player. **They all pass.** The last change only
 | Really leaving with `PutAwayWhenLeaving` on while riding, then being fired | 20 |
 | A real crash, and quitting, at the Company with Company R&D, then loading the save (four launches) | 41 |
 
+Some of what was measured:
+
 - **Sitting:** whichever way the rider looked, even straight behind, their hips faced exactly the same way as the pegasus, and their camera wasn't changed. Before, looking back turned the whole rider backwards.
 - **Saddlebags:** it really picked up items, and loaded and unloaded the bags. Scrap was counted once. Company R&D kept an item from the bags of a pegasus left at the Company.
 - **Throwing:** it threw its rider from 35.9 m, and the game's own fall damage makes that deadly. Dying was turned off for the test.
@@ -56,7 +68,29 @@ Automatic tests on v81, with one player. **They all pass.** The last change only
 - **Hazards:** in 210 seconds of wandering, it was never in a hazard or over nothing. Without the new checks, many of the places on the ground it could have chosen were in hazards (143 of 297 near water on March).
 - **Getting off on steep ground:** a player put straight on a steep slope slid 6.7 m or more in 1.5 seconds. Getting off there put them on gentler ground, and they didn't slide.
 
-**Not tested:** other players, modded player models, monsters, most other moons, modded moons, real flooding, how riding feels, how the sounds sound, being fired with pegasi at the Company, quitting or crashing anywhere else, or a big modpack.
+### Runs
+
+| Date | Version | Other mods installed | Result |
+|---|---|---|---|
+| 2026-11-29 | First version | None, then Company R&D | 4 runs: 41/45, then 46/46, 47/47, and a pass with Company R&D. Fixed: new items count as indoors until picked up, so it didn't treat its jar as home; grazing lowered its head; it hovered instead of walking |
+| 2026-11-29 | While features were added | None, or Company R&D | Many runs. Failures found and fixed include: the rider landing 5.1 m away after getting off, riders sliding off steep slopes, a throw that couldn't kill, and a lightning check under a rock that proved nothing |
+| 2026-11-29 | Final 0.1.0 code, before the rider fix | None, or Company R&D | Every test passed: hazards 40/40, features 111/111, with Company R&D 91/91, leaving and being fired 20/20, crash and quit 10 + 10 + 11 + 10, without Company R&D 55/55 |
+| 2026-11-29 | 0.1.0 (rider fix) | None | Riders faced backwards when they looked behind them. Fixed, then features 134/134. The other tests weren't run again: the fix only changes which way riders face |
+| 2026-12-01 | 0.1.1 | None | Features 134/134, without Company R&D 55/55 |
+| 2026-12-01 | 0.1.1 | LethalConfig, Coroner, Company R&D 0.5.4, Crew Expendable 0.1.2, Collider Fix 0.1.1, Firing & Team Wipe Patcher 0.1.1 | Smoke test: 6 of 6 steps, 0 errors, 0 exceptions. All 38 settings were registered with LethalConfig, and Coroner loaded the pegasus death lines |
+
+### Not tested
+
+- playing with other people
+- how riding feels, and how the sounds sound (nobody has played it by hand yet)
+- monsters attacking or grabbing riders
+- most other moons, modded moons, and real flooding
+- mods that replace player models
+- being fired with pegasi at the Company, or quitting or crashing anywhere else
+- the haynet with mods that change the ship, and unusual items in the bags
+- big modpacks
+- the Coroner death lines in a real death (being thrown off, falling off, lightning): they were loaded, but none of those deaths has happened in a test
+- the LethalConfig menu itself, opened and changed by hand
 
 ## Building it
 
