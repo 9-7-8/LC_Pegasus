@@ -4,7 +4,7 @@
 # Usage: sh tools/selftest.sh [rnd]   With rnd, Company R&D (the build in its repo) is loaded too, and the test ends at the
 # Company with its bench. Without it, Company R&D is taken out of the test profile.
 # Never runs while the game is already open (someone may be playing), or with less than 5.5 GB of memory to spare.
-PROFILE="Pegasus-SelfTest"
+PROFILE="${PEG_PROFILE:-Pegasus-SelfTest}"   # PEG_PROFILE=<profile> runs it in another profile (e.g. one with the Core essentials)
 BASE="$APPDATA/Thunderstore Mod Manager/DataFolder/LethalCompany/profiles/$PROFILE"
 RESULTS="$BASE/BepInEx/Pegasus-selftest.txt"
 STEAM="/c/Program Files (x86)/Steam/steam.exe"

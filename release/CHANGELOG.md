@@ -1,14 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
-- **New: ride it into the ship and take it with you.** In the ship, a pegasus stops wandering, so it never walks back out on its own. You can still ride it. When the ship takes off with a tame pegasus inside, it becomes a little figurine of itself on the ship's floor (same coat and saddlebags; anything in the bags is unloaded into the ship first). Once the ship has landed and stopped moving, it's itself again. No jar needed. The figurine is saved with the ship, kept if the whole crew dies, and lost if you're fired.
+- **New: ride it into the ship and take it with you.** In the ship, a pegasus stops wandering, so it never walks back out on its own. You can still ride it. When the ship takes off with a tame pegasus inside, it becomes a little figurine of itself on the ship's floor (same coat and saddlebags; anything in the bags is unloaded into the ship first). Once the ship has landed and stopped moving, it's itself again. No jar needed. The figurine can be picked up and carried like any item, and it wakes once it's lying on the ship's floor or open ground (one put in the cupboard wakes on the floor in front of it). It's saved with the ship, kept if the whole crew dies, and lost if you're fired. The jar is still the easier way to carry a pegasus around.
 - **Changed: being thrown off doesn't always kill you.** A failed taming still climbs high enough to hurt, but only 10% of throws are deadly (new setting `ThrowDeathChance`). Otherwise the landing takes 30 to 80 health and always leaves you alive. The host rolls it once per throw, so every player sees the same result.
 - **Changed: `PutAwayWhenLeaving` is on by default.** Pegasi still outdoors when the ship leaves go into empty jars on the ship. A settings file from an older version keeps the value it already has.
 - **Changed: the pegasus's on-screen text now looks like the rest of Lethal Company.** The stamina bar, food and health line, messages and scan markers use the game's own terminal font and orange, instead of a plain default font.
-- **Changed: the haynet only appears once you've bought hay.** Until the first hay is bought for your ship, there's no net on the outside of the ship. After that it stays, saved with the ship, and comes down only if the crew is fired.
+- **Changed: the haynet only appears once you've bought hay.** Until the first hay is bought for your ship, there's no net on the outside of the ship. After that it stays for good, saved with the ship, even if the crew is fired.
 - **Changed: the riding keys are always on screen.** For the whole ride, the game's own control tips (top right) show "Take off / rise", "Sink / land" and "Get off", plus the saddlebag keys, with your own keys if you've changed them (or your controller's buttons). Before, a hint showed for only 12 seconds after getting on. The "Ride" and "Jump on" prompts show your own Interact key too.
+- **Fixed: the saddlebag tips could show a key's code name.** With the bag key changed to a number key, the tip read "[Digit3]"; it now reads "[3]", the way the game writes keys.
 - **Fixed: a wild pegasus seemed to disappear after a failed taming ride.** It now flies straight back to where the ride began, lands there and stays around that spot.
+- **Fixed: putting pegasi away when leaving picked the wrong ones first.** With fewer empty jars than pegasi outdoors, the nearest ones are meant to go in first, but distances were measured from the ship already up in the sky. They're now measured from where the ship stood.
 - **Fixed: items stuck inside a jar from the drop ship.** The drop ship drops everything from only four spots, so a jar could land right on another item, which then couldn't be picked up. A jar that lands on another item now moves a little to the side.
 
 ## 0.1.3

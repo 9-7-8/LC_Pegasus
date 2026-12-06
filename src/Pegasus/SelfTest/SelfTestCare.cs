@@ -136,7 +136,7 @@ namespace PegasusMod
             yield return Grab(one);
             Stand(p, spot);
             string tip = Cargo.Tips(me, p);
-            Check("bags: the prompt says what the key does", () => tip.Contains(Cargo.StoreTip) && tip.Contains("[B]") ? null : tip);
+            Check("bags: the prompt says what the key does", () => tip.Contains(Cargo.StoreTip + $"[{Cargo.KeyName(Plugin.C.BagKey.Value)}]") && !tip.Contains("Digit") ? null : tip);   // its own key, by the keyboard's name (Modpack Harmonizer may have moved it)
             float held = me.carryWeight, wasSpeed = Riding.TopSpeed(me, 0f);
             Cargo.Use(me, p, false);
             yield return Wait(1f);

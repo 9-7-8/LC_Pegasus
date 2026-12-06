@@ -6,7 +6,7 @@ This README is for developers, modders and reviewers: what the mod does, how it 
 
 - **Players:** [Thunderstore page](https://thunderstore.io/c/lethal-company/p/9_7_8/PegasusInAJar/). Thunderstore page text: [release/README.md](release/README.md). Changes: [release/CHANGELOG.md](release/CHANGELOG.md).
 - **Wiki (spoilers):** [wiki/Home.md](wiki/Home.md).
-- **Status:** 0.1.3. Nobody has played it by hand, and it has had no human multiplayer test yet: see [Testing](#testing).
+- **Status:** 0.2.0 (a GitHub pre-release). Nobody has played it by hand, and it has had no human multiplayer test yet: see [Testing](#testing).
 
 | | |
 |---|---|
@@ -65,9 +65,9 @@ Three store items, one terminal command, one creature and its figurine:
 - **Lightning.** In stormy weather, it can be targeted when its rider holds metal scrap or there is metal scrap in its bags (non-scrap metal in bags is ignored). The game's own warning, timing and strike are used; a strike that lands within 3.5 m of its back takes `LightningDamage` %. A roof or rock above takes the strike instead.
 - **Jars landing on items.** The drop ship (`ItemDropship.OpenShipDoorsOnServer`) drops every item from one of only four points, so the fifth lands where the first did. A jar's solid box collider around another item stops that item being picked up. For `Jar.SettleSeconds` after a jar spawns, `Jar.Settle` checks whether another grabbable item rests (or will rest, by its `targetFloorPosition`) inside the jar's box; if so, the jar moves its own `targetFloorPosition` to the nearest clear spot 0.55 to 1.05 m away on the same floor (8 directions, no wall between, ground found with the game's own item-fall mask). Of two overlapping jars only the newer (higher `NetworkObjectId`) moves. Every game does this from the same positions, so nothing is sent.
 - **Scan.** For 5 s after a scan, every tame pegasus on the map gets a marker with its name, distance, food and health (wild ones are left out).
-- **On-screen text.** Drawn with uGUI and TextMeshPro on a screen-space canvas, in the game's terminal font (copied at runtime from `Terminal.screenText.textComponent.font`; no font is shipped), one orange tint (`Hud.Orange`, the same as Company R&D's), a near-black riding panel with a 2 px orange edge on the right edge of the screen (below the game's control tips, clear of the item slots) holding the stamina bar and the food and health line, square edges, no shadows. Status lines and scan markers are in capitals; messages are in sentence case. Crosshair prompts use the game's own `cursorTip`, and the riding keys the game's own control tips. Until the unreleased version after 0.1.3 this was IMGUI, which drew in Unity's default font.
+- **On-screen text.** Drawn with uGUI and TextMeshPro on a screen-space canvas, in the game's terminal font (copied at runtime from `Terminal.screenText.textComponent.font`; no font is shipped), one orange tint (`Hud.Orange`, the same as Company R&D's), a near-black riding panel with a 2 px orange edge on the right edge of the screen (below the game's control tips, clear of the item slots) holding the stamina bar and the food and health line, square edges, no shadows. Status lines and scan markers are in capitals; messages are in sentence case. Crosshair prompts use the game's own `cursorTip`, and the riding keys the game's own control tips. Up to 0.1.3 this was IMGUI, which drew in Unity's default font.
 - **Coats and names.** Each pegasus gets a name from a fixed list and a random coat number; its colours (bay, dapple grey, spotted, pinto, "magical" and others) are derived deterministically from that number. The coats are locked: a number must always look the same, because saves keep only the number.
-- **Leaving.** A pegasus left outdoors when the ship leaves is gone for good, with any cargo dropped where it stood. With `PutAwayWhenLeaving` (on by default since the unreleased version after 0.1.3), the host first puts outdoor pegasi into empty jars in the ship (each one's own jar first). Pegasi inside the ship have already become figurines by then. With Company R&D installed, pegasi left at the Company stay there instead (see [Integrations](#integrations)).
+- **Leaving.** A pegasus left outdoors when the ship leaves is gone for good, with any cargo dropped where it stood. With `PutAwayWhenLeaving` (on by default since 0.2.0), the host first puts outdoor pegasi into empty jars in the ship (each one's own jar first). Pegasi inside the ship have already become figurines by then. With Company R&D installed, pegasi left at the Company stay there instead (see [Integrations](#integrations)).
 
 ## Settings
 
@@ -270,14 +270,14 @@ Not patches, but game methods it calls or overrides: `GrabbableObject.Update` (o
 
 ## Testing
 
-**Nobody has played it by hand yet, and nobody has played it with other people: human multiplayer play hasn't been done.** So far it has been through our automated checks in the game, on Lethal Company v81, on one Windows PC, mostly with one player (the host), plus automated two-client LAN checks. They're our own checks, not proof that it works in a real game with friends. The full set ran on the 0.1.0 code. 0.1.1 added LethalConfig and Coroner support; two of the checks and a smoke test were run for it. 0.1.2 is the same code as 0.1.1 without the test code (now only in Debug builds). 0.1.3 fixes Coroner support (each death line is registered once; before, every pegasus death made Coroner log a duplicate-key error); its release DLL was run in a smoke test with a real pegasus fall death, before and after the fix.
+**Nobody has played it by hand yet, and nobody has played it with other people: human multiplayer play hasn't been done.** So far it has been through our automated checks in the game, on Lethal Company v81, on one Windows PC, mostly with one player (the host), plus automated two-client LAN checks. They're our own checks, not proof that it works in a real game with friends. The full set ran on the 0.1.0 code. 0.1.1 added LethalConfig and Coroner support; two of the checks and a smoke test were run for it. 0.1.2 is the same code as 0.1.1 without the test code (now only in Debug builds). 0.1.3 fixes Coroner support (each death line is registered once; before, every pegasus death made Coroner log a duplicate-key error); its release DLL was run in a smoke test with a real pegasus fall death, before and after the fix. 0.2.0 (riding it into the ship and the figurine, the haynet only once hay is bought, the riding keys always on screen, wild ones going back after a failed taming, the throw death roll, the restyled on-screen text) passed every self-test with Modpack Builder's Core essentials set installed (basics 55, leaving 39, hazards 40, Company R&D 91, features 159), and its release zip passed a two-client LAN check with them.
 
 **Help test it with two players:** [how to test](https://9-7-8.github.io/LC_PegasusInAJar/test-logs/HOW-TO-TEST.html) gives the mods to install, who does what, and where to send the logs.
 
 ### How a test run works
 
 1. `tools/check_patches.ps1` checks that every game method the mod changes exists.
-2. `sh tools/selftest.sh` builds the mod in Debug (only Debug builds have the self-test; release builds have no test code), copies it into a test profile in the mod manager that has only this mod and LethalLib (with `rnd`, the Company R&D build too), and starts the game through Steam with `--pegasus-selftest`. It won't start if the game is already open, or with less than 5.5 GB of memory free.
+2. `sh tools/selftest.sh` builds the mod in Debug (only Debug builds have the self-test; release builds have no test code), copies it into a test profile in the mod manager that has only this mod and LethalLib (with `rnd`, the Company R&D build too; `PEG_PROFILE=<profile>` uses another profile, such as one with the Core essentials), and starts the game through Steam with `--pegasus-selftest`. It won't start if the game is already open, or with less than 5.5 GB of memory free.
 3. The mod's own test driver (`src/Pegasus/SelfTest*.cs`) hosts a LAN game on a throwaway save, lands, and does things a player would: opens the jar, mounts, rides and flies, loads and unloads the saddlebags, feeds it, lets it wander, and so on. It measures what happened (positions, speeds, slopes, health, items) and takes pictures.
 4. It writes every check, passed or failed, to `BepInEx/Pegasus-selftest.txt` in the profile, and quits. The script prints that file.
 5. `sh tools/reload_test.sh` is four launches in a row, with Company R&D: during a visit to the Company, the first one makes the game really crash, and the second loads the save and checks the pegasi. The third really quits, and the fourth checks again.
@@ -308,10 +308,11 @@ Some of what was measured:
 
 - [2026-12-02-automated-2client-lan](test-logs/2026-12-02-automated-2client-lan): Pegasus in a Jar 0.1.1. Result: PASS (one `NullReferenceException` on each side, at the main menu).
 - [2026-12-02-automated-2client-lan-combined-pack](test-logs/2026-12-02-automated-2client-lan-combined-pack): all our mods and forks together, with Pegasus in a Jar 0.1.1. Result: PROBLEMS; the client never joined, so the run didn't complete.
+- [2026-12-05-lan-2client](test-logs/2026-12-05-lan-2client): the code that became 0.2.0. Result: PASS, 0 differences; the joining client asked the host whether the haynet is up.
+- [2026-12-06-lan-core-essentials](test-logs/2026-12-06-lan-core-essentials): the 0.2.0 release zip with the Core essentials and Blame Finder. Result: PASS, 0 differences, no errors from this mod.
 
 ### Not tested
 
-- the unreleased changes after 0.1.3 (a pegasus staying put in the ship, the figurine on take-off and waking on landing, the throw death roll, the restyled on-screen text): the self-test checks for them are written but haven't been run in the game yet
 - playing with other people
 - how riding feels, and how the sounds sound (nobody has played it by hand yet)
 - monsters attacking or grabbing riders
@@ -328,7 +329,7 @@ Some of what was measured:
 Copied from [TESTING.md](TESTING.md), which also has a summary by version. Every run was with one player, the host. Launches that never started (not enough memory) aren't listed. The crash and quit test is four launches; where the records give them together, they're one row.
 
 <details>
-<summary>Every test run (39)</summary>
+<summary>Every test run (59)</summary>
 
 | Date | Mod version | Game | Players | Other mods installed | What was done | Result |
 |---|---|---|---|---|---|---|
@@ -371,6 +372,26 @@ Copied from [TESTING.md](TESTING.md), which also has a summary by version. Every
 | 2026-12-04 | 0.1.3 | v81 | 1 | Coroner 2.4.2, MoreCompany 1.14.0, VoodooEnemy 2.1.0, VileVendingMachine 1.1.2, Blame Finder 0.1.1, VoodooEnemy v81 Patch | Same | 6/6 steps, **0 errors**, 0 exceptions. Coroner recorded `DeathPegasusFellOff` ("Took the scenic route down."); no duplicate-key error |
 | 2026-12-04 | Unreleased (after 0.1.3) | v81 | 1 | None | Features self-test with new checks: the haynet hidden until hay is bought, the riding keys in the game's control tips the whole ride, a wild one going back to where the ride began after a jump-off and after a 31 m throw, and two jars and a shovel dropped at one point the way the drop ship does | 146/146. Tips read "Take off / rise : [Space] \| Sink / land : [Control] \| Get off : [E]"; it was back 6.6 s after the throw; each jar moved about 0.56 m off the shovel |
 | 2026-12-04 | Unreleased (after 0.1.3) | v81 | 2 (two copies on one PC, LAN, automated) | None (Blame Finder rode along) | Two-client LAN smoke test | **Stopped early:** the run was ended when the PC ran low on memory, while the ship was landing. Before that: the client joined, and its log says "The host says the haynet is not up yet" (a joining player asks the host whether the net is up). Only the game's own start-up error |
+| 2026-12-05 | Unreleased (after 0.1.3) | v81 | 1 | None | Leaving: a pegasus staying put in the ship, becoming a figurine at take-off and waking after landing (`test-logs/2026-12-05-ship-figurine-throw-ui/`) | 33/33 |
+| 2026-12-05 | Unreleased (after 0.1.3) | v81 | 1 | None | Features, with the new riding panel, the restyled on-screen text and the throw death roll | 159/159 |
+| 2026-12-05 | Unreleased (after 0.1.3) | v81 | 1 | None | Leaving, with the carryable figurine and the haynet kept after being fired (`test-logs/2026-12-05-haynet-fired-figurine-carry/`) | 35/36: a second figurine didn't count as lying on the floor; fixed |
+| 2026-12-05 | Unreleased (after 0.1.3) | v81 | 1 | None | Leaving, again | 21/22: a figurine made at take-off has no parent once spawned, so it didn't count as on the floor; fixed |
+| 2026-12-05 | Unreleased (after 0.1.3) | v81 | 1 | None | Leaving: carrying the figurine, waking it from the cupboard, the haynet kept after being fired | 38/38 |
+| 2026-12-05 | Unreleased (after 0.1.3) | v81 | 1 | None | The basics | 54/55: the test still expected `PutAwayWhenLeaving` off by default; test fixed |
+| 2026-12-05 | Unreleased (after 0.1.3) | v81 | 1 | None | Hazards | 40/40 |
+| 2026-12-05 | Unreleased (after 0.1.3) | v81 | 1 | Company R&D | Everything with Company R&D | 91/91 |
+| 2026-12-05 | Unreleased (after 0.1.3) | v81 | 2 (two copies on one PC, LAN, automated) | None (Blame Finder rode along) | Two-client LAN smoke test (`test-logs/2026-12-05-lan-2client/`) | Pass, 0 host/client differences; the client asked the host about the haynet ("not up yet"); only the game's own errors |
+| 2026-12-05 | Unreleased (after 0.1.3) | v81 | 1 | None | Leaving | 14/18: the ridden pegasus was left behind and the far one put away, because distances were measured from the ship already in the sky; fixed |
+| 2026-12-05 | Unreleased (after 0.1.3) | v81 | 1 | None | Leaving | 39/39 |
+| 2026-12-05 | Unreleased (after 0.1.3) | v81 | 1 | None | Leaving, logging the put-away order | 39/39 (21 m, 21 m and 80 m from where the ship stood) |
+| 2026-12-06 | 0.2.0 code | v81 | 1 | Core essentials (MoreCompany, LethalLib, ReservedItemSlotCore, ReservedFlashlightSlot, InputUtils, LethalLevelLoader, Lategame Upgrades, HookGenPatcher, LethalConfig, FixPluginTypesSerialization, Coroner, MonoDetour, CSync, Interactive Terminal API, Modpack Harmonizer 0.1.11), Blame Finder 0.1.1 | The basics (`test-logs/2026-12-06-core-essentials/`) | 55/55 |
+| 2026-12-06 | 0.2.0 code | v81 | 1 | Same | Leaving: figurine, carrying it, the cupboard, the haynet kept after being fired, putting away | 39/39 |
+| 2026-12-06 | 0.2.0 code | v81 | 1 | Same | Hazards | 40/40 |
+| 2026-12-06 | 0.2.0 code | v81 | 1 | Same, plus Company R&D 0.6.0 | Everything with Company R&D | 88/91: the test's fault. Company R&D's own file for the test save still held 3 items left "at the Company" by the previous day's run, and put them back; the test now deletes that file with its save |
+| 2026-12-06 | 0.2.0 code | v81 | 1 | Same, plus Company R&D 0.6.0 | Everything with Company R&D, test fixed | 91/91 |
+| 2026-12-06 | 0.2.0 code | v81 | 1 | Core essentials, Blame Finder 0.1.1 | Features | 158/159: the saddlebag tip read "[Digit3]", because Modpack Harmonizer moves the bag key from B to 3 and the tip wrote the key's code name; fixed (keys as the keyboard names them) |
+| 2026-12-06 | 0.2.0 | v81 | 1 | Same | Features, with the key-name fix | 159/159, including "before any hay is bought, the haynet isn't there" |
+| 2026-12-06 | 0.2.0 (release zip) | v81 | 2 (two copies on one PC, LAN, automated) | Core essentials, Blame Finder 0.1.1 | Two-client LAN smoke test: host lands, brings scrap to the ship, takes off; client joins, dies, is alive again in orbit (`test-logs/2026-12-06-lan-core-essentials/`) | Pass, 0 host/client differences, nothing froze. The client asked the host about the haynet ("not up yet"). Errors, none from this mod: LethalLevelLoader's transpiler at startup, the game's `IngamePlayerSettings` and `RagdollGrabbableObject` errors, and a missing-file error in the game's `HUDManager.SetSavedValues` on the host (the two copies share one save folder) |
 
 </details>
 

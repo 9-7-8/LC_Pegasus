@@ -203,7 +203,13 @@ namespace PegasusMod
             yield return Wait(1f);
         }
 
-        static void DeleteTestSave() { var f = Path.Combine(Application.persistentDataPath, SaveName); if (File.Exists(f)) File.Delete(f); }
+        static void DeleteTestSave()
+        {
+            var f = Path.Combine(Application.persistentDataPath, SaveName); if (File.Exists(f)) File.Delete(f);
+            // Company R&D keeps its own file per save (items left at the Company, etc.). The last rnd run's one came back
+            // as 3 extra items at the Company on 2026-12-06 (a bolt and two jars), so start it fresh too
+            var r = Path.Combine(Application.persistentDataPath, "CompanyRnD", SaveName + ".json"); if (File.Exists(r)) File.Delete(r);
+        }
 
         static IEnumerator Run()
         {

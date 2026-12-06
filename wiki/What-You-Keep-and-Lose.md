@@ -23,7 +23,7 @@ There's no warning when the ship leaves without it.
 - **A wild pegasus is gone** when the ship leaves, and so is a dead one.
 
 ## Putting pegasi away when you leave
-**`PutAwayWhenLeaving` means fewer get left behind.** It's on by default (since the version after 0.1.3; before, it was off), and the host can turn it off. A settings file made by an older version keeps its old value. See [Settings](Settings.md). With it on, pegasi that are still outdoors when the ship leaves go into **empty jars in the ship**, one in each:
+**`PutAwayWhenLeaving` means fewer get left behind.** It's on by default (since 0.2.0; before, it was off), and the host can turn it off. A settings file made by an older version keeps its old value. See [Settings](Settings.md). With it on, pegasi that are still outdoors when the ship leaves go into **empty jars in the ship**, one in each:
 - A pegasus's own empty jar comes first. Then the pegasi nearest the ship get any other empty jars.
 - The jar has to be **in the ship itself**. One outside doesn't count.
 - Any without a jar are left behind as usual.

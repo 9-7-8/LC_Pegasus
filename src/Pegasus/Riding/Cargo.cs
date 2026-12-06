@@ -71,10 +71,19 @@ namespace PegasusMod
         {
             if (!Usable(p) || p.Data.Bags == 0) return "";
             string s = "";
-            if (me.currentlyHeldObjectServer != null) { if (Space(p) && Fits(me.currentlyHeldObjectServer)) s += $"\n{StoreTip}[{Plugin.C.BagKey.Value}]"; }
-            else if (p.Bagged.Count > 0) s += $"\n{TakeTip}[{Plugin.C.BagKey.Value}]";
-            if (p.Bagged.Count > 0 && ByShip(p)) s += $"\n{UnloadTip}[{Plugin.C.UnloadKey.Value}]";
+            if (me.currentlyHeldObjectServer != null) { if (Space(p) && Fits(me.currentlyHeldObjectServer)) s += $"\n{StoreTip}[{KeyName(Plugin.C.BagKey.Value)}]"; }
+            else if (p.Bagged.Count > 0) s += $"\n{TakeTip}[{KeyName(Plugin.C.BagKey.Value)}]";
+            if (p.Bagged.Count > 0 && ByShip(p)) s += $"\n{UnloadTip}[{KeyName(Plugin.C.UnloadKey.Value)}]";
             return s;
+        }
+
+        /// <summary>A key as the keyboard names it ("B", "3"), not its code name ("Digit3"; Modpack Harmonizer can move the bag key
+        /// to 3, 2026-12-06), so the tip reads like the game's own.</summary>
+        internal static string KeyName(Key k)
+        {
+            try { var c = k == Key.None ? null : Keyboard.current?[k]; if (c != null && !string.IsNullOrEmpty(c.displayName)) return c.displayName; }
+            catch (System.Exception) { }
+            return k.ToString();
         }
 
         static bool Pressed(Key k) => k != Key.None && Keyboard.current != null && Keyboard.current[k].wasPressedThisFrame;

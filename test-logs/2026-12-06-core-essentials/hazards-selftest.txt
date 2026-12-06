@@ -1,0 +1,55 @@
+ALL PASSED: 40 passed, 0 failed  (2026-12-06 09:20:51, Pegasus in a Jar 0.2.0)
+PASS  in the ship as host
+PASS  hazards: find Level2Assurance
+PASS  hazards: land on Level2Assurance
+NOTE  Level2Assurance: 15 hazard areas (0 water, 0 quicksand, 15 that kill, 2 out of bounds, counting any that don't apply)
+PASS  features: there's level ground under open sky to test on
+PASS  Level2Assurance: a pegasus to test with
+PASS  made-up: the test spot is safe to start with
+PASS  made-up: water and deadly places are both found
+PASS  made-up: past the edge of the map isn't safe
+NOTE  made-up: 78 of 500 tries found somewhere, and 0 of those were in a hazard. Without the checks, 223 of 356 places on the ground would have been
+PASS  made-up: it never picks somewhere in a hazard
+PASS  made-up: without the checks, it would have picked some, so this test means something
+NOTE  made-up: 60 s of wandering: 8 trips, 219 m, at most 33.9 m from its jar; 0.0 s in a hazard, 0.0 s with no safe ground below
+PASS  made-up: it wanders, but never into a hazard or over nothing
+PASS  made-up: it stays within 40 m of its jar
+NOTE  made-up: it got out of the water in 1.3 s
+PASS  made-up: if it's in water, it gets out
+PASS  made-up: then it's somewhere safe
+NOTE  made-up: with its jar under water, it's 0.000 m to the side, 2.00 m above the water, in the air True
+PASS  made-up: if its jar is under water, it hovers right above it instead
+PASS  made-up: if the water rises, it goes up too
+PASS  made-up: once the water's gone, it goes back exactly to its jar
+NOTE  made-up: going 9 m/s towards water 6 m away when its rider got off, it came within 1.9 m of it
+PASS  made-up: it doesn't slide into water when its rider gets off
+PASS  hazards: leave Level2Assurance
+PASS  hazards: find Level4March
+PASS  hazards: land on Level4March
+NOTE  Level4March: 19 hazard areas (3 water, 0 quicksand, 16 that kill, 2 out of bounds, counting any that don't apply)
+PASS  Level4March: a pegasus to test with
+PASS  Level4March: there's somewhere safe close to water or quicksand to test
+NOTE  Level4March: testing at (-46.4, 3.4, -31.1), 6.1 m from water or quicksand, 42 m from the ship
+NOTE  Level4March: 67 of 500 tries found somewhere, and 0 of those were in a hazard. Without the checks, 131 of 273 places on the ground would have been
+PASS  Level4March: it never picks somewhere in a hazard
+PASS  Level4March: without the checks, it would have picked some, so this test means something
+NOTE  Level4March: 75 s of wandering: 14 trips, 345 m, at most 35.5 m from its jar; 0.0 s in a hazard, 0.0 s with no safe ground below
+PASS  Level4March: it wanders, but never into a hazard or over nothing
+PASS  Level4March: it stays within 40 m of its jar
+PASS  Level4March: it still goes back exactly to its jar
+PASS  hazards: leave Level4March
+PASS  hazards: find Level10Adamance
+PASS  hazards: land on Level10Adamance
+NOTE  Level10Adamance: 14 hazard areas (2 water, 2 quicksand, 6 that kill, 2 out of bounds, counting any that don't apply)
+PASS  Level10Adamance: a pegasus to test with
+PASS  Level10Adamance: there's somewhere safe close to water or quicksand to test
+NOTE  Level10Adamance: testing at (-97.9, 15.7, 52.8), 8.1 m from water or quicksand, 114 m from the ship
+NOTE  Level10Adamance: 237 of 500 tries found somewhere, and 0 of those were in a hazard. Without the checks, 15 of 294 places on the ground would have been
+PASS  Level10Adamance: it never picks somewhere in a hazard
+PASS  Level10Adamance: without the checks, it would have picked some, so this test means something
+NOTE  Level10Adamance: 75 s of wandering: 8 trips, 345 m, at most 33.0 m from its jar; 0.0 s in a hazard, 0.0 s with no safe ground below
+PASS  Level10Adamance: it wanders, but never into a hazard or over nothing
+PASS  Level10Adamance: it stays within 40 m of its jar
+PASS  Level10Adamance: it still goes back exactly to its jar
+PASS  hazards: leave Level10Adamance
+PASS  no Pegasus errors in the log
