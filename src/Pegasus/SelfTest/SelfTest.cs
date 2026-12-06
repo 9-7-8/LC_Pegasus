@@ -469,6 +469,34 @@ namespace PegasusMod
             yield return Until(() => p.Mind.Returns > returns, 60f);
             Check("after wandering, it goes back exactly to its jar", () => p.Mind.Returns > returns ? Near(Vector3.Distance(p.transform.position, jar.transform.position), 0f, 0.01f, "distance") : $"still {Vector3.Distance(p.transform.position, p.Home):0.0} m away, {p.Mind.Now}");
 
+            // ---- outside the map (Crystallum, 2026-12-06: it went past a cave's walls and stayed there)
+            Check("outside the map: its jar's place counts as reachable, and past the moon's limits doesn't", () =>
+                Area.Lost(jar.transform.position) ? "its jar's place counts as lost" : !Area.Lost(new Vector3(Area.Max.x + 30f, jar.transform.position.y, jar.transform.position.z)) ? "past the edge doesn't" : !Area.Lost(jar.transform.position + Vector3.up * (Area.Max.y - jar.transform.position.y + 20f)) ? "above the height limit doesn't" : null);
+            {
+                int bad = 0, found = 0;
+                for (int i = 0; i < 300; i++)
+                {
+                    var at = Mind.Pick(p.Home, p.transform.position, Plugin.C.Wander.Value, out _);
+                    if (!at.HasValue) continue;
+                    found++;
+                    if (Area.Lost(at.Value) || !Area.Reachable(p.transform.position, at.Value)) bad++;
+                }
+                Check("outside the map: it never picks somewhere players can't reach to wander to", () => found < 20 ? $"only {found} places found" : bad > 0 ? $"{bad} of {found} can't be reached" : null);
+            }
+            {
+                var past = new Vector3(Area.Max.x + 80f, jar.transform.position.y + 5f, jar.transform.position.z);
+                int rescues = p.Rescues;
+                p.Mind.Reset(p); p.Place(past); p.Vel = Vector3.zero; p.Air = true; p.Mind.ReturnAt = Time.time + 1000f;
+                bool lostThen = Area.Lost(p.transform.position);
+                float put = Time.time;
+                yield return Until(() => p.Rescues > rescues, Area.RescueAfter + 10f);
+                float took = Time.time - put;
+                Check("outside the map: a pegasus left outside it is put back within 15 s, somewhere players can reach", () =>
+                    !lostThen ? "the test place didn't count as outside" : p.Rescues == rescues ? $"still at {p.transform.position}" : took > Area.RescueAfter + 3f ? $"took {took:0} s" : Area.Lost(p.transform.position) ? "put somewhere lost" : null);
+                Note($"put back after {took:0.0} s at {p.transform.position}, {Vector3.Distance(p.transform.position, jar.transform.position):0.0} m from its jar");
+                p.Mind.ReturnAt = Time.time + 1000f;
+            }
+
             // ---- the scan marker, and the view
             var side = p.transform.position + p.transform.right * 7f;
             if (Pegasus.Ground(side, 4f, 8f, out var sh)) me.TeleportPlayer(sh.point);

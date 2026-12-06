@@ -58,15 +58,13 @@ namespace PegasusMod
         /// <summary>Host: puts a wild one at one of the moon's outdoor monster points, away from the ship and any hazards. Null if it doesn't have any with room.</summary>
         internal static Pegasus Appear()
         {
-            int solid = StartOfRound.Instance.collidersAndRoomMaskAndDefault;
             var points = GameObject.FindGameObjectsWithTag("OutsideAINode").Select(g => g.transform.position)
                 .OrderBy(p => Vector3.Distance(p, Area.Ship) < 50f ? 1 : 0).ThenBy(_ => UnityEngine.Random.value);
             foreach (var point in points)
             {
-                if (!Pegasus.Ground(point, 2f, 4f, out var hit) || hit.normal.y < 0.85f || !Hazard.Safe(hit.point)) continue;
-                if (Physics.CheckCapsule(hit.point + Vector3.up * 1.6f, hit.point + Vector3.up * 2.6f, 1.2f, solid, QueryTriggerInteraction.Ignore)) continue;
+                if (!Area.Fits(point, out var at)) continue;
                 var data = Store.New(); data.Wild = true;
-                return Net.LetOut(data, hit.point, UnityEngine.Random.Range(0f, 360f), null);
+                return Net.LetOut(data, at, UnityEngine.Random.Range(0f, 360f), null);
             }
             return null;
         }

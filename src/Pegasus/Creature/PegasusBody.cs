@@ -135,7 +135,7 @@ namespace PegasusMod
             if (p.z < Area.Min.z && Vel.z < 4f) Vel.z += push; else if (p.z > Area.Max.z && Vel.z > -4f) Vel.z -= push;
             if (Air && p.y > Area.Max.y && Vel.y > -3f) Vel.y -= push;
             // Fell through the world: back to its home
-            if (p.y < Area.Min.y - 40f) { transform.position = Home != Vector3.zero ? Home : Area.Ship; Vel = Vector3.zero; Air = false; }
+            if (p.y < Area.Min.y - 40f) { transform.position = Area.Spot(Home != Vector3.zero ? Home : Area.Ship); Vel = Vector3.zero; Air = false; }
         }
 
         internal void Place(Vector3 pos) { transform.position = pos; }

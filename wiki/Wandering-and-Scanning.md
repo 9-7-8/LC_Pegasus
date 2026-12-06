@@ -13,7 +13,7 @@ When nobody is riding it, your pegasus looks after itself.
 - **If it's hungry and there's hay:** it goes to the [haynet](Food-and-Haynet.md) if that's within 30 m of it and no more than 40 m from its jar. Going home comes first.
 - **If you leave it far from its jar:** it wanders near where you got off, then goes home when it's time.
 - **In the ship, it stays put.** If it's inside the ship, it stops wandering, doesn't go home or to the haynet, and doesn't graze (there's no grass). So it never walks out by itself. You can still ride it out. If the ship takes off with it inside, it becomes a [figurine](Item-Pegasus-Figurine.md) until the ship lands again.
-- **If it's stuck** for about 5 seconds, it tries flying if that's safe, or goes somewhere else. If it's stuck while it's already flying, it passes through whatever is in the way.
+- **If it's stuck** for about 5 seconds, it tries flying if that's safe, or goes somewhere else. If it's stuck while it's already flying, it passes through whatever is in the way, but only to somewhere players can reach. It never picks a place past a cave's walls or above its roof, and if it's somewhere players can't reach for 15 seconds with nobody riding it, it's put back at its home, or the nearest open outdoor spot.
 
 ## Staying out of hazards
 **When nobody is riding it, it stays away from:**

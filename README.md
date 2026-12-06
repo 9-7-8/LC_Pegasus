@@ -6,7 +6,7 @@ This README is for developers, modders and reviewers: what the mod does, how it 
 
 - **Players:** [Thunderstore page](https://thunderstore.io/c/lethal-company/p/9_7_8/PegasusInAJar/). Thunderstore page text: [release/README.md](release/README.md). Changes: [release/CHANGELOG.md](release/CHANGELOG.md).
 - **Wiki (spoilers):** [wiki/Home.md](wiki/Home.md).
-- **Status:** 0.2.0 (a GitHub pre-release). Nobody has played it by hand, and it has had no human multiplayer test yet: see [Testing](#testing).
+- **Status:** 0.2.0 (a GitHub pre-release). Its first human two-player play was on 2026-12-06 (taming and the figurine confirmed; a stuck-outside-the-map bug on a cave moon found and fixed after 0.2.0): see [Testing](#testing).
 
 | | |
 |---|---|
@@ -270,7 +270,7 @@ Not patches, but game methods it calls or overrides: `GrabbableObject.Update` (o
 
 ## Testing
 
-**Nobody has played it by hand yet, and nobody has played it with other people: human multiplayer play hasn't been done.** So far it has been through our automated checks in the game, on Lethal Company v81, on one Windows PC, mostly with one player (the host), plus automated two-client LAN checks. They're our own checks, not proof that it works in a real game with friends. The full set ran on the 0.1.0 code. 0.1.1 added LethalConfig and Coroner support; two of the checks and a smoke test were run for it. 0.1.2 is the same code as 0.1.1 without the test code (now only in Debug builds). 0.1.3 fixes Coroner support (each death line is registered once; before, every pegasus death made Coroner log a duplicate-key error); its release DLL was run in a smoke test with a real pegasus fall death, before and after the fix. 0.2.0 (riding it into the ship and the figurine, the haynet only once hay is bought, the riding keys always on screen, wild ones going back after a failed taming, the throw death roll, the restyled on-screen text) passed every self-test with Modpack Builder's Core essentials set installed (basics 55, leaving 39, hazards 40, Company R&D 91, features 159), and its release zip passed a two-client LAN check with them.
+**Its first human play was on 2026-12-06: two people on their own PCs, with a large modpack.** They confirmed that taming a wild pegasus (throws included) and turning one into a figurine work. They also found a bug: on Crystallum, a modded moon whose outdoors is a cave, a pegasus got stuck outside the map. The code now never lets it pick a place to go that players can't reach, never lets it pass through things to one, and puts it back if it's somewhere players can't reach for 15 seconds; that fix has not been tested in the game yet. Before that it had been through our automated checks in the game, on Lethal Company v81, on one Windows PC, mostly with one player (the host), plus automated two-client LAN checks. They're our own checks, not proof that it works in a real game with friends. The full set ran on the 0.1.0 code. 0.1.1 added LethalConfig and Coroner support; two of the checks and a smoke test were run for it. 0.1.2 is the same code as 0.1.1 without the test code (now only in Debug builds). 0.1.3 fixes Coroner support (each death line is registered once; before, every pegasus death made Coroner log a duplicate-key error); its release DLL was run in a smoke test with a real pegasus fall death, before and after the fix. 0.2.0 (riding it into the ship and the figurine, the haynet only once hay is bought, the riding keys always on screen, wild ones going back after a failed taming, the throw death roll, the restyled on-screen text) passed every self-test with Modpack Builder's Core essentials set installed (basics 55, leaving 39, hazards 40, Company R&D 91, features 159), and its release zip passed a two-client LAN check with them.
 
 **Help test it with two players:** [how to test](https://9-7-8.github.io/LC_PegasusInAJar/test-logs/HOW-TO-TEST.html) gives the mods to install, who does what, and where to send the logs.
 
@@ -314,7 +314,7 @@ Some of what was measured:
 ### Not tested
 
 - playing with other people
-- how riding feels, and how the sounds sound (nobody has played it by hand yet)
+- how riding feels, and how the sounds sound (only one short human session so far)
 - monsters attacking or grabbing riders
 - most other moons, modded moons, and real flooding
 - mods that replace player models
@@ -326,10 +326,10 @@ Some of what was measured:
 
 ### Every test run
 
-Copied from [TESTING.md](TESTING.md), which also has a summary by version. Every run was with one player, the host. Launches that never started (not enough memory) aren't listed. The crash and quit test is four launches; where the records give them together, they're one row.
+Copied from [TESTING.md](TESTING.md), which also has a summary by version. Every run was with one player, the host, except where a row says otherwise. Launches that never started (not enough memory) aren't listed. The crash and quit test is four launches; where the records give them together, they're one row.
 
 <details>
-<summary>Every test run (59)</summary>
+<summary>Every test run (60)</summary>
 
 | Date | Mod version | Game | Players | Other mods installed | What was done | Result |
 |---|---|---|---|---|---|---|
@@ -392,6 +392,7 @@ Copied from [TESTING.md](TESTING.md), which also has a summary by version. Every
 | 2026-12-06 | 0.2.0 code | v81 | 1 | Core essentials, Blame Finder 0.1.1 | Features | 158/159: the saddlebag tip read "[Digit3]", because Modpack Harmonizer moves the bag key from B to 3 and the tip wrote the key's code name; fixed (keys as the keyboard names them) |
 | 2026-12-06 | 0.2.0 | v81 | 1 | Same | Features, with the key-name fix | 159/159, including "before any hay is bought, the haynet isn't there" |
 | 2026-12-06 | 0.2.0 (release zip) | v81 | 2 (two copies on one PC, LAN, automated) | Core essentials, Blame Finder 0.1.1 | Two-client LAN smoke test: host lands, brings scrap to the ship, takes off; client joins, dies, is alive again in orbit (`test-logs/2026-12-06-lan-core-essentials/`) | Pass, 0 host/client differences, nothing froze. The client asked the host about the haynet ("not up yet"). Errors, none from this mod: LethalLevelLoader's transpiler at startup, the game's `IngamePlayerSettings` and `RagdollGrabbableObject` errors, and a missing-file error in the game's `HUDManager.SetSavedValues` on the host (the two copies share one save folder) |
+| 2026-12-06 | 0.2.0 (GitHub pre-release) | v81 | 2 (two people, each on their own PC) | A large friends' modpack with Blame Finder, including the Crystallum moon | First human two-player play: taming a wild pegasus (two throws, then it went back to where the ride began) and riding one into the ship to turn it into a figurine | The players confirmed the taming cycle and the figurine work. Found: on Crystallum, a cave moon, a pegasus got stuck outside the map (the pegasus could pick places to wander to past the cave's walls and pass through them); fixed after 0.2.0, not tested yet |
 
 </details>
 

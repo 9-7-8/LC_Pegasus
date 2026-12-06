@@ -210,10 +210,37 @@ namespace PegasusMod
                 var p = RiderPlayer;
                 if (p == null || !p.isPlayerControlled || p.isPlayerDead || p.isInsideFactory || p.inAnimationWithEnemy != null || Fox.Has(p)) { SetRider(-1); Net.SendInfo(this); }
             }
+            Rescue();
             // Home is where the jar was last put down outdoors
             var jar = Net.Find<Jar>(JarId);
             if (jar != null && !jar.isHeld && !jar.isHeldByEnemy && !jar.isInFactory && !jar.isInShipRoom && jar.reachedFloorTarget)
                 Home = jar.transform.position;
+        }
+
+        float lostSince = -1f, lostCheckAt;
+#if DEBUG
+        internal int Rescues;           // how many times it was put back (for the test)
+#endif
+        /// <summary>Host: a safety net. If nobody is riding it and it has been somewhere players can't reach (outside a cave
+        /// moon's walls, above its roof, inside rock, under the ground) for RescueAfter seconds, it's put back at its home, or
+        /// the nearest outdoor monster point that has room (Crystallum, 2026-12-06).</summary>
+        void Rescue()
+        {
+            if (Rider >= 0 || Dying || Break != Breaking.No || !Area.Known || InShipNow) { lostSince = -1f; return; }
+            if (Time.time < lostCheckAt) return;
+            lostCheckAt = Time.time + 1f;
+            var at = transform.position;
+            if (!Area.Lost(at)) { lostSince = -1f; return; }
+            if (lostSince < 0f) { lostSince = Time.time; return; }
+            if (Time.time - lostSince < Area.RescueAfter) return;
+            var to = Area.Spot(Home != Vector3.zero ? Home : at);
+            Plugin.Log.LogInfo($"A pegasus was outside the map at {at} for {Area.RescueAfter:0} s, so it's back at {to}");
+            Place(to); Vel = Vector3.zero; Air = false; lostSince = -1f;
+            Mind.Reset(this);
+#if DEBUG
+            Rescues++;
+#endif
+            Net.SendState(this);
         }
 
         float lastYaw;

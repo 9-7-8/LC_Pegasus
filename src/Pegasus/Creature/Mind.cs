@@ -129,7 +129,13 @@ namespace PegasusMod
             {
                 if ((pos - stuckPos).magnitude < 1f)
                 {
-                    if (fly) ghost = true;
+                    if (fly)
+                    {
+                        // It only passes through things to somewhere players can reach. On a cave moon, going through a
+                        // wall to somewhere past it left it outside the map (Crystallum, 2026-12-06).
+                        if (Area.Lost(target)) { Stop(p); return; }
+                        ghost = true;
+                    }
                     else if (Now == Doing.Return || Hazard.SafeFlight(pos, target, Mathf.Max(pos.y, target.y) + 3f)) { fly = true; corners = null; }
                     else { Stop(p); return; } // it can't get there safely, so it goes somewhere else
                 }
@@ -226,7 +232,7 @@ namespace PegasusMod
             for (int i = 0; i < 30; i++)
             {
                 var at = pos + Random.insideUnitSphere * Mathf.Lerp(5f, r, i / 29f);
-                if (!UnityEngine.AI.NavMesh.SamplePosition(at, out var hit, 12f, UnityEngine.AI.NavMesh.AllAreas) || !Hazard.Safe(hit.position)) continue;
+                if (!UnityEngine.AI.NavMesh.SamplePosition(at, out var hit, 12f, UnityEngine.AI.NavMesh.AllAreas) || !Hazard.Safe(hit.position) || !Area.Reachable(pos, hit.position)) continue;
                 float far = Vector3.Distance(hit.position, pos) + (Vector3.Distance(hit.position, centre) > r * 0.9f ? 1000f : 0f); // near its jar, if it can
                 if (far < near) { near = far; best = hit.position; }
             }
@@ -242,11 +248,11 @@ namespace PegasusMod
             if (hover)
             {
                 if (at.y < centre.y + 4f) at.y = centre.y + Random.Range(4f, 10f);
-                if (Vector3.Distance(at, centre) > r * 0.9f || Physics.CheckSphere(at + Vector3.up * 1.2f, 2f, StartOfRound.Instance.collidersAndRoomMaskAndDefault, QueryTriggerInteraction.Ignore) || !Hazard.SafeAir(at)) return null;
+                if (Vector3.Distance(at, centre) > r * 0.9f || Physics.CheckSphere(at + Vector3.up * 1.2f, 2f, StartOfRound.Instance.collidersAndRoomMaskAndDefault, QueryTriggerInteraction.Ignore) || !Hazard.SafeAir(at) || !Area.Reachable(from, at)) return null;
                 return at;
             }
             if (!UnityEngine.AI.NavMesh.SamplePosition(at, out var hit, 12f, UnityEngine.AI.NavMesh.AllAreas)) return null;
-            if (Vector3.Distance(hit.position, centre) > r * 0.9f || Vector3.Distance(hit.position, from) < 3f || !Hazard.Safe(hit.position)) return null;
+            if (Vector3.Distance(hit.position, centre) > r * 0.9f || Vector3.Distance(hit.position, from) < 3f || !Hazard.Safe(hit.position) || !Area.Reachable(from, hit.position)) return null;
             return hit.position;
         }
 
@@ -267,7 +273,8 @@ namespace PegasusMod
         /// <summary>Sets off. Returns false, and doesn't, if it can't get there safely. Going home always works, and so does getting out of a hazard ("mustGo").</summary>
         bool Begin(Pegasus p, Doing what, Vector3 to, bool mustFly = false, bool mustGo = false, bool hover = false)
         {
-            if (what == Doing.Return) { homeAt = to; to = HomeSpot(); mustFly |= HoverHome; }
+            // A home players can't reach (its jar fell outside the map) would only lead it out too, so it goes to the nearest place that's fine
+            if (what == Doing.Return) { if (Area.Lost(to)) to = Area.Spot(to); homeAt = to; to = HomeSpot(); mustFly |= HoverHome; }
             Now = what; target = to; AtJar = false; hoverThere = hover; ghost = false; corners = null; corner = 1; fly = true;
             stuckPos = p.transform.position; stuckAt = Time.time + 6f;
             var from = p.transform.position;
@@ -280,7 +287,7 @@ namespace PegasusMod
                 bool staysNear = what == Doing.Return || path.corners.All(c => Vector3.Distance(c, centre) < Plugin.C.Wander.Value * 0.95f);
                 if (staysNear && length < Vector3.Distance(from, to) * 1.6f + 3f && Hazard.SafeWalk(path.corners)) { fly = false; corners = path.corners; }
             }
-            if (fly && !mustGo && what != Doing.Return && !Hazard.SafeFlight(from, to, Mathf.Max(from.y, to.y) + 3f)) { Now = Doing.Wait; until = Time.time + 1f; return false; }
+            if (fly && !mustGo && what != Doing.Return && (!Hazard.SafeFlight(from, to, Mathf.Max(from.y, to.y) + 3f) || !Area.Reachable(from, to))) { Now = Doing.Wait; until = Time.time + 1f; return false; }
             return true;
         }
     }

@@ -92,7 +92,7 @@ If any of these sound like your runs, this mod is for you:
 ## Good to know
 
 - **Everyone needs the mod, and the same version.** Settings aren't shared between players, so it's best if they match.
-- **It hasn't been played with other people yet** (see Testing below). Pegasi belong to the whole crew, and the [wiki](https://github.com/9-7-8/LC_PegasusInAJar/blob/main/wiki/Playing-Together.md) explains how it's meant to work with friends.
+- **It has had one session with two people so far** (see Testing below). Pegasi belong to the whole crew, and the [wiki](https://github.com/9-7-8/LC_PegasusInAJar/blob/main/wiki/Playing-Together.md) explains how it's meant to work with friends.
 - **Its wings and tail can go through walls.** The rest of its body can't, unless it's stuck on the way home with no rider, or its jar is right next to a wall.
 - **Stuck? [The wiki](https://github.com/9-7-8/LC_PegasusInAJar/blob/main/wiki/Home.md) explains everything (spoilers!),** including [problems and fixes](https://github.com/9-7-8/LC_PegasusInAJar/blob/main/wiki/Problems-and-Fixes.md).
 
@@ -115,13 +115,13 @@ CREDITS.md, inside the download, says what was changed. This is an unofficial fa
 
 ## Testing
 
-**Nobody has played it by hand yet, and nobody has played it with other people.** So far it has been through our own automated checks in the game, on Lethal Company v81, with one player (the host): the jar, riding and flying, the saddlebags, food and hay, wild pegasi, hazards, lightning, saving after a crash or quitting, and Company R&D. 0.1.3 fixes an error Coroner logged on every pegasus death; we checked it with a real fall from a pegasus, with Coroner installed: the right line on the report, and no error. **0.2.0** passed every one of those checks again with the mods most players run (MoreCompany, LethalConfig, Coroner, Lategame Upgrades, LethalLevelLoader, the reserved slots and their libraries), including the haynet staying away until you buy hay.
+**On 2026-12-06 two people played it together for the first time,** with a large modpack: taming a wild pegasus and turning one into a figurine both worked. They also found a pegasus stuck outside the map on Crystallum, a cave moon; that's fixed for the next version. Before that it had been through our own automated checks in the game, on Lethal Company v81, with one player (the host): the jar, riding and flying, the saddlebags, food and hay, wild pegasi, hazards, lightning, saving after a crash or quitting, and Company R&D. 0.1.3 fixes an error Coroner logged on every pegasus death; we checked it with a real fall from a pegasus, with Coroner installed: the right line on the report, and no error. **0.2.0** passed every one of those checks again with the mods most players run (MoreCompany, LethalConfig, Coroner, Lategame Upgrades, LethalLevelLoader, the reserved slots and their libraries), including the haynet staying away until you buy hay.
 
 On 2026-12-02, 2026-12-05 and 2026-12-06 (0.2.0) we also ran an automated two-client check over LAN (two copies of the game on one PC, driven by a test program, not people): the second player joined, died and came back in orbit, and both games saw the same pegasus. That catches basic multiplayer errors, but it isn't a multiplayer test. The logs are [on GitHub](https://github.com/9-7-8/LC_PegasusInAJar/tree/main/test-logs).
 
 Not tested yet: how riding feels and sounds, monsters attacking riders, most other moons and modded moons, mods that replace player models, and big modpacks. Details are in [TESTING.md](https://github.com/9-7-8/LC_PegasusInAJar/blob/main/TESTING.md).
 
-<details><summary>Every test run (59)</summary>
+<details><summary>Every test run (60)</summary>
 
 | Date | Mod version | Game | Players | Other mods installed | What was done | Result |
 |---|---|---|---|---|---|---|
@@ -184,5 +184,6 @@ Not tested yet: how riding feels and sounds, monsters attacking riders, most oth
 | 2026-12-06 | 0.2.0 code | v81 | 1 | Core essentials, Blame Finder 0.1.1 | Features | 158/159: the saddlebag tip read "[Digit3]", because Modpack Harmonizer moves the bag key from B to 3 and the tip wrote the key's code name; fixed (keys as the keyboard names them) |
 | 2026-12-06 | 0.2.0 | v81 | 1 | Same | Features, with the key-name fix | 159/159, including "before any hay is bought, the haynet isn't there" |
 | 2026-12-06 | 0.2.0 (release zip) | v81 | 2 (two copies on one PC, LAN, automated) | Core essentials, Blame Finder 0.1.1 | Two-client LAN smoke test: host lands, brings scrap to the ship, takes off; client joins, dies, is alive again in orbit (`test-logs/2026-12-06-lan-core-essentials/`) | Pass, 0 host/client differences, nothing froze. The client asked the host about the haynet ("not up yet"). Errors, none from this mod: LethalLevelLoader's transpiler at startup, the game's `IngamePlayerSettings` and `RagdollGrabbableObject` errors, and a missing-file error in the game's `HUDManager.SetSavedValues` on the host (the two copies share one save folder) |
+| 2026-12-06 | 0.2.0 (GitHub pre-release) | v81 | 2 (two people, each on their own PC) | A large friends' modpack with Blame Finder, including the Crystallum moon | First human two-player play: taming a wild pegasus (two throws, then it went back to where the ride began) and riding one into the ship to turn it into a figurine | The players confirmed the taming cycle and the figurine work. Found: on Crystallum, a cave moon, a pegasus got stuck outside the map (the pegasus could pick places to wander to past the cave's walls and pass through them); fixed after 0.2.0, not tested yet |
 
 </details>

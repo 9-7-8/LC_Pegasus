@@ -1,6 +1,6 @@
 # Testing Pegasus in a Jar
 
-These are our own automated checks in the game (a self-test driver that only exists in Debug builds), plus hand play only where a row says so. Every run was with **one player**, the host. Multiplayer hasn't been played by people yet. How a run works is in the [README](README.md#testing).
+These are our own automated checks in the game (a self-test driver that only exists in Debug builds), plus hand play only where a row says so. Every run was with **one player**, the host, except the automated two-client LAN checks and the first human two-player play (2026-12-06), where a row says so. How a run works is in the [README](README.md#testing).
 
 ## Summary
 
@@ -19,8 +19,9 @@ These are our own automated checks in the game (a self-test driver that only exi
 | 2026-12-04 | Unreleased (after 0.1.3) | None | Features 146/146, with new checks for the haynet, the riding tips, wild ones going back, and jars landing on items |
 | 2026-12-05 | Unreleased (after 0.1.3) | None, or Company R&D | Leaving 33/33 to 39/39 after fixes (figurine waking, carrying, the put-away order), features 159/159, basics 54/55 (an old check, fixed), hazards 40/40, with Company R&D 91/91, two-client LAN pass |
 | 2026-12-06 | 0.2.0 | Core essentials (15 mods incl. Modpack Harmonizer), Blame Finder; Company R&D 0.6.0 for one test | Basics 55/55, leaving 39/39, hazards 40/40, with Company R&D 91/91 (after a test fix), features 159/159 (after fixing the bag key's name), two-client LAN with the release zip: pass, 0 differences |
+| 2026-12-06 | 0.2.0 | A large friends' modpack (two people, first human two-player play) | The players confirmed the taming cycle and the figurine work. A pegasus got stuck outside the map on Crystallum (a cave moon); fixed after 0.2.0, not tested yet |
 
-## Every test run (62)
+## Every test run (63)
 
 Launches that never started (not enough memory) aren't listed. The crash and quit test is four launches; where the records give them together, they're one row.
 
@@ -88,3 +89,4 @@ Launches that never started (not enough memory) aren't listed. The crash and qui
 | 2026-12-06 | 0.2.0 code | v81 | 1 | Core essentials, Blame Finder 0.1.1 | Features | 158/159: the saddlebag tip read "[Digit3]", because Modpack Harmonizer moves the bag key from B to 3 and the tip wrote the key's code name; fixed (keys as the keyboard names them) |
 | 2026-12-06 | 0.2.0 | v81 | 1 | Same | Features, with the key-name fix | 159/159, including "before any hay is bought, the haynet isn't there" |
 | 2026-12-06 | 0.2.0 (release zip) | v81 | 2 (two copies on one PC, LAN, automated) | Core essentials, Blame Finder 0.1.1 | Two-client LAN smoke test: host lands, brings scrap to the ship, takes off; client joins, dies, is alive again in orbit (`test-logs/2026-12-06-lan-core-essentials/`) | Pass, 0 host/client differences, nothing froze. The client asked the host about the haynet ("not up yet"). Errors, none from this mod: LethalLevelLoader's transpiler at startup, the game's `IngamePlayerSettings` and `RagdollGrabbableObject` errors, and a missing-file error in the game's `HUDManager.SetSavedValues` on the host (the two copies share one save folder) |
+| 2026-12-06 | 0.2.0 (GitHub pre-release) | v81 | 2 (two people, each on their own PC) | A large friends' modpack with Blame Finder, including the Crystallum moon | First human two-player play: taming a wild pegasus (two throws, then it went back to where the ride began) and riding one into the ship to turn it into a figurine | The players confirmed the taming cycle and the figurine work. Found: on Crystallum, a cave moon, a pegasus got stuck outside the map (the pegasus could pick places to wander to past the cave's walls and pass through them); fixed after 0.2.0, not tested yet |
