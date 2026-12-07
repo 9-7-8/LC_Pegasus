@@ -244,6 +244,7 @@ namespace PegasusMod
             if (Reload) { yield return ReloadRun(); yield break; }
             if (Depart) { yield return DepartRun(); yield break; }
             if (Hazards) { yield return HazardRun(); yield break; }
+            if (Cave) { yield return CaveRun(); yield break; }
             if (Features) { yield return FeaturesRun(); yield break; }
             Check("the old jar can't be bought, but is still in the game's item list so old saves load right", () =>
             {
