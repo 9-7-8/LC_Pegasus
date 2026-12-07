@@ -147,7 +147,15 @@ namespace PegasusMod
             {
                 yield return Wait(1f);
                 Net.Act("off", p.Id);
+                var offAt = p.transform.position;
                 yield return Wait(1f);
+                var b = Mind.Below(offAt);
+                bool bad = Area.Lost(b) || Hazard.Body(b, 0f) || !Hazard.GroundBelow(b + Vector3.up * 0.5f, out _);
+                Note($"at the Company: got off at {offAt:F1}, ground below {b:F1} (lost {Area.Lost(b)} ({Area.Why(b)}), hazard {Hazard.Body(b, 0f)}, ground {Hazard.GroundBelow(b + Vector3.up * 0.5f, out _)}), home {p.Home:F1}, now {p.transform.position:F1}, {p.Mind.Now}");
+                Check("at the Company: its home is where it was got off (or the nearest fine place if that was somewhere bad)", () =>
+                    bad ? (Area.Lost(p.Home) || Hazard.Body(p.Home, 0f) ? "its home is somewhere bad too" : Flat(p.Home - offAt) > Plugin.C.Wander.Value + 1f ? $"{Flat(p.Home - offAt):0.0} m away" : null)
+                        : Flat(p.Home - offAt) < 1f ? null : $"{Flat(p.Home - offAt):0.0} m away");
+                yield return Until(() => p.Mind.AtHome, 30f);
                 yield return Picture("27-pegasus-at-the-company", () => p.transform.position + Vector3.up * 1.3f, p.Yaw + 60f, 5.5f, 0.8f);
                 var saved = Store.OnDisk();
                 GameNetworkManager.Instance.SaveGame(); // what quitting does
@@ -186,7 +194,7 @@ namespace PegasusMod
             int id = p.Data.Id, coat = p.Data.Coat; string name = p.Data.Name;
             yield return Wait(1f);
             var home = p.Home;
-            Check("at the Company: its home is where it was got off", () => Flat(p.Home - p.transform.position) < 1f ? null : $"{Flat(p.Home - p.transform.position):0.0} m away");
+            Check("at the Company: it's at its home, staying put", () => Flat(p.Home - p.transform.position) < 1f ? null : $"{Flat(p.Home - p.transform.position):0.0} m away, {p.Mind.Now}");
 
             var d2 = Store.New(); int id2 = d2.Id, coat2 = d2.Coat; string name2 = d2.Name;
             var shipSpot = sor.elevatorTransform.position + sor.elevatorTransform.rotation * new Vector3(-1f, 0.5f, -5f);

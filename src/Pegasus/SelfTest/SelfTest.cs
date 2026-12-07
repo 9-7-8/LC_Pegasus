@@ -15,7 +15,9 @@ namespace PegasusMod
     /// BepInEx/Pegasus-selftest.txt and quits. It can't judge how riding feels, or test other players.</summary>
     internal static partial class SelfTest
     {
-        const string SaveName = "PegasusSelfTest";
+        /// <summary>The throwaway save, or (with --pegasus-savefile=NAME) a copy of a real save to check how it loads.</summary>
+        static string SaveName => Environment.GetCommandLineArgs().FirstOrDefault(x => x.StartsWith("--pegasus-savefile="))?.Substring("--pegasus-savefile=".Length) ?? "PegasusSelfTest";
+        static bool RealSave => SaveName != "PegasusSelfTest";
         static readonly List<string> results = new List<string>(), errors = new List<string>();
         static int passed, failed;
         static bool done;
@@ -224,7 +226,9 @@ namespace PegasusMod
             MenuManager menu = null;
             yield return Until(() => (menu = Object.FindObjectOfType<MenuManager>()) != null && !menu.isInitScene && GameNetworkManager.Instance != null, 60f);
             yield return new WaitForSecondsRealtime(3f);
-            if (!ReloadCheck) DeleteTestSave(); // that one loads what the last launch left
+            int savedCredits = 0;
+            if (RealSave) { keepSave = true; savedCredits = ES3.Load("GroupCredits", SaveName, 0); }
+            else if (!ReloadCheck) DeleteTestSave(); // that one loads what the last launch left
             GameNetworkManager.Instance.currentSaveFileName = SaveName;
             GameNetworkManager.Instance.lobbyHostSettings = new HostSettings("Pegasus self-test", false);
             GameNetworkManager.Instance.StartHost();
@@ -235,6 +239,7 @@ namespace PegasusMod
             var me = sor.localPlayerController;
             yield return new WaitForSecondsRealtime(10f);
             sor.allowLocalPlayerDeath = false;
+            if (RealSave) { yield return RealSaveRun(savedCredits); yield break; }
             if (Probe) { yield return ProbeRun(); yield break; }
             if (Reload) { yield return ReloadRun(); yield break; }
             if (Depart) { yield return DepartRun(); yield break; }

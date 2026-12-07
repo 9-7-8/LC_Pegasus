@@ -10,6 +10,27 @@ namespace PegasusMod
     /// save does: each is paid back, a full one becomes a figurine of its pegasus where it stood, and the jars go.</summary>
     internal static partial class SelfTest
     {
+        /// <summary>A copy of a real save from 0.2.0 (--pegasus-savefile=NAME), loaded in orbit: its jars are paid back and its
+        /// pegasi are all still there (as figurines, or staying at the Company). Nothing is saved.</summary>
+        static IEnumerator RealSaveRun(int savedCredits)
+        {
+            var term = Object.FindObjectOfType<Terminal>();
+            yield return Wait(3f);
+            var figs = Object.FindObjectsOfType<Figurine>().Where(f => f.IsSpawned).ToList();
+            Note($"real save {SaveName}: {Store.All.Count} pegasi known: " + string.Join("; ", Store.All.Values.Select(d => $"{d.Id} {d.Name} food {d.Food:0.00} bags {d.Bags} stays {d.Stays} kept {d.Kept} wild {d.Wild}")));
+            Note($"real save: {figs.Count} figurines: " + string.Join("; ", figs.Select(f => $"{f.Peg} in the ship {f.isInShipRoom}, held {f.isHeld}")));
+            Note($"real save: {Jar.Migrated} old jars paid back ({Jar.Refunded} credits); credits {savedCredits} saved, {term.groupCredits} now");
+            Check("real save: no old jars are left", () => Object.FindObjectsOfType<Jar>().Any(j => j != null && j.IsSpawned) ? "some are" : null);
+            Check("real save: each old jar was paid back once, and only that", () => term.groupCredits - savedCredits == Jar.Refunded && Jar.Refunded == Jar.Migrated * Jar.Refund ? null : $"{term.groupCredits - savedCredits} more credits, {Jar.Refunded} paid for {Jar.Migrated} jars");
+            Check("real save: every pegasus is somewhere: a figurine, or staying at the Company", () =>
+            {
+                var lost = Store.All.Values.Where(d => !d.Stays && !d.Kept && !figs.Any(f => f.Peg == d.Id)).Select(d => d.Name).ToList();
+                return lost.Count == 0 ? null : "not found: " + string.Join(", ", lost);
+            });
+            Check("real save: no figurine is a copy", () => figs.GroupBy(f => f.Peg).Any(g => g.Count() > 1) ? "two of one pegasus" : null);
+            Check("no Pegasus errors in the log", () => errors.Count == 0 ? null : string.Join(" || ", errors));
+        }
+
         static IEnumerator MigratePart(PlayerControllerB me)
         {
             var sor = StartOfRound.Instance; var term = Object.FindObjectOfType<Terminal>();
