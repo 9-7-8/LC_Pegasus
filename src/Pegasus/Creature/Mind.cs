@@ -125,13 +125,21 @@ namespace PegasusMod
             var ahead = Vector3.ProjectOnPlane(who.transform.forward, Vector3.up).normalized;
             var at = pos;
             bool ship = Pegasus.InShip(pos);
-            foreach (var d in new[] { ahead, Quaternion.Euler(0f, 60f, 0f) * ahead, Quaternion.Euler(0f, -60f, 0f) * ahead, -ahead })
-            {
-                var c = pos + d * 2.5f;
-                if (Physics.Linecast(pos + Vector3.up * 1.2f, c + Vector3.up * 1.2f, StartOfRound.Instance.collidersAndRoomMaskAndDefault, QueryTriggerInteraction.Ignore)) continue;
-                if (ship) { if (Pegasus.Ground(c, 1f, 2f, out var g) && Pegasus.InShip(g.point)) { at = g.point; break; } }
-                else if (Area.Fits(c, out var fit)) { at = fit; break; }
-            }
+            bool found = false;
+            // the best: level, open ground; then any ground that isn't in a hazard; never on top of the player
+            for (int pass = 0; pass < 2 && !found; pass++)
+                foreach (float far in new[] { 2.5f, 3.5f })
+                {
+                    foreach (float turn in new[] { 0f, 45f, -45f, 90f, -90f, 135f, -135f, 180f })
+                    {
+                        var c = pos + Quaternion.Euler(0f, turn, 0f) * ahead * far;
+                        if (Physics.Linecast(pos + Vector3.up * 1.2f, c + Vector3.up * 1.2f, out _, StartOfRound.Instance.collidersAndRoomMaskAndDefault, QueryTriggerInteraction.Ignore)) continue;
+                        if (ship) { if (Pegasus.Ground(c, 1f, 2f, out var g) && Pegasus.InShip(g.point)) { at = g.point; found = true; break; } }
+                        else if (pass == 0) { if (Area.Fits(c, out var fit)) { at = fit; found = true; break; } }
+                        else if (Pegasus.Ground(c, 2f, 4f, out var g2) && !Area.Lost(g2.point) && !Hazard.Body(g2.point, 0f)) { at = g2.point; found = true; break; }
+                    }
+                    if (found) break;
+                }
             if (!Pegasus.InShip(at) && Area.Lost(at)) at = Area.Spot(at);
             p.Home = at;
             Begin(p, Doing.Come, at, false, true);

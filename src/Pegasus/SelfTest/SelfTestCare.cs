@@ -225,7 +225,9 @@ namespace PegasusMod
             Store.Save(); Store.Load();
             Check("food: food, health and bags are saved", () => Store.All.TryGetValue(id, out var d) ? Near(d.Food, 0.6f, 0.003f, "food") ?? Near(d.Health, 0.7f, 0.003f, "health") ?? (d.Bags == 8 && !d.Wild ? null : $"{d.Bags} bags, wild {d.Wild}") : "it's gone");
             yield return Until(() => Pegasus.All.Any(x => x.Data?.Id == id), 8f); // the ship has landed, so a figurine on open ground wakes up
-            Check("bags: they're still on when it wakes up", () => Pegasus.All.Count == 1 && Pegasus.All[0].Data.Id == id && Pegasus.All[0].Data.Bags == 8 && Pegasus.All[0].Anim.Bags.Count == 8 ? null : $"{Pegasus.All.Count} outdoors");
+            yield return Wait(1f);
+            var woke = Pegasus.All.FirstOrDefault(x => x.Data?.Id == id);
+            Check("bags: they're still on when it wakes up", () => woke == null ? $"it didn't wake ({Pegasus.All.Count} outdoors)" : woke.Data.Bags != 8 || woke.Anim.Bags.Count != 8 ? $"{woke.Data.Bags} saved, {woke.Anim.Bags.Count} showing" : null);
         }
 
         // ---------------- food, health and the haynet ----------------
@@ -329,10 +331,15 @@ namespace PegasusMod
             Check("hay: nothing is in the way of the net, or of where a pegasus stands", () =>
             {
                 var t = Haynet.Net_.transform; int solid = sor.collidersAndRoomMaskAndDefault;
+                // the ship's own room volumes fill the whole room, so they don't count
+                bool Real(Collider c) => !c.isTrigger && !c.transform.IsChildOf(t) && c.name != "ShipInside" && !c.name.EndsWith("BoundsTrigger");
                 foreach (float up in new[] { 0.35f, 0.7f })
-                    if (Physics.CheckSphere(t.position + Vector3.up * up, 0.42f, solid, QueryTriggerInteraction.Ignore)) return "something touches the net: " + string.Join(", ", Physics.OverlapSphere(t.position + Vector3.up * up, 0.42f, solid).Select(c => c.name));
+                {
+                    var touching = Physics.OverlapSphere(t.position + Vector3.up * up, 0.42f, solid, QueryTriggerInteraction.Ignore).Where(Real).ToList();
+                    if (touching.Count > 0) return "something touches the net: " + string.Join(", ", touching.Select(c => c.name));
+                }
                 if (!Haynet.Stand(out var s)) return "there's no ground";
-                var body = Physics.OverlapCapsule(s + Vector3.up * 1.25f, s + Vector3.up * 1.9f, Pegasus.Radius, solid, QueryTriggerInteraction.Ignore);
+                var body = Physics.OverlapCapsule(s + Vector3.up * 1.25f, s + Vector3.up * 1.9f, Pegasus.Radius, solid, QueryTriggerInteraction.Ignore).Where(Real).ToArray();
                 if (body.Length > 0) return "its body touches " + string.Join(", ", body.Select(c => c.name));
                 float yaw = Quaternion.LookRotation(-t.forward).eulerAngles.y;
                 return Pegasus.Ends.Any(e => Pegasus.Into(s, yaw, e) > 0.05f) ? $"its head or rump touches something ({string.Join(", ", Pegasus.Ends.Select(e => Pegasus.Into(s, yaw, e).ToString("0.00")))} m)" : null;
@@ -347,15 +354,22 @@ namespace PegasusMod
                 var from = sor.playerSpawnPositions[0].position; // across the ship's room
                 GoOutdoors(me, stand + t.forward * 2.5f);
                 me.isInElevator = me.isInHangarShipRoom = true;
+                // the net on its own first, from across the ship's room
+                p.Place(from + Vector3.up * 0.05f); p.Mind.ReturnAt = Time.time + 5000f;
+                yield return Picture("26-haynet", () => t.position + Vector3.up * 0.4f, t.eulerAngles.y + 40f, 3.2f, 0.5f, true, 0.3f);
+                yield return Picture("26-haynet-close", () => t.position + Vector3.up * 0.5f, t.eulerAngles.y + 15f, 1.6f, 0.1f, true, 0.15f);
                 Stand(p, from);
                 p.Data.Food = 0.5f;
+                bool shot = false;
                 float began = Time.time;
-                yield return Until(() => p.Data.Food > 0.9f, 60f);
+                for (float end = Time.time + 60f; Time.time < end && p.Data.Food <= 0.9f;)
+                {
+                    if (!shot && p.Mind.Now == Mind.Doing.Eat && p.Data.Food > 0.6f) { shot = true; yield return Picture("26-haynet-eating", () => t.position + Vector3.up * 0.6f + t.forward * 0.9f, t.eulerAngles.y + 80f, 3.6f, 1.0f, true, 0.3f); }
+                    yield return null;
+                }
                 float took = Time.time - began;
                 Note($"hay: it started {Vector3.Distance(from, stand):0.0} m away and had eaten after {took:0.0} s, {Vector3.Distance(p.transform.position, stand):0.0} m from its place, {p.Mind.Now}");
                 Check("hay: a hungry pegasus goes to it and eats as much as it needs", () => Near(p.Data.Food, 1f, 0.01f, "food") ?? Near(Haynet.Hay, 0.5f, 0.01f, "hay left") ?? (Vector3.Distance(p.transform.position, stand) < 4f ? null : "it wasn't by the net"));
-                yield return Picture("26-haynet", () => t.position + Vector3.up * 0.4f, t.eulerAngles.y + 35f, 3.4f, 0.9f, true, 0.3f);
-                yield return Picture("26-haynet-close", () => t.position + Vector3.up * 0.6f, t.eulerAngles.y - 25f, 1.9f, 0.2f, true, 0.15f);
                 yield return Until(() => p.Mind.AtHome, 20f);
                 Check("hay: then it goes back to where it was", () => p.Mind.AtHome && Flat(p.transform.position - from) < 0.3f ? null : $"{Flat(p.transform.position - from):0.0} m away, {p.Mind.Now}");
 

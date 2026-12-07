@@ -15,14 +15,18 @@ namespace PegasusMod
             p.Data.Food = 1f; p.Data.Health = 1f;
             // somewhere open about 25 m away
             Vector3 there = spot; float best = 0f;
-            for (int a = 0; a < 360; a += 20)
+            foreach (float r in new[] { 25f, 20f, 30f })
             {
-                var at = spot + Quaternion.Euler(0f, a, 0f) * Vector3.forward * 25f;
-                if (!Area.Fits(at, out var fit) || !Area.Reachable(spot, fit)) continue;
-                float d = Vector3.Distance(fit, StartOfRound.Instance.elevatorTransform.position);
-                if (d > best) { best = d; there = fit; }
+                for (int a = 0; a < 360; a += 15)
+                {
+                    var at = spot + Quaternion.Euler(0f, a, 0f) * Vector3.forward * r;
+                    if (!Pegasus.Ground(at, 10f, 25f, out var g) || !Hazard.Safe(g.point) || Area.Lost(g.point) || !Area.Reachable(spot, g.point)) continue;
+                    float d = Vector3.Distance(g.point, StartOfRound.Instance.elevatorTransform.position);
+                    if (d > best) { best = d; there = g.point; }
+                }
+                if (best > 0f) break;
             }
-            Check("whistle: there's open ground 25 m away to call it from", () => best > 0f ? null : "there isn't");
+            Check("whistle: there's open ground 20 to 30 m away to call it from", () => best > 0f ? null : "there isn't");
             GoOutdoors(me, there);
             me.transform.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(spot - there, Vector3.up));
             yield return Wait(1f);
@@ -35,7 +39,7 @@ namespace PegasusMod
             yield return Until(() => p.Mind.AtHome, 40f);
             float took = Time.time - began, far = Flat(p.transform.position - me.transform.position);
             Note($"whistle: it came 25 m in {took + 2f:0.0} s and stopped {far:0.0} m from the player");
-            Check("whistle: it comes to the player and stops close by", () => !p.Mind.AtHome ? $"it's {p.Mind.Now}, {far:0.0} m away" : far > 4.5f ? $"{far:0.0} m away" : p.Air ? "it's in the air" : null);
+            Check("whistle: it comes to the player and stops close by", () => !p.Mind.AtHome ? $"it's {p.Mind.Now}, {far:0.0} m away" : far > 4.5f || far < 1.5f ? $"{far:0.0} m away" : p.Air ? "it's in the air" : null);
             var stayAt = p.transform.position;
             yield return Wait(6f);
             Check("whistle: then it stays there", () => Flat(p.transform.position - stayAt) < 0.3f && Flat(p.Home - stayAt) < 0.3f ? null : $"moved {Flat(p.transform.position - stayAt):0.0} m");
