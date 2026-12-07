@@ -42,6 +42,12 @@ namespace PegasusMod
             Item.meshVariants = new Mesh[0]; Item.materialVariants = new Material[0]; Item.clinkAudios = new AudioClip[0];
             Item.spawnPositionTypes = new List<ItemGroup>();
 
+            // The game logs "Scan node is missing for item!" for an item without one (seen loading a real 0.2.0 save, 2026-12-07).
+            // This one has no collider and no range, so the scan never finds it.
+            var node = new GameObject("ScanNode"); node.transform.SetParent(prefab.transform, false);
+            var scan = node.AddComponent<ScanNodeProperties>();
+            scan.headerText = ""; scan.subText = ""; scan.maxRange = 0; scan.minRange = 0; scan.nodeType = 0; scan.requiresLineOfSight = true;
+
             var j = prefab.AddComponent<Jar>();
             j.grabbable = false; j.grabbableToEnemies = false; j.itemProperties = Item;
             prefab.AddComponent<Findable>();

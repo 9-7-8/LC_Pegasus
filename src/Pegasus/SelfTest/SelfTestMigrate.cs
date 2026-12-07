@@ -49,7 +49,12 @@ namespace PegasusMod
             var full = Old(new Vector3(4f, 0.3f, -6.5f), oldId);
             var empty = Old(new Vector3(6f, 0.3f, -7.5f), -1);
             var home = Old(new Vector3(7f, 0.3f, -5.5f), -4); // empty, but home to pegasus 3 in 0.2.0
-            Check("migrate: an old jar can't be picked up or seen by the scan", () => full.grabbable || full.GetComponentInChildren<ScanNodeProperties>() != null ? "it can" : null);
+            Check("migrate: an old jar can't be picked up or seen by the scan", () =>
+            {
+                var node = full.GetComponentInChildren<ScanNodeProperties>();
+                // it has a scan node (the game logs an error when loading an item without one), but one the scan can't find
+                return full.grabbable ? "it can be picked up" : node == null ? "no scan node (the game logs an error)" : node.GetComponent<Collider>() != null || node.maxRange > 0 ? "the scan can find it" : null;
+            });
             // the ship is on the ground, so the figurine may wake almost at once: watch for it every frame
             Jar.LastFigurine = default;
             yield return Until(() => Jar.LastFigurine.Peg == oldId, 4f);
