@@ -117,7 +117,7 @@ namespace PegasusMod
         {
             const string W = "made-up";
             yield return PutJar(p, jar, spot);
-            Stand(p, spot);
+            Stand(p, spot); jar.position = p.Home;
             Check($"{W}: the test spot is safe to start with", () => Hazard.Safe(spot) ? null : "it isn't");
 
             // Water on one side, and a deadly place on the other
@@ -201,7 +201,7 @@ namespace PegasusMod
             Note($"{scene}: testing at {best.at:F1}, {best.far:0.0} m from water or quicksand, {Vector3.Distance(best.at, Area.Ship):0} m from the ship");
             GoOutdoors(me, best.at);
             yield return PutJar(p, jar, best.at);
-            Stand(p, best.at);
+            Stand(p, best.at); jar.position = p.Home; // Stand finds the ground its own way (a few cm apart)
             yield return Wait(0.5f);
             Picks(best.at, scene, true);
             yield return Picture($"31-{scene}", () => best.at + Vector3.up * 1.5f, 30f, 14f, 6f);

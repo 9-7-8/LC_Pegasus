@@ -62,7 +62,7 @@ namespace PegasusMod
         internal void Settle(Pegasus p)
         {
             p.Home = SpotNear(p.transform.position, p.Air);
-            AtHome = false; Now = Doing.Wait; until = Time.time + 0.5f;
+            AtHome = false; Now = Doing.Wait; until = Time.time + 2f; // waiting first lets StayOut stop a slide towards water
         }
 
         /// <summary>A place to stay near this one: on the ground below it (or the ship's floor), safe and reachable.</summary>
