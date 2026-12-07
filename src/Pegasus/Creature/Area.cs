@@ -10,6 +10,10 @@ namespace PegasusMod
     internal static class Area
     {
         internal static bool Known;
+        /// <summary>Whether the moon's walkable ground (its navmesh) can say where players can go. Moons without monsters, like
+        /// the Company, have little or none: at the Company, the 0.3.0 test found none within 20 m of the dock where a rider got
+        /// off, so the dock counted as outside the map and the pegasus's spot was moved 16 m. There only the box counts.</summary>
+        internal static bool NavChecks;
         internal static Vector3 Min, Max, Ship;
         internal const float Edge = 35f;
         internal const float NavReach = 20f;   // a place counts if the moon's walkable ground is this close and in sight
@@ -21,6 +25,7 @@ namespace PegasusMod
         {
             Known = false;
             var sor = StartOfRound.Instance;
+            NavChecks = sor.currentLevel == null || sor.currentLevel.spawnEnemiesAndScrap;
             var points = GameObject.FindGameObjectsWithTag("OutsideAINode").Select(g => g.transform.position).ToList();
             Ship = sor.outsideShipSpawnPosition.position;
             if (points.Count == 0) { Plugin.Log.LogInfo("No outdoor points on this moon, so pegasi can go 200 m from the ship"); points.Add(Ship + new Vector3(200f, 0f, 200f)); points.Add(Ship - new Vector3(200f, 0f, 200f)); }
@@ -28,7 +33,7 @@ namespace PegasusMod
             Min = points.Aggregate(Vector3.Min) - Vector3.one * Edge;
             Max = points.Aggregate(Vector3.Max) + new Vector3(Edge, Plugin.C.MaxHeight.Value, Edge);
             Known = true;
-            Plugin.Log.LogInfo($"Pegasi can go from {Min} to {Max}");
+            Plugin.Log.LogInfo($"Pegasi can go from {Min} to {Max}" + (NavChecks ? "" : " (a moon without monsters, so only its box counts)"));
         }
 
         /// <summary>Whether nothing solid is between these two places, looking both ways: a wall made of one-sided faces (a
@@ -60,6 +65,7 @@ namespace PegasusMod
             if (!Physics.Raycast(eye, Vector3.down, out var hit, Hazard.Deep, Solid, QueryTriggerInteraction.Ignore)) return true;
             var ground = hit.point + Vector3.up * 0.2f;
             if (!Clear(ground, eye)) return true;
+            if (!NavChecks) return false;
             if (!NavMesh.SamplePosition(hit.point, out var nav, NavReach, NavMesh.AllAreas)) return true;
             return !Clear(ground + Vector3.up * 0.8f, nav.position + Vector3.up * 1f);
         }
@@ -79,6 +85,7 @@ namespace PegasusMod
                 string by2 = Physics.Linecast(eye, ground, out var dn, Solid, QueryTriggerInteraction.Ignore) ? $"down: {dn.collider.name} (layer {LayerMask.LayerToName(dn.collider.gameObject.layer)}, {dn.collider.GetType().Name}) at {dn.point:F2}" : "down: clear";
                 return $"ground {hit.point:F2} ({hit.collider.name}) not in sight; {by}; {by2}";
             }
+            if (!NavChecks) return null;
             if (!NavMesh.SamplePosition(hit.point, out var nav, NavReach, NavMesh.AllAreas)) return "no walkable ground within reach";
             if (!Clear(ground + Vector3.up * 0.8f, nav.position + Vector3.up * 1f))
             {
@@ -102,6 +109,7 @@ namespace PegasusMod
         /// <summary>Whether the walkable ground under these two places joins up.</summary>
         internal static bool Connected(Vector3 from, Vector3 to)
         {
+            if (!NavChecks) return true; // no walkable ground to go by (see NavChecks)
             if (!Under(from, out var a) || !Under(to, out var b)) return false;
             var path = new NavMeshPath();
             return NavMesh.CalculatePath(a, b, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete;
