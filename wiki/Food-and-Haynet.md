@@ -2,7 +2,7 @@
 
 > **Spoilers:** this page explains how everything works.
 
-<!-- picture: 26-haynet (the haynet inside the ship, by the file cabinet) -->
+![The haynet inside the ship, filled with hay, by the file cabinet](https://raw.githubusercontent.com/9-7-8/LC_Pegasus/main/docs/wiki-images/haynet-ship-in-game.jpg)
 
 A tame pegasus gets hungry. **At 0% food, nobody can ride it.** You can see its food while you're riding it, or when you scan.
 
@@ -34,7 +34,7 @@ It grazes all the time it's on the ground by itself outdoors, even if its head i
 - **Then it goes back to its spot.**
 - **At the Company there's no grass,** so without hay it waits there and tries again.
 
-<!-- picture: 29-starving-grazing (a starving pegasus that walked out of the ship to graze) -->
+![A starving pegasus that walked out of the ship to graze beside it](https://raw.githubusercontent.com/9-7-8/LC_Pegasus/main/docs/wiki-images/starving-grazing-in-game.jpg)
 
 ## The haynet
 **It's free, and it's put up the first time you buy hay for your ship.** Until then there's no haynet. After that it stays for good, saved with the ship, even if you're fired. **It hangs inside the ship, on the wall by the file cabinet**, so a pegasus in the ship can always eat. It works at the Company too.

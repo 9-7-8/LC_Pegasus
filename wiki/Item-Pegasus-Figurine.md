@@ -4,7 +4,7 @@
 
 **What it is:** a tame pegasus while the ship is away. When the ship takes off, your pegasus becomes a little, still figurine of itself on the ship's floor, and turns back into itself once the ship has landed again. You can pick it up and carry it.
 
-<!-- picture: 40-figurines (figurines on the ship's floor after take-off) -->
+![Two pegasus figurines on the ship floor after take-off](https://raw.githubusercontent.com/9-7-8/LC_Pegasus/main/docs/wiki-images/figurines-in-game.jpg)
 
 | | |
 |---|---|

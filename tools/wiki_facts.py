@@ -97,7 +97,7 @@ def facts(code):
         (PEG, f"| Steps it can walk up | Up to about {num['step']:g} m |"),
     ]
     f = lambda file, p: one(code, file, p)
-    AHEAD, FED = r"pos \+ d \* ([0-9.]+)f", r"d\.Food = ([0-9.]+)f;"
+    AHEAD, FED = r"foreach \(float far in new\[\] \{ ([0-9.]+)f", r"d\.Food = ([0-9.]+)f;"
     BAG, CAR, HAY, WILD, HP = "Item-Saddlebag.md", "Item-Carrot.md", "Food-and-Haynet.md", "Wild-Pegasi.md", "Health-and-Danger.md"
     bagweight = f("Goods.cs", r'"Saddlebag"; i\.weight = ([\d.]+)f')
     ride, heavy = float(s["RidingHunger"]), f("Care.cs", r"HeavyPounds = ([\d.]+)f")

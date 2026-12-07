@@ -99,7 +99,5 @@
   "creatures": {
     "Pegasus": "Creature-Pegasus.md"
   },
-  "pictures_needed": {
-    "Item-Pegasus-Figurine.md": "picture 40-figurines from the 0.3.0 test runs"
-  }
+  "pictures_needed": {}
 }

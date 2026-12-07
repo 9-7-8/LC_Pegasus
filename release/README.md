@@ -61,17 +61,17 @@ If any of these sound like your runs, this mod is for you:
 
 **Whistle, and it comes:**
 
-<!-- picture: 30-whistle-coming -->
+![A pegasus with saddlebags flying towards the player after a whistle](https://raw.githubusercontent.com/9-7-8/LC_Pegasus/main/docs/wiki-images/whistle-coming-in-game.jpg)
 
-<!-- picture: 31-whistle-came -->
+![The pegasus standing beside the player who whistled](https://raw.githubusercontent.com/9-7-8/LC_Pegasus/main/docs/wiki-images/whistle-came-in-game.jpg)
 
 **Your pegasi ride home as figurines:**
 
-<!-- picture: 40-figurines -->
+![Two pegasus figurines on the ship floor after take-off](https://raw.githubusercontent.com/9-7-8/LC_Pegasus/main/docs/wiki-images/figurines-in-game.jpg)
 
 **The haynet inside the ship:**
 
-<!-- picture: 26-haynet -->
+![The haynet inside the ship, filled with hay, by the file cabinet](https://raw.githubusercontent.com/9-7-8/LC_Pegasus/main/docs/wiki-images/haynet-ship-in-game.jpg)
 
 **A carrot,** for taming wild ones:
 

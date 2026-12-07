@@ -84,7 +84,7 @@ namespace PegasusMod
                 waited = p.Mind.Now == Mind.Doing.Wait ? waited + Time.deltaTime : 0f;
                 if (waited > 0.7f && p.Vel.magnitude < 0.1f) { p.Mind.Hurry(); waited = 0f; }
                 before = p.Mind.Now;
-                if (Hazard.Body(pos, 0f)) { inside += Time.deltaTime; if (bad.Length < 200) bad += $" {pos:F1}"; }
+                if (Hazard.Body(pos, 0f)) { if (inside == 0f) bad += $" [first: {p.Mind.Now}, in the air {p.Air}, passing through {p.Mind.Ghost}, going to {p.Mind.Target:F1} (in a hazard {Hazard.Body(p.Mind.Target, 0f)}), {Flat(pos - p.Home):0.0} m from home]"; inside += Time.deltaTime; if (bad.Length < 400) bad += $" {pos:F1}"; }
                 if (!Hazard.GroundBelow(pos, out _)) nothing += Time.deltaTime;
             }
             Note($"{where}: {seconds:0} s of wandering: {trips} trips, {moved:0} m, at most {far:0.0} m from its home; {inside:0.0} s in a hazard, {nothing:0.0} s with no safe ground below");

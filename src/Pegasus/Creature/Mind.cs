@@ -30,6 +30,9 @@ namespace PegasusMod
         float until, stuckAt, waitFrom, hungryAt, lookAt, stepAt;
         internal bool HoverHome { get; private set; } // its spot is in a hazard, so it hovers above it
         bool fly, hoverThere, ghost, anyLength;
+#if DEBUG
+        internal Vector3 Target => target; // for the test
+#endif
         internal bool Ghost => ghost || Now == Doing.Return && homing; // passing through things, or on the exact last bit of the way home
         bool homing;
         readonly UnityEngine.AI.NavMeshPath path = new UnityEngine.AI.NavMeshPath();

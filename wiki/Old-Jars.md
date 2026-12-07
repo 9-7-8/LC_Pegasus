@@ -13,8 +13,6 @@ The host's game does this a moment after each old jar loads:
 2. **A full jar becomes a figurine** of the pegasus that was inside it, where the jar stood. It has the same name, coat, saddlebags, food and health. Once the ship has landed, it wakes up as your pegasus. See [Pegasus figurine](Item-Pegasus-Figurine.md).
 3. **The jar is taken away.** Empty jars are just paid back.
 
-<!-- picture: 43-migrated (an old jar's pegasus as a figurine where the jar stood) -->
-
 There's only ever one of each pegasus. If the pegasus from a jar is already somewhere else (outdoors, or as a figurine), the jar is only paid back.
 
 The jar can't be bought any more. It's taken out of the store, so it doesn't show in the list.

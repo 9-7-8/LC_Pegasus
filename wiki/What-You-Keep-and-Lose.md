@@ -22,7 +22,7 @@
 
 **`FigurinesWhenLeaving` is the host's setting.** Turn it off if you'd rather have to bring your pegasus back yourself: then only ones inside the ship become figurines. See [Settings](Settings.md).
 
-<!-- picture: 40-figurines (figurines on the ship's floor after take-off) -->
+![Two pegasus figurines on the ship floor after take-off](https://raw.githubusercontent.com/9-7-8/LC_Pegasus/main/docs/wiki-images/figurines-in-game.jpg)
 
 ## What else can happen
 | What happens | Your pegasus |

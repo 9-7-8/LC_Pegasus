@@ -25,7 +25,7 @@ When nobody is riding it, your pegasus looks after itself.
 | Key | `K` |
 | Where you can whistle | Outdoors or in the ship, after the ship has landed. Not inside the facility |
 | Who comes | Every tame pegasus within 150 m of you that nobody is riding (`WhistleRange`) |
-| Where it goes | To about 2.5 m in front of you. If something's in the way, to your side or behind you, or else where you're standing |
+| Where it goes | To about 2.5 m in front of you, on open ground. If something's in the way, beside or behind you (2.5 to 3.5 m away, never on top of you), or else where you're standing |
 | How it gets there | On foot if there's a way, otherwise it flies |
 | Then | It stays there. That's its new spot |
 | How often | You can whistle once every 2 seconds |
@@ -34,9 +34,9 @@ When nobody is riding it, your pegasus looks after itself.
 - **Inside the facility,** you see "Your pegasus can't hear you in here", and nothing comes.
 - **Wild pegasi don't come.** Neither do dying or dead ones.
 
-<!-- picture: 30-whistle-coming (a pegasus flying or walking towards the player after a whistle) -->
+![A pegasus with saddlebags flying towards the player after a whistle](https://raw.githubusercontent.com/9-7-8/LC_Pegasus/main/docs/wiki-images/whistle-coming-in-game.jpg)
 
-<!-- picture: 31-whistle-came (the pegasus standing in front of the player) -->
+![The pegasus standing beside the player who whistled](https://raw.githubusercontent.com/9-7-8/LC_Pegasus/main/docs/wiki-images/whistle-came-in-game.jpg)
 
 ## Wild ones wander
 A [wild pegasus](Wild-Pegasi.md) roams around where it was found.
