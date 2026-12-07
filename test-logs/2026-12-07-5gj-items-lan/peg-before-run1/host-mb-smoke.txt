@@ -1,0 +1,100 @@
+DONE
+1 exceptions, 2 errors
+0 error(s) logged before the smoke test loaded (read from LogOutput.log)
+
+   15.4 s  OK   reached the main menu (LAN mode)
+   15.4 s  OK   Steam is off (LAN mode)
+   36.4 s  OK   hosting a LAN lobby on 127.0.0.1, in the ship
+   63.5 s  OK   the client joined (players connected: 2)
+   78.5 s  OK   found moon Experimentation
+  114.2 s  OK   landed on 41 Experimentation (interior built: True)
+  154.3 s  OK   found a scrap item to collect: Metal sheet
+  159.3 s  OK   picked up Metal sheet
+  166.4 s  OK   dropped Metal sheet in the ship (in ship: True)
+  222.4 s  OK   pulled the lever: ship took off, back in orbit
+  237.4 s  OK   both players alive in orbit (host's view)
+  239.4 s  OK   the client left
+
+--- facts ---
+FACT game_version = 10031
+FACT orbit.unspawned_nested_network_objects = 
+FACT host_orbit.network_prefabs = 338 (config hash now 2579637569684882745, cached none)
+FACT orbit_start.moon = 41 Experimentation
+FACT orbit_start.seed = 63639235
+FACT orbit_start.players = 2
+FACT orbit_start.scrap_on_moon = 0
+FACT orbit_start.scrap_on_moon_value = 0
+FACT orbit_start.scrap_in_ship = 0
+FACT orbit_start.items_total = 2
+FACT orbit_start.item_names = clipboard x1, Sticky note x1
+FACT orbit_start.enemies = 0
+FACT orbit_start.credits = 60
+FACT orbit_start.weather = None
+FACT orbit_start.quota = 130 (fulfilled 0, days left 3)
+FACT orbit_start.ship = landed False, in orbit True, leaving False
+FACT orbit_start.doors = 0 doors, 0 locked, 0 open
+FACT orbit_start.facility_power = (no breaker)
+FACT landed.moon = 41 Experimentation
+FACT landed.seed = 24820423
+FACT landed.players = 2
+FACT landed.scrap_on_moon = 12
+FACT landed.scrap_on_moon_value = 454
+FACT landed.scrap_in_ship = 0
+FACT landed.items_total = 20
+FACT landed.item_names = Apparatus x1, Big bolt x1, Broken robot x1, Carrot x1, clipboard x1, Flask x1, Gift x1, Key x4, Large axle x1, Laser pointer x1, Metal sheet x3, Saddlebag x1, Sticky note x1, V-type engine x2
+FACT landed.enemies = 1
+FACT landed.credits = 60
+FACT landed.weather = None
+FACT landed.quota = 130 (fulfilled 0, days left 3)
+FACT landed.ship = landed True, in orbit False, leaving False
+FACT landed.doors = 16 doors, 2 locked, 0 open
+FACT landed.facility_power = True
+FACT collect.item = Metal sheet
+FACT collect.value = 16
+FACT collect.held_by_host = True
+FACT collect.in_ship = True
+FACT before_leaving.moon = 41 Experimentation
+FACT before_leaving.seed = 24820423
+FACT before_leaving.players = 2
+FACT before_leaving.scrap_on_moon = 11
+FACT before_leaving.scrap_on_moon_value = 438
+FACT before_leaving.scrap_in_ship = 1
+FACT before_leaving.items_total = 20
+FACT before_leaving.item_names = Apparatus x1, Big bolt x1, Broken robot x1, Carrot x1, clipboard x1, Flask x1, Gift x1, Key x4, Large axle x1, Laser pointer x1, Metal sheet x3, Saddlebag x1, Sticky note x1, V-type engine x2
+FACT before_leaving.enemies = 1
+FACT before_leaving.credits = 60
+FACT before_leaving.weather = None
+FACT before_leaving.quota = 130 (fulfilled 0, days left 3)
+FACT before_leaving.ship = landed True, in orbit False, leaving False
+FACT before_leaving.doors = 16 doors, 2 locked, 0 open
+FACT before_leaving.facility_power = True
+FACT orbit_end.moon = 41 Experimentation
+FACT orbit_end.seed = 24820423
+FACT orbit_end.players = 2
+FACT orbit_end.scrap_on_moon = 0
+FACT orbit_end.scrap_on_moon_value = 0
+FACT orbit_end.scrap_in_ship = 1
+FACT orbit_end.items_total = 7
+FACT orbit_end.item_names = Carrot x1, clipboard x1, Metal sheet x1, Pegasus figurine x2, Saddlebag x1, Sticky note x1
+FACT orbit_end.enemies = 0
+FACT orbit_end.credits = 60
+FACT orbit_end.weather = Stormy
+FACT orbit_end.quota = 130 (fulfilled 0, days left 2)
+FACT orbit_end.ship = landed False, in orbit True, leaving False
+FACT orbit_end.doors = 0 doors, 0 locked, 0 open
+FACT orbit_end.facility_power = (no breaker)
+
+--- errors and exceptions ---
+[loading] Error from Modpack Harmonizer: The "Quota" part couldn't start, so it's off. The other parts still work, and your other mods haven't been changed by it: System.ArgumentException: Cannot use any of the following characters in section and key names: = \n \t \ " ' [ ]
+Parameter name: key
+  at BepInEx.Configuration.ConfigDefinition.CheckInvalidConfigChars (System.String val, System.String name) [0x0004b] in <d1b9206986c241dcad96bb21eee55a97>:IL_004B 
+  at BepInEx.Configuration.ConfigDefinition..ctor (System.String section, System.String key) [0x00011] in <d1b9206986c241dcad96bb21eee55a97>:IL_0011 
+  at BepInEx.Configuration.ConfigFile.Bind[T] (System.String section, System.String key, T defaultValue, System.String description) [0x00000] in <d1b9206986c241dcad96bb21eee55a97>:IL_0000 
+  at ModpackHarmonizer.Quota.Plugin.Start (BepInEx.Configuration.ConfigFile config) [0x0004b] in <e60486905fda40328400064d6d5cea75>:IL_004B 
+  at ModpackHarmonizer.Part.Start (BepInEx.Configuration.ConfigFile config) [0x00095] in <e60486905fda40328400064d6d5cea75>:IL_0095 
+    
+[loading] Error from LethalLevelLoader: Could not match 'globalTimeSpeedMultiplier' field.
+    
+[main menu] Exception: NullReferenceException: Object reference not set to an instance of an object
+    IngamePlayerSettings+<waitToLoadSettings>d__21.MoveNext () (at <aca1e98d6f844d3f85cd22b6f7be2f9b>:IL_0065)
+    UnityEngine.SetupCoroutine.InvokeMoveNext (System.Collections.IEnumerator enumerator, System.IntPtr returnValueAddress) (at <c39a522eee05469b8171a6cfeb646c59>:IL_0026)

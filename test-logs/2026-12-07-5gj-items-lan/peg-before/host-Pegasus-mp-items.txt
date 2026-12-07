@@ -1,0 +1,11 @@
+DONE 2026-12-07 10:35:58  side=host  passed=7 failed=0  reparent_errors=0
+NOTE  host on 41 Experimentation
+NOTE  host: pegasus 1 in the ship
+NOTE  host: saddlebag and carrot laid out at (-13, -4, -11); pegasus 2 outdoors
+PASS  host: the Saddlebag the client carried in is on the ship here
+PASS  host: the Carrot the client carried in is on the ship here
+PASS  host: the Saddlebag went with the ship to orbit
+PASS  host: the Carrot went with the ship to orbit
+PASS  host: pegasus 1 (in the ship) is a figurine on the ship
+PASS  host: pegasus 2 (outdoors) is a figurine on the ship
+PASS  host: no "Only the server can reparent" errors on this side

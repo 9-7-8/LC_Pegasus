@@ -128,11 +128,11 @@ CREDITS.md, inside the download, says what was changed. This is an unofficial fa
 
 **On 2026-12-06 two people played it together for the first time,** with a large modpack: taming a wild pegasus and turning one into a figurine both worked. They also found a pegasus stuck outside the map on Crystallum, a cave moon; that's fixed in 0.3.0, and an automated run on Crystallum passed. Before that it had been through our own automated checks in the game, on Lethal Company v81, with one player (the host): the jar (before 0.3.0), riding and flying, the saddlebags, food and hay, wild pegasi, hazards, lightning, saving after a crash or quitting, and Company R&D. 0.1.3 fixes an error Coroner logged on every pegasus death; we checked it with a real fall from a pegasus, with Coroner installed: the right line on the report, and no error. **0.2.0** passed every one of those checks again with the mods most players run (MoreCompany, LethalConfig, Coroner, Lategame Upgrades, LethalLevelLoader, the reserved slots and their libraries), including the haynet staying away until you buy hay.
 
-On 2026-12-02, 2026-12-05, 2026-12-06 (0.2.0) and 2026-12-07 (0.3.0) we also ran an automated two-client check over LAN (two copies of the game on one PC, driven by a test program, not people): the second player joined, died and came back in orbit, and both games saw the same pegasus. That catches basic multiplayer errors, but it isn't a multiplayer test. The logs are [on GitHub](https://github.com/9-7-8/LC_Pegasus/tree/main/test-logs).
+On 2026-12-02, 2026-12-05, 2026-12-06 (0.2.0) and 2026-12-07 (0.3.0 and 0.3.1) we also ran an automated two-client check over LAN (two copies of the game on one PC, driven by a test program, not people): the second player joined, died and came back in orbit, and both games saw the same pegasus. That catches basic multiplayer errors, but it isn't a multiplayer test. The logs are [on GitHub](https://github.com/9-7-8/LC_Pegasus/tree/main/test-logs).
 
 Not tested yet: how riding feels and sounds, monsters attacking riders, most other moons and modded moons, mods that replace player models, and big modpacks. Details are in [TESTING.md](https://github.com/9-7-8/LC_Pegasus/blob/main/TESTING.md).
 
-<details><summary>Every test run (74)</summary>
+<details><summary>Every test run (78)</summary>
 
 | Date | Mod version | Game | Players | Other mods installed | What was done | Result |
 |---|---|---|---|---|---|---|
@@ -210,5 +210,9 @@ Not tested yet: how riding feels and sounds, monsters attacking riders, most oth
 | 2026-12-07 | 0.3.0 code | v81 | 1 | Same | Leaving: figurines when leaving, being fired | 36/36 |
 | 2026-12-07 | 0.3.0 code | v81 | 1 | Same, plus Company R&D | Everything with Company R&D | 87/87 |
 | 2026-12-07 | 0.3.0 (release zip) | v81 | 2 (two copies on one PC, LAN, automated) | Core essentials, Modpack Harmonizer 0.1.18, Blame Finder 0.2.0 | Two-client LAN smoke test (`test-logs/2026-12-07-lan-core-essentials/`) | PASS, 0 differences, no errors from this mod |
+| 2026-12-07 | 0.3.1 code | v81 | 2 (two copies on one PC, LAN, automated) | Core essentials, Modpack Harmonizer 0.1.20, Blame Finder, Company R&D 0.6.2 | `--pegasus-mp-items` (5gj) with parent syncing left on as in 0.3.0 (`--pegasus-keep-parent-sync`): the client carries a saddlebag and a carrot into the ship; a tame pegasus in the ship and one outdoors become figurines at take-off; the client picks each figurine up in orbit and drops it (test-logs/2026-12-07-5gj-items-lan/peg-before; run 1 had a test fault: a figurine laid on a moon wakes up as a pegasus) | Client: 8 "Only the server can reparent NetworkObjects" errors, and both take-off figurines weren't attached to the ship on the client; host 0 |
+| 2026-12-07 | 0.3.1 code | v81 | 2 (two copies on one PC, LAN, automated) | Same | `--pegasus-mp-items` with the fix (peg-after) | Host 7/7, client 16/16, 0 reparent errors; both take-off figurines on the ship for the client too |
+| 2026-12-07 | 0.3.1 code | v81 | 1 | Core essentials, Blame Finder | Leaving: figurines when leaving, being fired (test-logs/2026-12-07-0.3.1-core/depart) | 36/36 |
+| 2026-12-07 | 0.3.1 code | v81 | 1 | Same | The basics (test-logs/2026-12-07-0.3.1-core/plain) | 55/55 |
 
 </details>

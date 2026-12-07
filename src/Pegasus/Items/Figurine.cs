@@ -31,6 +31,7 @@ namespace PegasusMod
         internal static void Register()
         {
             var prefab = NetworkPrefabs.CreateNetworkPrefab("Pegasus_Figurine");
+            ParentSync.Off(prefab); // like the game's own items (5gj)
             int props = LayerMask.NameToLayer("Props"); if (props >= 0) prefab.layer = props;
             prefab.tag = "PhysicsProp"; // what the game looks for to offer to pick it up
             float tall = Pegasus.Tall * Size;
@@ -67,6 +68,7 @@ namespace PegasusMod
 
         public override void Start()
         {
+            if (!IsServer) JoinShip();
             base.Start();
             grabbable = true;
             All.Add(this);
@@ -87,6 +89,19 @@ namespace PegasusMod
             var d = Store.Get(Peg); d.Stays = d.Kept = false;
             Set(Peg, d);
             Net.SendFigurine(this);
+        }
+
+        /// <summary>Another player's game: the host makes figurines in the ship as it takes off, and parents don't reach other
+        /// players' games (as for the game's own items), so one that arrives inside the ship goes onto it here. Without this it
+        /// would stay in the air where the ship was.</summary>
+        void JoinShip()
+        {
+            var sor = StartOfRound.Instance;
+            if (sor == null || transform.parent != null || sor.shipBounds == null) return;
+            if (!sor.shipBounds.bounds.Contains(transform.position)) return;
+            transform.SetParent(sor.elevatorTransform, true);
+            isInElevator = true;
+            isInShipRoom = sor.shipInnerRoomBounds != null && sor.shipInnerRoomBounds.bounds.Contains(transform.position);
         }
 
         IEnumerator Ask()

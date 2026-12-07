@@ -1,0 +1,16 @@
+DONE 2026-12-07 10:29:44  side=client  passed=10 failed=3  reparent_errors=7
+NOTE  client on 41 Experimentation
+PASS  client: sees the host's Saddlebag
+PASS  client: picked up the Saddlebag
+PASS  client: the Saddlebag dropped in the ship is on the ship
+PASS  client: sees the host's Carrot
+PASS  client: picked up the Carrot
+PASS  client: the Carrot dropped in the ship is on the ship
+FAIL  client: sees the host's Pegasus figurine: not here
+NOTE  client: 4 reparent errors while carrying
+PASS  client: the Saddlebag went with the ship to orbit
+PASS  client: the Carrot went with the ship to orbit
+FAIL  client: the take-off figurine is on the ship here too: parent none, in ship bounds True, ship room True, held False, at (6.1, 0.2, -14.3)
+PASS  client: picked up the take-off figurine
+PASS  client: dropped it on the ship again
+FAIL  client: no "Only the server can reparent" errors on this side: 7

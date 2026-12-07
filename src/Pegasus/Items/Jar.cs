@@ -30,6 +30,7 @@ namespace PegasusMod
         internal static void Register()
         {
             var prefab = NetworkPrefabs.CreateNetworkPrefab("Pegasus_Jar"); // the same name as before, so it matches old saves and other players
+            ParentSync.Off(prefab); // like the game's own items (5gj)
             int props = LayerMask.NameToLayer("Props"); if (props >= 0) prefab.layer = props;
             var audio = prefab.AddComponent<AudioSource>(); // the game's item code plays sounds through it
             audio.playOnAwake = false;

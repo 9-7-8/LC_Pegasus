@@ -15,7 +15,7 @@ namespace PegasusMod
     [BepInDependency("nine78.companyrnd", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
-        public const string Guid = "nine78.pegasusinajar", Name = "Pegasus", Version = "0.3.0";
+        public const string Guid = "nine78.pegasusinajar", Name = "Pegasus", Version = "0.3.1";
         internal static ManualLogSource Log;
         internal static Cfg C;
 
@@ -40,6 +40,7 @@ namespace PegasusMod
             var hud = runner.AddComponent<Hud>();
 #if DEBUG // the self-test is only in Debug builds (tools/selftest.sh); release builds have no test code
             SelfTest.Start(hud); // only with --pegasus-selftest
+            MpItemsTest.Start(hud); // only with --pegasus-mp-items (a client carries our items into the ship, 5gj)
 #endif
             Log.LogInfo($"{Name} {Version} loaded");
         }

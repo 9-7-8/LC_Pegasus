@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- **Fixed (multiplayer):** saddlebags, carrots and figurines now leave parenting to each player's game, like the game's own items. Before, another player picking one up could log "Only the server can reparent NetworkObjects".
+
 ## 0.3.0
 
 **Pegasus in a Jar is now just Pegasus: the jar is gone.** Your saves and settings carry over.

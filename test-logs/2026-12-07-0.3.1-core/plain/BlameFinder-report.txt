@@ -1,0 +1,67 @@
+Blame Finder 0.1.1 report
+Written 2026-12-07 11:03:18, 5 min 18 s after the game started. Now: quitting.
+Game version: v81 (mods changed the lobby version number to 10031). BepInEx plugins loaded: 19.
+Every distinct error since the game started, and the mod it most likely comes from. "Most likely" is a
+best guess from the stack trace (the first mod code in it), so read the reason next to it. Repeats are counted, not listed.
+
+SUMMARY
+  Modpack Harmonizer (9_7_8-Modpack_Harmonizer 0.1.20): 1 distinct error, 1 time
+  LethalLevelLoader (IAmBatby-LethalLevelLoader 1.7.13): 1 distinct error, 1 time
+  In total: 2 errors (2 distinct).
+
+MISSING METHODS, FIELDS AND TYPES (startup scan)
+  Checked 19 DLLs in 0.2 s.
+  Nothing missing: every installed mod only uses methods, fields and types this game and its installed mods have.
+
+BAD DATA (left by one mod, often tripped over by another)
+  None found in the terminal, item list or moons' spawn lists.
+
+ERRORS BY MOD
+
+=== Modpack Harmonizer (9_7_8-Modpack_Harmonizer 0.1.20): 1 distinct error, 1 time
+[1] ArgumentException: 1 time, first seen starting up at 10:57:49
+    Error from log source "Modpack Harmonizer": The "Quota" part couldn't start, so it's off. The other parts still work, and your other mods haven't been changed by it: System.ArgumentException: Cannot use any of the following characters in section and key names: = \n \t \ " ' [ ] / Parameter name: key
+    Why: most likely Modpack Harmonizer: first mod code in the stack
+    Stack:
+      at BepInEx.Configuration.ConfigDefinition.CheckInvalidConfigChars (System.String val, System.String name) [0x0004b] in <d1b9206986c241dcad96bb21eee55a97>:IL_004B
+      at BepInEx.Configuration.ConfigDefinition..ctor (System.String section, System.String key) [0x00011] in <d1b9206986c241dcad96bb21eee55a97>:IL_0011
+      at BepInEx.Configuration.ConfigFile.Bind[T] (System.String section, System.String key, T defaultValue, System.String description) [0x00000] in <d1b9206986c241dcad96bb21eee55a97>:IL_0000
+      at ModpackHarmonizer.Quota.Plugin.Start (BepInEx.Configuration.ConfigFile config) [0x0004b] in <e60486905fda40328400064d6d5cea75>:IL_004B
+      at ModpackHarmonizer.Part.Start (BepInEx.Configuration.ConfigFile config) [0x00095] in <e60486905fda40328400064d6d5cea75>:IL_0095
+
+=== LethalLevelLoader (IAmBatby-LethalLevelLoader 1.7.13): 1 distinct error, 1 time
+[2] Could not match 'globalTimeSpeedMultiplier' field. in ILManipulator.WriteTo: 1 time, first seen starting up at 10:57:50
+    Error from log source "LethalLevelLoader": Could not match 'globalTimeSpeedMultiplier' field.
+    Why: most likely LethalLevelLoader: first mod code in the stack when it was logged
+    Also in the stack: LethalLevelLoader.Patcher.dll (LethalLevelLoader.Patcher.dll)
+    Mods patching Chainloader.Start: BepInExFasterLoadAssetBundles (postfix), LethalLevelLoader.Patcher (postfix)
+    Stack when it was logged (Unity gave none; Blame Finder took it):
+      LethalLevelLoader.DebugHelper.LogError (captured)
+      LethalLevelLoader.TimeOfDayPatches.TimeOfDayMoveGlobalTime_Transpiler (captured)
+      System.Reflection.RuntimeMethodInfo.InternalInvoke (captured)
+      System.Reflection.RuntimeMethodInfo.Invoke (captured)
+      System.Reflection.MethodBase.Invoke (captured)
+      HarmonyLib.Internal.Patching.ILManipulator.ApplyTranspilers (captured)
+      HarmonyLib.Internal.Patching.ILManipulator.DMD<HarmonyLib.Internal.Patching.ILManipulator::WriteTo> (captured)
+      HarmonyLib.Public.Patching.HarmonyManipulator.WriteTranspilers (captured)
+
+PLUGINS (19)
+  BaconMemory 1.1.0 (baconmemory) from baconya-BaconMemory 1.1.0
+  Blame Finder 0.1.1 (nine78.blamefinder) from BlameFinderTest
+  Coroner 2.3.0 (com.elitemastereric.coroner) from EliteMasterEric-Coroner 2.4.2
+  CSync 5.0.1 (com.sigurd.csync) from Sigurd-CSync 5.0.1
+  Interactive Terminal API 1.3.3 (WhiteSpike.InteractiveTerminalAPI) from WhiteSpike-Interactive_Terminal_API 1.3.3
+  Lethal Company Input Utils 0.7.14 (com.rune580.LethalCompanyInputUtils) from Rune580-LethalCompany_InputUtils 0.7.14
+  LethalConfig 1.4.6 (ainavt.lc.lethalconfig) from AinaVT-LethalConfig 1.4.6
+  LethalLevelLoader 1.7.13 (imabatby.lethallevelloader) from IAmBatby-LethalLevelLoader 1.7.13
+  LethalLib 1.2.0 (evaisa.lethallib) from Evaisa-LethalLib 1.2.0
+  Modpack Harmonizer 0.1.20 (nine78.modpackharmonizer) from 9_7_8-Modpack_Harmonizer 0.1.20
+  More Ship Upgrades 3.14.3 (com.malco.lethalcompany.moreshipupgrades) from malco-Lategame_Upgrades 3.14.3
+  More Suits 1.5.4 (x753.More_Suits) from x753-More_Suits 1.5.4
+  MoreCompany 1.14.0 (me.swipez.melonloader.morecompany) from notnotnotswipez-MoreCompany 1.14.0
+  Pegasus 0.3.1 (nine78.pegasusinajar) from Pegasus
+  ReservedFlashlightSlot 2.0.10 (FlipMods.ReservedFlashlightSlot) from FlipMods-ReservedFlashlightSlot 2.0.10
+  ReservedItemSlotCore 2.0.55 (FlipMods.ReservedItemSlotCore) from FlipMods-ReservedItemSlotCore 2.0.55
+  ShipInventoryUpdated 2.0.10 (org.lethalcompanymodding.shipinventoryupdated) from LethalCompanyModding-ShipInventoryUpdated 2.0.10
+  StaticNetcodeLib 1.2.0 (Xilophor.StaticNetcodeLib) from xilophor-StaticNetcodeLib 1.2.0
+  TooManySuits 2.0.4 (TooManySuits) from Verity-TooManySuits 2.0.4

@@ -16,6 +16,7 @@ namespace PegasusMod
         protected static Item Make<T>(string id, Shape looks, float tall, Vector3 box, Action<Item> set) where T : Goods
         {
             var prefab = LethalLib.Modules.NetworkPrefabs.CreateNetworkPrefab("Pegasus_" + id);
+            ParentSync.Off(prefab); // like the game's own items (5gj)
             int props = LayerMask.NameToLayer("Props"); if (props >= 0) prefab.layer = props;
             prefab.tag = "PhysicsProp";
             var b = prefab.AddComponent<BoxCollider>();
