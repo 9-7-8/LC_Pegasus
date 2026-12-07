@@ -1,28 +1,34 @@
+using System.Collections.Generic;
+using System.Reflection;
 using BepInEx.Configuration;
+using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace PegasusMod
 {
-    /// <summary>Every setting, in BepInEx's config file (nine78.pegasusinajar.cfg). LethalConfig shows them too.</summary>
+    /// <summary>Every setting, in BepInEx's config file (nine78.pegasusinajar.cfg: the file keeps its old name, so settings
+    /// carry over from Pegasus in a Jar). LethalConfig shows them too.</summary>
     internal class Cfg
     {
-        public readonly ConfigEntry<int> JarPrice, BagPrice, CarrotPrice, HayPrice;
-        public readonly ConfigEntry<bool> FullJars, PutAway, CrewCanHurt;
-        public readonly ConfigEntry<Key> BagKey, UnloadKey;
+        public readonly ConfigEntry<int> BagPrice, CarrotPrice, HayPrice;
+        public readonly ConfigEntry<bool> Figurines, CrewCanHurt;
+        public readonly ConfigEntry<Key> BagKey, UnloadKey, WhistleKey;
         public readonly ConfigEntry<string> MoonChances;
         public readonly ConfigEntry<float> RidingHunger, IdleHunger, Grazing, CarrotFood, Healing, LightningDamage, Volume;
         public readonly ConfigEntry<float> WildSafest, WildRiskiest, TameChance, TameBonus, ThrowMin, ThrowMax, ThrowDeath;
         public readonly ConfigEntry<float> Speed, WeightEffect, StartTime, GroundStop, AirStop, GroundTurn, AirTurn, Climb, Stamina, Rest, MaxHeight;
-        public readonly ConfigEntry<float> Wander, ReturnMin, ReturnMax, WaitAtJar;
+        public readonly ConfigEntry<float> Wander, ReturnMin, ReturnMax, WhistleRange;
+        readonly ConfigFile file;
 
         public Cfg(ConfigFile c)
         {
             ConfigEntry<float> F(string s, string k, float v, float lo, float hi, string d) => c.Bind(s, k, v, new ConfigDescription(d, new AcceptableValueRange<float>(lo, hi)));
 
-            const string J = "Jar";
-            JarPrice = c.Bind(J, "Price", 120, new ConfigDescription("What a jar costs in the store. Restart the game after changing it.", new AcceptableValueRange<int>(0, 10000)));
-            FullJars = c.Bind(J, "NewJarsHaveAPegasus", false, "New jars come with a tame pegasus inside, instead of being empty. With this on, you don't need to find and tame a wild one.");
-            PutAway = c.Bind(J, "PutAwayWhenLeaving", true, "When the ship leaves, pegasi that are still outdoors go into empty jars in the ship, one in each. Any without a jar are left behind. A pegasus inside the ship doesn't need a jar: it becomes a little figurine until the ship lands again, with this on or off. It doesn't do anything at the Company if Company R&D is installed, because they stay there.");
+            file = c;
+            const string P = "Tame pegasi";
+            Figurines = c.Bind(P, "FigurinesWhenLeaving", true, "When the ship takes off, every tame pegasus that isn't on board becomes a little figurine on the ship's floor, and wakes up again once the ship has landed. One inside the ship always does, with this on or off. With it off, any left outdoors are left behind for good. At the Company with Company R&D installed, one left outdoors stays there instead, and is fed while you're away.");
+            WhistleKey = c.Bind(P, "WhistleKey", Key.K, "The key that whistles for your tame pegasi: every one that can hear you comes to you, and then stays there. Only outdoors or in the ship, not inside the facility. Each player can choose their own.");
+            WhistleRange = F(P, "WhistleRange", 150f, 10f, 1000f, "How far away a tame pegasus can hear your whistle (m).");
 
             const string R = "Riding";
             Speed = F(R, "Speed", 1f, 0.1f, 5f, "How fast it goes, compared with a running player who isn't carrying anything. It's the same on the ground and in the air.");
@@ -67,10 +73,37 @@ namespace PegasusMod
             Volume = F(O, "Volume", 0.6f, 0f, 1f, "How loud its sounds are. 0 turns them off. Each player can choose their own, and monsters can't hear them.");
 
             const string W = "Wandering";
-            Wander = F(W, "Distance", 40f, 2f, 200f, "How far it goes from its jar when nobody is riding it, in any direction (m).");
-            ReturnMin = F(W, "ReturnAfterAtLeast", 60f, 5f, 3600f, "The shortest time before it goes back to its jar (seconds).");
-            ReturnMax = F(W, "ReturnAfterAtMost", 180f, 5f, 3600f, "The longest time before it goes back to its jar (seconds).");
-            WaitAtJar = F(W, "WaitAtJar", 10f, 0f, 600f, "How long it stays by its jar each time it's back (seconds).");
+            Wander = F(W, "Distance", 40f, 2f, 200f, "How far a wild pegasus wanders from where it was found, in any direction (m). Tame ones don't wander: they stay where you got off.");
+            ReturnMin = F(W, "ReturnAfterAtLeast", 60f, 5f, 3600f, "The shortest time before a wild pegasus goes back to where it was found (seconds).");
+            ReturnMax = F(W, "ReturnAfterAtMost", 180f, 5f, 3600f, "The longest time before a wild pegasus goes back to where it was found (seconds).");
+        }
+
+        /// <summary>The jar's old price, for refunds (0.3.0 took the jar out). Read from the old setting if it's still in the file.</summary>
+        internal int OldJarPrice
+        {
+            get
+            {
+                foreach (var kv in Orphans()) if (kv.Key.Section == "Jar" && kv.Key.Key == "Price" && int.TryParse(kv.Value, out int v)) return Mathf.Clamp(v, 0, 10000);
+                return 120;
+            }
+        }
+
+        static readonly string[][] gone = { new[] { "Jar", "Price" }, new[] { "Jar", "NewJarsHaveAPegasus" }, new[] { "Jar", "PutAwayWhenLeaving" }, new[] { "Wandering", "WaitAtJar" } };
+
+        /// <summary>Takes the jar's old settings out of the file (they do nothing now). BepInEx keeps settings it doesn't know as
+        /// "orphans" and writes them back, so they're removed from that list.</summary>
+        internal void ForgetOldSettings()
+        {
+            var orphans = Orphans();
+            int n = 0;
+            foreach (var g in gone) if (orphans.Remove(new ConfigDefinition(g[0], g[1]))) n++;
+            if (n > 0) { file.Save(); Plugin.Log.LogInfo($"Took {n} of the jar's old settings out of the settings file"); }
+        }
+
+        Dictionary<ConfigDefinition, string> Orphans()
+        {
+            var prop = typeof(ConfigFile).GetProperty("OrphanedEntries", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+            return prop?.GetValue(file) as Dictionary<ConfigDefinition, string> ?? new Dictionary<ConfigDefinition, string>();
         }
     }
 }

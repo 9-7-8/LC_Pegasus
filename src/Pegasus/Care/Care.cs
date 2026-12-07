@@ -7,7 +7,7 @@ using Object = UnityEngine.Object;
 namespace PegasusMod
 {
     /// <summary>Hunger and health. The host keeps both and tells everyone. They're from 0 to 1, and for food, 1 is full.
-    /// Nothing changes in the jar, or while a pegasus is staying at the Company.</summary>
+    /// Nothing changes while it's a figurine, or while it's staying at the Company.</summary>
     internal static class Care
     {
         internal const float HeavyPounds = 200f; // riding with this much makes it hungry twice as fast
@@ -83,7 +83,6 @@ namespace PegasusMod
             int bags = p.Data.Bags;
             p.Data.Bags = 0; p.Data.Health = 0f; p.Dead = true; p.Dying = false; p.Vel = Vector3.zero; p.Air = false;
             Store.All.Remove(p.Data.Id);
-            foreach (var j in Object.FindObjectsOfType<Jar>()) if (j.HomeOf == p.Data.Id) j.HomeOf = 0;
             Net.SendInfo(p);
             for (int i = 0; i < bags; i++)
             {

@@ -20,8 +20,7 @@ namespace PegasusMod
         internal Vector3 Vel;
         internal float Yaw, Stamina = 1f;   // stamina: 0 to 1
         internal bool Air;
-        internal Vector3 Home;              // host: where its jar is
-        internal ulong JarId;               // host
+        internal Vector3 Home;              // host: where it stays (tame: where it was got off, woke up or was called to; wild: where it was found)
         internal readonly Mind Mind = new Mind();
 
         // what's in its saddlebags: the host's list, and the items that are packed away on this game (see Cargo)
@@ -131,6 +130,10 @@ namespace PegasusMod
             if (isMe && !wasMe) Riding.On(this);
             heard = false; netPos = transform.position;
             Mind.Reset(this);
+            // a tame one stays where it was got off (her ask, 2026-12-06: "stay put wherever you get off of it")
+            if (who < 0 && Net.IsHost && Data != null && !Data.Wild) Mind.Settle(this);
+            if (wasMe && !isMe && Data != null && !Data.Wild && !Dead && !Dying)
+                Hud.Say($"It'll stay here. Whistle for it : [{Cargo.KeyName(Plugin.C.WhistleKey.Value)}]");
         }
 
         // ---------------- every frame ----------------
@@ -165,7 +168,7 @@ namespace PegasusMod
                 if (Air) { sinceTakeOff += dt; Stamina -= Rider >= 0 && Break == Breaking.No ? dt / Plugin.C.Stamina.Value : 0f; }
                 else Stamina += dt / Plugin.C.Rest.Value;
                 Stamina = Mathf.Clamp01(Stamina);
-                if (Rider >= 0 || !Mind.Ghost && !Mind.AtJar) Turn(Yaw); // something may have moved it close to a wall
+                if (Rider >= 0 || !Mind.Ghost && !Mind.AtHome) Turn(Yaw); // something may have moved it close to a wall
                 transform.rotation = Quaternion.Euler(0f, Yaw, 0f);
                 if (Time.time >= sendAt) { sendAt = Time.time + 1f / 15f; Net.SendState(this); }
             }
@@ -211,10 +214,6 @@ namespace PegasusMod
                 if (p == null || !p.isPlayerControlled || p.isPlayerDead || p.isInsideFactory || p.inAnimationWithEnemy != null || Fox.Has(p)) { SetRider(-1); Net.SendInfo(this); }
             }
             Rescue();
-            // Home is where the jar was last put down outdoors
-            var jar = Net.Find<Jar>(JarId);
-            if (jar != null && !jar.isHeld && !jar.isHeldByEnemy && !jar.isInFactory && !jar.isInShipRoom && jar.reachedFloorTarget)
-                Home = jar.transform.position;
         }
 
         float lostSince = -1f, lostCheckAt;
@@ -236,6 +235,7 @@ namespace PegasusMod
             var to = Area.Spot(Home != Vector3.zero ? Home : at);
             Plugin.Log.LogInfo($"A pegasus was outside the map at {at} for {Area.RescueAfter:0} s, so it's back at {to}");
             Place(to); Vel = Vector3.zero; Air = false; lostSince = -1f;
+            if (Area.Lost(Home)) Home = to;
             Mind.Reset(this);
 #if DEBUG
             Rescues++;

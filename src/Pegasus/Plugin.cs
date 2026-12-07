@@ -5,8 +5,9 @@ using UnityEngine;
 
 namespace PegasusMod
 {
-    /// <summary>A pegasus you keep in a jar and ride outdoors.
-    /// The host decides who rides, what's in each jar and what's saved. Whoever is riding moves the pegasus; otherwise the host does.</summary>
+    /// <summary>A pegasus you tame and ride outdoors (called Pegasus in a Jar before 0.3.0, when the jar was taken out). The GUID
+    /// and the settings file keep their old names, so saves and settings carry over.
+    /// The host decides who rides, where each one stays and what's saved. Whoever is riding moves the pegasus; otherwise the host does.</summary>
     [BepInPlugin(Guid, Name, Version)]
     [BepInDependency("ainavt.lc.lethalconfig", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("com.elitemastereric.coroner", BepInDependency.DependencyFlags.SoftDependency)]
@@ -14,7 +15,7 @@ namespace PegasusMod
     [BepInDependency("nine78.companyrnd", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
-        public const string Guid = "nine78.pegasusinajar", Name = "Pegasus in a Jar", Version = "0.2.0";
+        public const string Guid = "nine78.pegasusinajar", Name = "Pegasus", Version = "0.3.0";
         internal static ManualLogSource Log;
         internal static Cfg C;
 
@@ -22,7 +23,9 @@ namespace PegasusMod
         {
             Log = Logger;
             C = new Cfg(Config);
-            LethalConfigSupport.TryRegister(Config, "A rideable pegasus kept in a jar. Prices need a restart.", Logger);
+            Jar.Refund = C.OldJarPrice; // what an old jar is paid back with, before its setting is cleared out
+            C.ForgetOldSettings();
+            LethalConfigSupport.TryRegister(Config, "Tame a wild pegasus and ride it. It stays where you get off. Prices need a restart.", Logger);
             CoronerSupport.Setup();
             Model.Load();
             Pegasus.Register();

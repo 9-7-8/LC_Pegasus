@@ -6,12 +6,15 @@ using UnityEngine;
 
 namespace PegasusMod
 {
-    /// <summary>A pegasus that was inside the ship when it took off (her ask, 2026-12-05). It becomes a little, still figurine of
+    /// <summary>A pegasus that was inside the ship when it took off (her ask, 2026-12-05), or anywhere outdoors with
+    /// FigurinesWhenLeaving on (her ask, 2026-12-06: "when you leave, all your pegasi are automatically tp'd into the ship as
+    /// figurines, on by default"). It becomes a little, still figurine of
     /// itself on the ship's floor, which the game keeps and saves like any ship item, and it wakes up as itself again once the
     /// ship has fully landed and stopped moving. No jar is needed. It can be picked up and carried (her answer, 2026-12-05); it only
     /// wakes up while it's lying on the ship's floor or on open ground, or in the cupboard, where it wakes in front of the cupboard
     /// (her answer: "Wakes by the cupboard"). Not while someone holds it, it's on the Company desk, or it's inside the facility:
-    /// then it wakes as soon as it's put down somewhere that counts. It's meant to be less convenient than a jar (her words).</summary>
+    /// then it wakes as soon as it's put down somewhere that counts. A pegasus that wakes inside the ship stays there, where the
+    /// haynet is (her answer, 2026-12-06: "just put the hay and the horse inside").</summary>
     internal class Figurine : GrabbableObject
     {
         internal static Item Item;
@@ -49,7 +52,7 @@ namespace PegasusMod
             Item.name = "Pegasus_FigurineItem"; Item.itemName = "Pegasus figurine"; Item.spawnPrefab = prefab;
             Item.weight = 1.02f; Item.isScrap = false; Item.canBeGrabbedBeforeGameStart = false; Item.itemSpawnsOnGround = true;
             Item.saveItemVariable = true; Item.syncUseFunction = false; Item.requiresBattery = false;
-            Item.positionOffset = new Vector3(0.02f, 0.1f, -0.12f); Item.rotationOffset = new Vector3(0f, 90f, -90f); // held like the jar
+            Item.positionOffset = new Vector3(0.02f, 0.1f, -0.12f); Item.rotationOffset = new Vector3(0f, 90f, -90f); // held like the old jar
             Item.restingRotation = Vector3.zero; Item.verticalOffset = 0f;
             Item.toolTips = new string[0];
             Item.meshVariants = new Mesh[0]; Item.materialVariants = new Material[0]; Item.clinkAudios = new AudioClip[0];
@@ -75,7 +78,7 @@ namespace PegasusMod
         IEnumerator Decide()
         {
             yield return new WaitForSeconds(1f);
-            if (Peg > 0 && (Pegasus.All.Any(p => p != null && p.Data?.Id == Peg) || FindObjectsOfType<Jar>().Any(j => j.Peg == Peg) || FindObjectsOfType<Figurine>().Any(x => x != this && x.Peg == Peg)))
+            if (Peg > 0 && (Pegasus.All.Any(p => p != null && p.Data?.Id == Peg) || FindObjectsOfType<Figurine>().Any(x => x != this && x.Peg == Peg)))
             {
                 Plugin.Log.LogWarning($"{Store.Get(Peg).Name} is already somewhere else, so its figurine goes");
                 Peg = 0;
@@ -137,29 +140,62 @@ namespace PegasusMod
         public override void LoadItemSaveData(int saveData) => Peg = Mathf.Max(0, saveData);
 
         // ---------------- the host: taking off and landing ----------------
-        /// <summary>Host, as the ship starts to take off: every tame pegasus inside it becomes a figurine where it stands.
-        /// Its bags are unloaded into the ship first, as if U had been pressed. Wild, dying and dead ones are left as they are.</summary>
+        /// <summary>Host: a figurine of this pegasus here. "parent" is what it lies on (the ship, or nothing).</summary>
+        internal static Figurine Make(PegData d, Vector3 at, float yaw, Transform parent, bool inShip, bool inShipRoom, bool inFactory)
+        {
+            var f = Object.Instantiate(Item.spawnPrefab, at, Quaternion.Euler(0f, yaw, 0f), parent).GetComponent<Figurine>();
+            f.Peg = d.Id; f.pegName = d.Name; f.coat = d.Coat; f.bags = d.Bags;
+            f.isInElevator = inShip; f.isInShipRoom = inShipRoom; f.isInFactory = inFactory; f.scrapPersistedThroughRounds = true;
+            f.NetworkObject.Spawn();
+            return f;
+        }
+
+        /// <summary>Host, as the ship starts to take off: every tame pegasus inside it becomes a figurine where it stands, and
+        /// with FigurinesWhenLeaving on, every other tame one becomes a figurine on a clear part of the ship's floor. At the
+        /// Company with Company R&D, ones outdoors stay there instead (CompanyStay). Each one's bags are unloaded into the ship
+        /// first, as if U had been pressed. Wild, dying and dead ones are left as they are. Returns how many were outdoors.</summary>
         internal static int TakeOff()
         {
             if (!Net.IsHost || StartOfRound.Instance == null) return 0;
             var sor = StartOfRound.Instance;
-            int done = 0;
+            int outdoors = 0;
+            List<Vector3> spots = null; int next = 0;
             foreach (var p in Pegasus.All.ToList())
             {
-                if (p == null || p.Data == null || p.Data.Wild || p.Dead || p.Dying || p.Net_ == null || !p.Net_.IsSpawned || !p.InShipNow) continue;
+                if (p == null || p.Data == null || p.Data.Wild || p.Dead || p.Dying || p.Net_ == null || !p.Net_.IsSpawned) continue;
+                bool inShip = p.InShipNow;
+                if (!inShip && (!Plugin.C.Figurines.Value || CompanyStay.Here)) continue;
                 if (p.Rider >= 0) { p.SetRider(-1); Net.SendInfo(p); }
                 Cargo.IntoShip(p);
                 p.Data.Stamina = p.Stamina; p.Data.Stays = p.Data.Kept = false;
-                var at = p.transform.position + Vector3.up * 0.05f;
-                var f = Object.Instantiate(Item.spawnPrefab, at, Quaternion.Euler(0f, p.Yaw, 0f), sor.elevatorTransform).GetComponent<Figurine>();
-                f.Peg = p.Data.Id; f.pegName = p.Data.Name; f.coat = p.Data.Coat; f.bags = p.Data.Bags;
-                f.isInElevator = f.isInShipRoom = true; f.isInFactory = false; f.scrapPersistedThroughRounds = true;
-                f.NetworkObject.Spawn();
+                Vector3 at;
+                if (inShip) at = p.transform.position + Vector3.up * 0.05f;
+                else
+                {
+                    if (spots == null) spots = Cargo.ShipSpots();
+                    at = spots.Count > 0 ? spots[next++ % spots.Count] + Vector3.up * 0.05f : sor.playerSpawnPositions[0].position;
+                    outdoors++;
+                }
+                Make(p.Data, at, p.Yaw, sor.elevatorTransform, true, true, false);
                 p.Net_.Despawn(true);
-                Plugin.Log.LogInfo($"{p.Data.Name} was in the ship as it took off, so it's a figurine until the ship lands");
-                done++;
+                Plugin.Log.LogInfo(inShip ? $"{p.Data.Name} was in the ship as it took off, so it's a figurine until the ship lands"
+                    : $"{p.Data.Name} was outdoors as the ship took off, so it's a figurine on the ship's floor until the ship lands");
             }
-            return done;
+            if (outdoors > 0) Net.SayFigurines(outdoors);
+            return outdoors;
+        }
+
+        /// <summary>Once the game's items exist: borrow icons and sounds from the game's own items for ours.</summary>
+        internal static void Borrow()
+        {
+            var items = StartOfRound.Instance?.allItemsList?.itemsList;
+            var from = items?.FirstOrDefault(i => i != null && i.itemName == "Jar of pickles") ?? items?.FirstOrDefault(i => i != null && i.itemIcon != null);
+            if (from == null) return;
+            Item.itemIcon = from.itemIcon;
+            foreach (var i in new[] { Item, Saddlebag.Item, Carrot.Item }) { i.pocketSFX = from.pocketSFX; i.throwSFX = from.throwSFX; i.grabSFX = from.grabSFX; i.dropSFX = from.dropSFX; }
+            // glass sounds would be wrong for these two
+            var soft = items.FirstOrDefault(i => i != null && i.itemName == "Plastic fish") ?? items.FirstOrDefault(i => i != null && i.itemName == "Rubber Ducky");
+            if (soft != null) foreach (var i in new[] { Saddlebag.Item, Carrot.Item }) { i.grabSFX = soft.grabSFX; i.dropSFX = soft.dropSFX; }
         }
 
         static Vector3 shipWas; static float stillSince = -1f;
@@ -226,10 +262,9 @@ namespace PegasusMod
             var cup = f.Cupboard;
             if (cup != null) at = InFrontOf(cup, at);
             else if (Pegasus.Ground(at, 0.5f, 1.5f, out var hit)) at.y = hit.point.y;
-            var jar = FindObjectsOfType<Jar>().FirstOrDefault(j => j.HomeOf == d.Id && j.Peg <= 0); // the jar it came out of, if it's still about
             f.Peg = 0;
             f.NetworkObject.Despawn(true);
-            Net.LetOut(d, at, f.transform.eulerAngles.y, jar);
+            Net.LetOut(d, at, f.transform.eulerAngles.y);
             LastWake = Time.time;
             Plugin.Log.LogInfo($"The ship has landed, so {d.Name} is itself again");
         }

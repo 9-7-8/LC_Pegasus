@@ -17,7 +17,7 @@ namespace PegasusMod
             public string What; public ulong Id, Other; public int Rider = -1, Peg, By = -1; public PegData Data;
             public ulong[] Bagged; public List<Cargo.Drop> Drops; public bool Dead, Dying, Fall, Thrown, Deadly; public Breaking Break; public float BreakTop, RestFor;
         }
-        const string MAct = "Pegasus.Act", MInfo = "Pegasus.Info", MJar = "Pegasus.Jar", MState = "Pegasus.State", MAway = "Pegasus.Away", MCare = "Pegasus.Care", MHay = "Pegasus.Hay";
+        const string MAct = "Pegasus.Act", MInfo = "Pegasus.Info", MJar = "Pegasus.Jar", MState = "Pegasus.State", MAway = "Pegasus.Away", MCare = "Pegasus.Care", MHay = "Pegasus.Hay", MWhistle = "Pegasus.Whistle";
 
         static NetworkManager NM => NetworkManager.Singleton;
         internal static bool IsHost => NM != null && NM.IsServer;
@@ -29,7 +29,7 @@ namespace PegasusMod
         {
             var cm = NM?.CustomMessagingManager;
             if (cm == null) return;
-            foreach (var n in new[] { MAct, MInfo, MJar, MState, MAway, MCare, MHay }) cm.UnregisterNamedMessageHandler(n);
+            foreach (var n in new[] { MAct, MInfo, MJar, MState, MAway, MCare, MHay, MWhistle }) cm.UnregisterNamedMessageHandler(n);
             cm.RegisterNamedMessageHandler(MAct, (who, r) =>
             {
                 if (!IsHost) return;
@@ -55,8 +55,7 @@ namespace PegasusMod
                 if (IsHost || who != NetworkManager.ServerClientId) return;
                 var m = Read(r);
                 if (m == null) return;
-                var jar = Find<Jar>(m.Id);
-                if (jar != null) jar.Set(m.Peg, m.Data); else Find<Figurine>(m.Id)?.Set(m.Peg, m.Data);
+                Find<Figurine>(m.Id)?.Set(m.Peg, m.Data);
             });
             cm.RegisterNamedMessageHandler(MCare, (who, r) =>
             {
@@ -74,7 +73,19 @@ namespace PegasusMod
                 if (!Haynet.Heard) { Haynet.Heard = true; Plugin.Log.LogInfo($"The host says the haynet is {(up ? "up" : "not up yet")}"); }
                 Haynet.Set(hay, up);
             });
-            cm.RegisterNamedMessageHandler(MAway, (who, r) => { if (!IsHost && who == NetworkManager.ServerClientId) SayPutAway(); });
+            cm.RegisterNamedMessageHandler(MAway, (who, r) =>
+            {
+                if (IsHost || who != NetworkManager.ServerClientId) return;
+                int n = 1; if (r.Position < r.Length) r.ReadValueSafe(out n);
+                SayAway(n);
+            });
+            cm.RegisterNamedMessageHandler(MWhistle, (who, r) =>
+            {
+                if (IsHost || who != NetworkManager.ServerClientId) return;
+                r.ReadValueSafe(out ulong player);
+                var pl = StartOfRound.Instance.allPlayerScripts.FirstOrDefault(x => x.playerClientId == player);
+                if (pl != null) Sounds.Whistle(pl.transform.position);
+            });
             cm.RegisterNamedMessageHandler(MState, (who, r) =>
             {
                 r.ReadValueSafe(out ulong id); r.ReadValueSafe(out Vector3 pos); r.ReadValueSafe(out Vector3 vel);
@@ -114,7 +125,7 @@ namespace PegasusMod
 
         static IEnumerable<ulong> Others => NM.ConnectedClientsIds.Where(c => c != NM.LocalClientId);
 
-        /// <summary>Asks the host to do something. Id is the pegasus or jar, and other is the pegasus to put in a jar.</summary>
+        /// <summary>Asks the host to do something. Id is the pegasus or figurine, and other is an item it's about.</summary>
         internal static void Act(string what, ulong id, ulong other = 0)
         {
             var m = new Msg { What = what, Id = id, Other = other };
@@ -160,8 +171,13 @@ namespace PegasusMod
         internal static void SendFigurine(Figurine f) { foreach (var c in Others.ToList()) SendFigurine(f, c); }
         internal static void SendFigurine(Figurine f, ulong to) => Send(MJar, new Msg { Id = f.NetworkObjectId, Peg = f.Peg, Data = f.Peg > 0 ? Store.Get(f.Peg) : null }, to);
 
-        internal static void SendJar(Jar j) { foreach (var c in Others.ToList()) SendJar(j, c); }
-        static void SendJar(Jar j, ulong to) => Send(MJar, new Msg { Id = j.NetworkObjectId, Peg = j.Peg, Data = j.Peg > 0 ? Store.Get(j.Peg) : null }, to);
+        /// <summary>Host: everyone hears this player's whistle.</summary>
+        internal static void WhistleSound(PlayerControllerB player)
+        {
+            Sounds.Whistle(player.transform.position);
+            foreach (var c in Others.ToList())
+                using (var w = new FastBufferWriter(8, Allocator.Temp)) { w.WriteValueSafe(player.playerClientId); NM.CustomMessagingManager.SendNamedMessage(MWhistle, c, w, NetworkDelivery.ReliableSequenced); }
+        }
 
         internal static void SendState(Pegasus p)
         {

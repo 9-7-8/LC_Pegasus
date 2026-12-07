@@ -86,6 +86,7 @@ namespace PegasusMod
             player.fallValue = 0f; player.fallValueUncapped = 0f;
             if (!down) CoronerSupport.LeftInTheAir(p);
             if (!down && p != null && p.Thrown) Throw.Begin(p.Deadly);
+            else if (p != null && !player.isPlayerDead && !LowEnough(p)) Throw.Fall(); // off in the air some other way: the fall can't kill
             if (!down || player.isPlayerDead || player.inAnimationWithEnemy != null || player.isInsideFactory) return;
             if (p == null || Vector3.Distance(player.transform.position, p.transform.position) > 6f) return;
             // nowhere beside it: where it's standing

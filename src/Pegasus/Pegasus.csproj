@@ -5,7 +5,7 @@
     <RootNamespace>PegasusMod</RootNamespace>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
     <!-- no debug file: it would put this PC's folder path inside the DLL -->
     <DebugType>none</DebugType>
     <DebugSymbols>false</DebugSymbols>
@@ -61,7 +61,6 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Resources\pegasus.bytes" LogicalName="Pegasus.pegasus.bytes" />
-    <EmbeddedResource Include="Resources\jar.bytes" LogicalName="Pegasus.jar.bytes" />
     <EmbeddedResource Include="Resources\bag.bytes" LogicalName="Pegasus.bag.bytes" />
     <EmbeddedResource Include="Resources\saddlebag_icon.png" LogicalName="Pegasus.saddlebag_icon.png" />
     <EmbeddedResource Include="Resources\carrot_icon.png" LogicalName="Pegasus.carrot_icon.png" />

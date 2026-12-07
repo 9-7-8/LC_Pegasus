@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace PegasusMod
 {
-    /// <summary>Loads the pegasus and jar models that tools/export.py and tools/export_jar.py make (their formats are described there).</summary>
+    /// <summary>Loads the pegasus model that tools/export.py makes (its format is described there).</summary>
     internal static class Model
     {
         internal class Clip { public string Name; public float Seconds; public bool Loop; public int Frames; public float[] Data; }
@@ -18,8 +18,8 @@ namespace PegasusMod
         internal static int[] Parents;
         static Matrix4x4[] bind;
         internal static readonly Dictionary<string, Clip> Clips = new Dictionary<string, Clip>();
-        static Mesh mesh, jarGlass, jarLid;
-        static Material eyes, glass, lid;
+        static Mesh mesh;
+        static Material eyes;
         static Texture2D wingTexture;
         static Vector3[] bodyPoints; static int[] bodyBones;   // each point of its body, and the bone it follows most
         static System.Lazy<CoatMap> map;   // worked out once, off the main thread
@@ -84,22 +84,6 @@ namespace PegasusMod
                     Clips[clip.Name] = clip;
                 }
             }
-            using (var r = new BinaryReader(new MemoryStream(Resource("jar.bytes"))))
-            {
-                if (Encoding.ASCII.GetString(r.ReadBytes(4)) != "MSH1") throw new InvalidDataException("not a jar file");
-                for (int p = r.ReadInt32(), i = 0; i < p; i++)
-                {
-                    Text(r); for (int k = 0; k < 4; k++) r.ReadSingle();
-                    int count = r.ReadInt32();
-                    var v = new Vector3[count]; var nn = new Vector3[count];
-                    for (int k = 0; k < count; k++) { v[k] = V3(r); nn[k] = V3(r); }
-                    var t = new int[r.ReadInt32()];
-                    for (int k = 0; k < t.Length; k++) t[k] = r.ReadInt32();
-                    var m = new Mesh { name = "PegasusJar" + i, vertices = v, normals = nn, triangles = t, hideFlags = HideFlags.HideAndDontSave };
-                    m.RecalculateBounds();
-                    if (i == 0) jarGlass = m; else jarLid = m;
-                }
-            }
         }
 
         /// <summary>Copies what the coat painter needs, because it can't use Unity's types on another thread.</summary>
@@ -143,12 +127,6 @@ namespace PegasusMod
             wingTexture = new Texture2D(2, 2, TextureFormat.RGB24, true) { name = "PegasusWings", hideFlags = HideFlags.HideAndDontSave };
             ImageConversion.LoadImage(wingTexture, Resource("wings.jpg"));
             eyes = Lit("PegasusEyes", new Color(0.03f, 0.02f, 0.02f), 0.85f);
-            lid = Lit("PegasusJarLid", new Color(0.02f, 0.30f, 0.06f), 0.6f);
-            glass = Lit("PegasusJarGlass", new Color(0.75f, 0.95f, 0.9f, 0.16f), 0.92f);
-            glass.SetFloat("_SurfaceType", 1f); glass.SetFloat("_BlendMode", 0f); glass.SetFloat("_ZWrite", 0f);
-            glass.SetFloat("_EnableBlendModePreserveSpecularLighting", 1f);
-            UnityEngine.Rendering.HighDefinition.HDMaterial.ValidateMaterial(glass);
-            glass.renderQueue = 3000;
         }
 
         /// <summary>One coat's materials, shared by every model that's wearing it. The texture is painted on another thread,
@@ -200,7 +178,7 @@ namespace PegasusMod
         }
 
         internal static readonly Dictionary<int, Look> Looks = new Dictionary<int, Look>();
-        internal const int SpareLooks = 6; // how many coats nothing is wearing are kept, so opening a jar doesn't paint its pegasus again
+        internal const int SpareLooks = 6; // how many coats nothing is wearing are kept, so a figurine waking doesn't paint its pegasus again
 
         /// <summary>Swaps one coat for another. 0 is none.</summary>
         internal static Look Wear(Look old, int number)
@@ -271,28 +249,6 @@ namespace PegasusMod
             thing.localPosition = m.MultiplyPoint3x4(at);
             thing.localRotation = m.rotation * turn;
             thing.localScale = m.lossyScale;
-        }
-
-        /// <summary>The jar's mesh and materials, as one object under this one, this tall.</summary>
-        internal static MeshRenderer BuildJar(Transform parent, float height, int layer)
-        {
-            MeshRenderer Part(string name, Mesh m)
-            {
-                var g = new GameObject(name) { layer = layer };
-                g.transform.SetParent(parent, false); g.transform.localScale = Vector3.one * height;
-                g.AddComponent<MeshFilter>().sharedMesh = m;
-                return g.AddComponent<MeshRenderer>();
-            }
-            Part("Lid", jarLid);
-            return Part("Glass", jarGlass);
-        }
-
-        /// <summary>Puts the real materials on a jar (they can't be made before the game has loaded its shaders).</summary>
-        internal static void PaintJar(Transform jar)
-        {
-            Materials();
-            foreach (var r in jar.GetComponentsInChildren<MeshRenderer>(true))
-                if (r.name == "Glass") r.sharedMaterial = glass; else if (r.name == "Lid") r.sharedMaterial = lid;
         }
     }
 }

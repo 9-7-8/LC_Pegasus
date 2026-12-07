@@ -66,13 +66,13 @@ namespace PegasusMod
         {
             if (Pegasus.Ground(at, 3f, 8f, out var h)) at = h.point;
             p.Place(at); p.Vel = Vector3.zero; p.Air = false;
-            p.Mind.Reset(p); p.Mind.ReturnAt = Time.time + 5000f;
+            p.Home = at; p.Mind.Reset(p); p.Mind.ReturnAt = Time.time + 5000f;
         }
 
         static string Bags(Pegasus p) => $"{p.Data.Bags} bags, {p.Bagged.Count} on the list, {p.Packed.Count} packed";
 
         // ---------------- saddlebags ----------------
-        static IEnumerator BagPart(Pegasus p, PlayerControllerB me, Jar jar, Vector3 spot, Vector3 light)
+        static IEnumerator BagPart(Pegasus p, PlayerControllerB me, Vector3 spot, Vector3 light)
         {
             var sor = StartOfRound.Instance; var rm = RoundManager.Instance;
             Check("bags: the store sells saddlebags and carrots, at their prices", () =>
@@ -80,10 +80,7 @@ namespace PegasusMod
                 var list = Object.FindObjectOfType<Terminal>().buyableItemsList;
                 return !list.Contains(Saddlebag.Item) || Saddlebag.Item.creditsWorth != 60 ? "no saddlebag for 60" : !list.Contains(Carrot.Item) || Carrot.Item.creditsWorth != 30 ? "no carrot for 30" : null;
             });
-            // the jar stays with it, so it can be used here
             GoOutdoors(me, spot); yield return Wait(0.5f);
-            Physics.Raycast(spot + Vector3.right * 1.5f + Vector3.up * 2f, Vector3.down, out var jarFloor, 6f, Cargo.ItemMask, QueryTriggerInteraction.Ignore);
-            MoveJar(jar, sor.propsContainer, jarFloor.point);
             Stand(p, spot);
             Check("bags: a tame pegasus starts with none", () => p.Data.Bags == 0 && p.Anim.Bags.Count == 0 ? null : Bags(p));
 
@@ -166,7 +163,7 @@ namespace PegasusMod
             p.Stamina = 0f; yield return Until(() => !p.Air, 20f); yield return Wait(1f); p.Stamina = 1f;
             yield return Dismount(p, me);
 
-            // taking one out, the jar, then unloading at the ship
+            // taking one out, then unloading at the ship
             Stand(p, spot); me.TeleportPlayer(Beside(p, 2f) + Vector3.up * 0.1f);
             yield return Wait(0.5f);
             var last = Net.Find<GrabbableObject>(p.Bagged[7]);
@@ -176,9 +173,6 @@ namespace PegasusMod
                 : Vector3.Distance(last.transform.position, p.transform.position) > 3f ? $"{Vector3.Distance(last.transform.position, p.transform.position):0.0} m away" : !last.reachedFloorTarget ? "it's still falling" : null);
             Net.Act("load", p.Id, last.NetworkObjectId);
             yield return Wait(0.6f);
-            Net.Act("close", jar.NetworkObjectId, p.Id);
-            yield return Wait(0.6f);
-            Check("bags: it can't go in its jar until they're empty", () => jar.Peg == -1 && p != null && p.Net_.IsSpawned && p.Bagged.Count == 8 ? null : $"the jar holds {jar.Peg}");
             Check("bags: they can't be unloaded far from the ship", () => { if (Cargo.ByShip(p)) return null; Net.Act("unload", p.Id); return p.Bagged.Count == 8 ? null : "they were"; });
 
             var ship = sor.shipBounds.bounds.center;
@@ -219,24 +213,19 @@ namespace PegasusMod
             }
             foreach (var g in cargo) if (g != null && g.IsSpawned) g.NetworkObject.Despawn(true);
 
-            // into its jar with its bags on, and out again
+            // a figurine with its bags on, and itself again
             Stand(p, spot); GoOutdoors(me, Beside(p, 2f));
             yield return Wait(0.8f);
             int id = p.Data.Id;
             p.Data.Food = 0.6f; p.Data.Health = 0.7f;
-            Net.Act("close", jar.NetworkObjectId, p.Id);
-            yield return Wait(1.5f);
-            var tiny = jar.GetComponentInChildren<PegAnim>();
-            Check("bags: empty ones stay on in the jar", () => jar.Peg != id ? $"the jar holds {jar.Peg}" : Store.Get(id).Bags != 8 ? $"{Store.Get(id).Bags} saved" : tiny == null || tiny.Bags.Count != 8 ? "the tiny one isn't wearing them" : null);
-            yield return Wait(4f);
-            Check("food: nothing changes in the jar", () => Near(Store.Get(id).Food, 0.6f, 0.003f, "food") ?? Near(Store.Get(id).Health, 0.7f, 0.003f, "health"));
+            var fig = Figurine.Make(p.Data, p.transform.position + Vector3.up * 0.05f, p.Yaw, null, false, false, false);
+            p.Net_.Despawn(true);
+            yield return Until(() => fig != null && fig.Tiny != null, 3f);
+            Check("bags: empty ones stay on its figurine", () => fig == null ? "no figurine" : Store.Get(id).Bags != 8 ? $"{Store.Get(id).Bags} saved" : fig.Tiny == null || fig.Tiny.Bags.Count != 8 ? "the figurine isn't wearing them" : null);
             Store.Save(); Store.Load();
             Check("food: food, health and bags are saved", () => Store.All.TryGetValue(id, out var d) ? Near(d.Food, 0.6f, 0.003f, "food") ?? Near(d.Health, 0.7f, 0.003f, "health") ?? (d.Bags == 8 && !d.Wild ? null : $"{d.Bags} bags, wild {d.Wild}") : "it's gone");
-            me.TeleportPlayer(jar.transform.position + Vector3.right * 1.5f + Vector3.up * 0.1f);
-            yield return Wait(0.5f);
-            Net.Act("open", jar.NetworkObjectId);
-            yield return Wait(1.5f);
-            Check("bags: they're still on when it comes out", () => Pegasus.All.Count == 1 && Pegasus.All[0].Data.Id == id && Pegasus.All[0].Data.Bags == 8 && Pegasus.All[0].Anim.Bags.Count == 8 ? null : $"{Pegasus.All.Count} outdoors");
+            yield return Until(() => Pegasus.All.Any(x => x.Data?.Id == id), 8f); // the ship has landed, so a figurine on open ground wakes up
+            Check("bags: they're still on when it wakes up", () => Pegasus.All.Count == 1 && Pegasus.All[0].Data.Id == id && Pegasus.All[0].Data.Bags == 8 && Pegasus.All[0].Anim.Bags.Count == 8 ? null : $"{Pegasus.All.Count} outdoors");
         }
 
         // ---------------- food, health and the haynet ----------------
@@ -348,29 +337,54 @@ namespace PegasusMod
                 float yaw = Quaternion.LookRotation(-t.forward).eulerAngles.y;
                 return Pegasus.Ends.Any(e => Pegasus.Into(s, yaw, e) > 0.05f) ? $"its head or rump touches something ({string.Join(", ", Pegasus.Ends.Select(e => Pegasus.Into(s, yaw, e).ToString("0.00")))} m)" : null;
             });
-            if (Haynet.Stand(out var place)) Note($"hay: the bottom of the net is {Haynet.Net_.transform.position.y - place.y:0.0} m above the ground");
+            if (Haynet.Stand(out var place)) Note($"hay: the bottom of the net is {Haynet.Net_.transform.position.y - place.y:0.0} m above the floor");
+            Check("hay: the haynet is inside the ship, and so is where a pegasus stands to eat (her ask, 2026-12-06)", () =>
+                !Haynet.Stand(out var s) ? "nowhere to stand" : !Pegasus.InShip(s) ? $"it stands outside the ship at {s}" : !sor.shipInnerRoomBounds.bounds.Contains(Haynet.Net_.transform.position + Vector3.up * 0.5f) ? "the net is outside the ship" : null);
             Check("hay: there's ground to stand on by it", () => Haynet.Stand(out var s) ? null : "there isn't");
             if (Haynet.Stand(out var stand))
             {
                 var t = Haynet.Net_.transform;
-                var from = stand + t.forward * 9f;
+                var from = sor.playerSpawnPositions[0].position; // across the ship's room
+                GoOutdoors(me, stand + t.forward * 2.5f);
+                me.isInElevator = me.isInHangarShipRoom = true;
                 Stand(p, from);
-                var home = p.Home; p.Home = p.transform.position; p.JarId = 0;
                 p.Data.Food = 0.5f;
                 float began = Time.time;
                 yield return Until(() => p.Data.Food > 0.9f, 60f);
                 float took = Time.time - began;
                 Note($"hay: it started {Vector3.Distance(from, stand):0.0} m away and had eaten after {took:0.0} s, {Vector3.Distance(p.transform.position, stand):0.0} m from its place, {p.Mind.Now}");
                 Check("hay: a hungry pegasus goes to it and eats as much as it needs", () => Near(p.Data.Food, 1f, 0.01f, "food") ?? Near(Haynet.Hay, 0.5f, 0.01f, "hay left") ?? (Vector3.Distance(p.transform.position, stand) < 4f ? null : "it wasn't by the net"));
-                yield return Picture("26-haynet", () => t.position, t.eulerAngles.y - 55f, 5f, 0.6f, true, 0.3f);
-                yield return Picture("26-haynet-close", () => t.position + Vector3.up * 0.6f, t.eulerAngles.y - 40f, 2.2f, 0.2f, true, 0.15f);
-                p.Home = home;
+                yield return Picture("26-haynet", () => t.position + Vector3.up * 0.4f, t.eulerAngles.y + 35f, 3.4f, 0.9f, true, 0.3f);
+                yield return Picture("26-haynet-close", () => t.position + Vector3.up * 0.6f, t.eulerAngles.y - 25f, 1.9f, 0.2f, true, 0.15f);
+                yield return Until(() => p.Mind.AtHome, 20f);
+                Check("hay: then it goes back to where it was", () => p.Mind.AtHome && Flat(p.transform.position - from) < 0.3f ? null : $"{Flat(p.transform.position - from):0.0} m away, {p.Mind.Now}");
+
+                // starving in the ship with no hay: it walks out to grass (her ask, 2026-12-06: "hungry pegasi (0% hunger) will always walk to go find food")
+                Haynet.Set(0f);
+                int trips = p.Mind.FoodTrips;
+                p.Data.Food = 0f;
+                float b2 = Time.time;
+                yield return Until(() => !Pegasus.InShip(p.transform.position) && p.Mind.Now == Mind.Doing.Graze, 60f);
+                Note($"starving: after {Time.time - b2:0.0} s it's {Vector3.Distance(p.transform.position, from):0.0} m from its spot, {p.Mind.Now}, in the ship {p.InShipNow}, food {p.Data.Food:0.000}");
+                Check("starving: at 0% in the ship with no hay, it walks out and grazes, and never stands frozen", () =>
+                    p.Mind.FoodTrips == trips ? "it never set off" : p.InShipNow ? "it's still in the ship" : p.Mind.Now != Mind.Doing.Graze ? $"it's {p.Mind.Now}" : Care.FoodRate(p) <= 0f ? "it isn't getting food" : null);
+                yield return Picture("29-starving-grazing", () => p.transform.position + Vector3.up * 1.2f, p.Yaw + 80f, 5f, 0.6f, true, 0.3f);
+                p.Data.Food = Mind.FedEnough + 0.01f;
+                yield return Until(() => p.Mind.AtHome, 40f);
+                Check("starving: once it has eaten, it goes back to its spot in the ship", () => p.Mind.AtHome && Flat(p.transform.position - from) < 0.3f ? null : $"{Flat(p.transform.position - from):0.0} m away, {p.Mind.Now}");
+
+                // starving with hay in the net: it goes to the net
+                Haynet.Set(1f, true);
+                p.Data.Food = 0f;
+                yield return Until(() => p.Data.Food > 0.9f, 30f);
+                Check("starving: with hay in the net it eats there", () => p.Data.Food > 0.9f ? null : $"food {p.Data.Food:0.00}, {p.Mind.Now}");
+                Haynet.Set(0f);
             }
-            Stand(p, spot);
+            Stand(p, spot); GoOutdoors(me, Beside(p, 2f));
         }
 
         // ---------------- wild ones ----------------
-        static IEnumerator WildPart(PlayerControllerB me, Jar jar, Vector3 spot)
+        static IEnumerator WildPart(PlayerControllerB me, Vector3 spot)
         {
             var sor = StartOfRound.Instance;
             Check("wild: the chances are 3% on D, 15% on S+++, and in between for the rest", () => Near(Wild.Chance("1 Test", "D", "", 3f, 15f), 3f, 0.001f, "D") ?? Near(Wild.Chance("1 Test", "S+++", "", 3f, 15f), 15f, 0.001f, "S+++")
@@ -396,13 +410,11 @@ namespace PegasusMod
             // a wild one can't be caught or given bags
             Stand(w, spot); GoOutdoors(me, Beside(w, 2f));
             yield return Wait(0.5f);
-            int held = jar.Peg;
-            Net.Act("close", jar.NetworkObjectId, w.Id);
             var bag = Spawn<Saddlebag>(Saddlebag.Item, Beside(w, 2f));
             yield return Wait(0.6f);
             Net.Act("fit", w.Id, bag.NetworkObjectId);
             yield return Wait(0.6f);
-            Check("wild: it can't go in a jar or wear saddlebags", () => jar.Peg != held || w == null ? "it went in the jar" : w.Data.Bags > 0 || bag == null ? "it took the bag" : null);
+            Check("wild: it can't wear saddlebags", () => w == null ? "it's gone" : w.Data.Bags > 0 || bag == null ? "it took the bag" : null);
             if (bag != null) bag.NetworkObject.Despawn(true);
 
             // jumping off early, while it's low
@@ -423,9 +435,9 @@ namespace PegasusMod
             Check("wild: you can jump off while it's low, and it doesn't count as a try", () => !could ? $"you can't, at {bailAt:0.0} m" : w.Rider >= 0 || me.disableMoveInput ? "still on it" : w.Data.Tries != 0 ? $"{w.Data.Tries} tries" : w.Break != Breaking.No ? "it's still bucking" : null);
             Check("wild: it needs to rest before anyone can get on again", () => Riding.CanMount(me, w) ? "they can" : w.RestUntil > Time.time + 10f ? null : "it isn't resting");
             var bailFrom = w.transform.position;
-            yield return Until(() => w.Mind.AtJar, 20f);
+            yield return Until(() => w.Mind.AtHome, 20f);
             Note($"wild: after jumping off, it went back {Vector3.Distance(bailFrom, w.transform.position):0.0} m and is {Vector3.Distance(w.transform.position, spot):0.0} m from where the ride began");
-            Check("wild: after a try that failed, it goes back to where the ride began", () => w.Mind.AtJar && Vector3.Distance(w.transform.position, spot) < 2f && !w.Air ? null : $"{Vector3.Distance(w.transform.position, spot):0.0} m away, {w.Mind.Now}, in the air {w.Air}");
+            Check("wild: after a try that failed, it goes back to where the ride began", () => w.Mind.AtHome && Vector3.Distance(w.transform.position, spot) < 2f && !w.Air ? null : $"{Vector3.Distance(w.transform.position, spot):0.0} m away, {w.Mind.Now}, in the air {w.Air}");
             Check("tips: off it, the riding tips are gone", () => RideTips.Showing().Contains(RideTips.RiseTip) ? "they're still showing" : null);
 
             // being thrown
@@ -470,9 +482,9 @@ namespace PegasusMod
             Check("throw: a deadly throw kills when they land, even from low down", () => Throw.LastDamage == -1 ? null : $"it did {Throw.LastDamage}");
             me.health = 100;
             float thrownAt = Time.time; var thrownFrom = w.transform.position;
-            yield return Until(() => w.Mind.AtJar, 45f);
+            yield return Until(() => w.Mind.AtHome, 45f);
             Note($"wild: after the throw, it came down {thrownFrom.y - w.transform.position.y:0.0} m and back {Vector3.Distance(thrownFrom, w.transform.position):0.0} m in {Time.time - thrownAt:0.0} s");
-            Check("wild: after throwing its rider, it comes back down to where the ride began", () => w.Mind.AtJar && Vector3.Distance(w.transform.position, spot) < 2f && !w.Air ? null : $"{Vector3.Distance(w.transform.position, spot):0.0} m away, {w.transform.position.y - spot.y:0.0} m up, {w.Mind.Now}");
+            Check("wild: after throwing its rider, it comes back down to where the ride began", () => w.Mind.AtHome && Vector3.Distance(w.transform.position, spot) < 2f && !w.Air ? null : $"{Vector3.Distance(w.transform.position, spot):0.0} m away, {w.transform.position.y - spot.y:0.0} m up, {w.Mind.Now}");
 
             // taming it by riding
             Stand(w, spot); GoOutdoors(me, Beside(w, 2f));
@@ -491,7 +503,9 @@ namespace PegasusMod
             Check("tips: they're still there later in the ride", () => RideTips.Showing().Take(2).SequenceEqual(new[] { RideTips.RiseTip, RideTips.SinkTip }) ? null : string.Join(" | ", RideTips.Showing()));
             w.Stamina = 0f; yield return Until(() => !w.Air, 20f); w.Stamina = 1f;
             yield return Dismount(w, me);
-            Check("wild: now it can go in a jar", () => !w.Data.Wild && !w.Dead && w.Bagged.Count == 0 ? null : "it can't");
+            var offAt2 = w.transform.position;
+            yield return Wait(4f);
+            Check("tame: once tamed, it stays where it was got off", () => !w.Data.Wild && !w.Dead && Flat(w.transform.position - offAt2) < 0.5f && Flat(w.Home - offAt2) < 0.5f ? null : $"{Flat(w.transform.position - offAt2):0.0} m away, home {Flat(w.Home - offAt2):0.0} m away, {w.Mind.Now}");
             w.Net_.Despawn(true);
             yield return Wait(0.5f);
 
@@ -583,7 +597,7 @@ namespace PegasusMod
             yield return Wait(1f);
         }
 
-        static IEnumerator DeathPart(Pegasus p, PlayerControllerB me, Jar jar, Vector3 spot)
+        static IEnumerator DeathPart(Pegasus p, PlayerControllerB me, Vector3 spot)
         {
             Stand(p, spot); GoOutdoors(me, Beside(p, 2f));
             p.Data.Food = 0.8f; p.Data.Health = 1f;
@@ -602,15 +616,13 @@ namespace PegasusMod
             Riding.Pretend = null;
             Note($"death: it was {high:0.0} m up with {cargo.Count} items and {bags} bags, and came down at up to {fastest:0.0} m/s");
             Check("death: in the air, it lands its rider safely first", () => !flying || high < 4f ? "it wasn't flying" : !dying ? "it died straight away" : fastest > 5f ? $"{fastest:0.0} m/s" : me.health < health ? "they were hurt" : me.disableMoveInput || p.Rider >= 0 ? "they're still on it" : null);
-            Check("death: then it dies, and it's gone for good", () => !p.Dead || p.Dying ? "it isn't dead" : p.Air ? "it's in the air" : Store.All.ContainsKey(id) ? "it's still in the list" : jar.HomeOf == id ? "its jar is still its home" : Riding.CanMount(me, p) ? "it can be ridden" : p.Anim.Current != "die" ? p.Anim.Current : null);
+            Check("death: then it dies, and it's gone for good", () => !p.Dead || p.Dying ? "it isn't dead" : p.Air ? "it's in the air" : Store.All.ContainsKey(id) ? "it's still in the list" : Riding.CanMount(me, p) ? "it can be ridden" : p.Anim.Current != "die" ? p.Anim.Current : null);
             yield return Wait(2f);
             var dropped = Object.FindObjectsOfType<Saddlebag>();
             Check("death: its cargo and its bags are left there, and can be used again", () => cargo.Count == 0 ? "there wasn't any cargo" : cargo.Any(g => g == null || !g.grabbable || Vector3.Distance(g.transform.position, p.transform.position) > 5f) ? "some cargo is missing"
                 : dropped.Length != bags || dropped.Any(b => !b.grabbable || Vector3.Distance(b.transform.position, p.transform.position) > 5f) ? $"{dropped.Length} of {bags} bags" : p.Anim.Bags.Count > 0 ? "it's still wearing some" : null);
             yield return Picture("28-dead", () => p.transform.position + Vector3.up * 0.6f, p.Yaw + 60f, 4f, 3.2f, true, 0.3f);
-            Net.Act("close", jar.NetworkObjectId, p.Id);
-            yield return Wait(0.5f);
-            Check("death: it can't go in a jar", () => jar.Peg == -1 ? null : $"the jar holds {jar.Peg}");
+            Check("death: it can't be whistled for", () => { Net.Whistle(me); return p.Mind.Now == Mind.Doing.Come ? "it came" : null; });
             foreach (var g in cargo) if (g != null && g.IsSpawned) g.NetworkObject.Despawn(true);
             foreach (var b in dropped) if (b != null && b.IsSpawned) b.NetworkObject.Despawn(true);
         }

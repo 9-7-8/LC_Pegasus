@@ -64,7 +64,7 @@ namespace PegasusMod
             {
                 if (!Area.Fits(point, out var at)) continue;
                 var data = Store.New(); data.Wild = true;
-                return Net.LetOut(data, at, UnityEngine.Random.Range(0f, 360f), null);
+                return Net.LetOut(data, at, UnityEngine.Random.Range(0f, 360f));
             }
             return null;
         }

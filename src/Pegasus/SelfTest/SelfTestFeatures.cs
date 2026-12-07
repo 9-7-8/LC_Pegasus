@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using GameNetcodeStuff;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using Object = UnityEngine.Object;
 
 namespace PegasusMod
@@ -33,14 +34,16 @@ namespace PegasusMod
             Note($"testing at {spot:F1}, {Vector3.Distance(spot, sor.elevatorTransform.position):0} m from the ship, with pictures at {light:F1}");
             GoOutdoors(me, light);
             yield return Wait(1f);
-            var jar = MakeJar(me.transform.position + me.transform.forward * 1.2f + Vector3.up * 0.5f, sor.propsContainer, false);
-            yield return Wait(3f);
-            int id = jar.Peg;
-            PegAnim tiny = jar.GetComponentInChildren<PegAnim>();
-            yield return Until(() => tiny != null && tiny.Look != null && tiny.Look.Ready, 10f);
-            Check("coat: the tiny pegasus in the jar has its own coat", () => tiny == null ? "no tiny pegasus" : tiny.Look == null ? "no coat" : tiny.Look.Number != Store.Get(id).Coat ? "a different coat" : tiny.Look.Texture == null ? "not painted" : tiny.Skin.forceRenderingOff ? "hidden" : null);
-            Net.Act("open", jar.NetworkObjectId);
-            yield return Wait(2f);
+            // the ship has landed, so a figurine on the ground would wake straight away: this one counts as inside the facility
+            // (where figurines don't wake) until its coat has been checked
+            var d0 = Store.New();
+            var fig = Figurine.Make(d0, me.transform.position + me.transform.forward * 1.2f + Vector3.up * 0.3f, 0f, sor.propsContainer, false, false, true);
+            int id = d0.Id;
+            PegAnim tiny = null;
+            yield return Until(() => (tiny = fig != null ? fig.Tiny : null) != null && tiny.Look != null && tiny.Look.Ready, 10f);
+            Check("coat: a figurine has its pegasus's own coat", () => tiny == null ? "no tiny pegasus" : tiny.Look == null ? "no coat" : tiny.Look.Number != Store.Get(id).Coat ? "a different coat" : tiny.Look.Texture == null ? "not painted" : tiny.Skin.forceRenderingOff ? "hidden" : null);
+            if (fig != null) fig.isInFactory = false;
+            yield return Until(() => Pegasus.All.Any(x => x.Data?.Id == id), 8f);
             var p = Pegasus.All.FirstOrDefault();
             Check("features: a pegasus to test with", () => p != null && p.Data?.Id == id ? null : "none");
             if (p == null) yield break;
@@ -49,21 +52,22 @@ namespace PegasusMod
             yield return UiPart(p, me);
             yield return SitPart(p, me);
             yield return WallPart(p, me, spot);
-            yield return BagPart(p, me, jar, spot, light);
+            yield return BagPart(p, me, spot, light);
             p = Pegasus.All.FirstOrDefault(x => x.Data?.Id == id);
             Check("features: it's still here after the bags test", () => p != null ? null : "it isn't");
             if (p == null) yield break;
             p.Mind.ReturnAt = Time.time + 5000f;
             yield return CarePart(p, me, spot);
-            yield return WildPart(me, jar, spot);
+            yield return WildPart(me, spot);
+            yield return WhistlePart(p, me, spot);
+            yield return FallPart(p, me, spot);
             yield return StormPart(p, me, spot);
-            yield return DeathPart(p, me, jar, spot);
-            yield return DropPart(spot);
+            yield return DeathPart(p, me, spot);
             SoundPart();
             Check("the new settings are off or at their planned numbers by default", () =>
             {
                 var c = Plugin.C;
-                return (bool)c.FullJars.DefaultValue || (bool)c.CrewCanHurt.DefaultValue ? "something is on" : null;
+                return (bool)c.CrewCanHurt.DefaultValue ? "something is on" : !(bool)c.Figurines.DefaultValue ? "FigurinesWhenLeaving is off (her ask: on by default)" : (Key)c.WhistleKey.DefaultValue != Key.K ? "the whistle isn't K" : null;
             });
             Check("no Pegasus errors in the log", () => errors.Count == 0 ? null : string.Join(" || ", errors));
         }

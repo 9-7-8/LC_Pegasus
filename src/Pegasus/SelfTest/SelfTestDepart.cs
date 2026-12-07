@@ -6,8 +6,8 @@ using Object = UnityEngine.Object;
 
 namespace PegasusMod
 {
-    /// <summary>Really leaving a moon with PutAwayWhenLeaving on, while someone is riding, with more pegasi than jars. Then
-    /// being fired. (--pegasus-depart, from tools/selftest.sh plain depart, without Company R&D.)</summary>
+    /// <summary>Really leaving a moon with FigurinesWhenLeaving on, while someone is riding: every tame pegasus becomes a
+    /// figurine in the ship (her ask, 2026-12-06). Then being fired. (--pegasus-depart, from tools/selftest.sh plain depart, without Company R&D.)</summary>
     internal static partial class SelfTest
     {
         static bool Depart => HasFlag("--pegasus-depart");
@@ -15,9 +15,9 @@ namespace PegasusMod
         static IEnumerator DepartRun()
         {
             var sor = StartOfRound.Instance; var me = sor.localPlayerController;
-            Check("depart: PutAwayWhenLeaving is on by default (her ask, 2026-12-05)", () => (bool)Plugin.C.PutAway.DefaultValue ? null : "it's off");
-            Plugin.C.PutAway.ConfigFile.SaveOnConfigSet = false; // only for this run, not in the profile's settings file
-            Plugin.C.PutAway.Value = true;
+            Check("depart: FigurinesWhenLeaving is on by default (her ask, 2026-12-06)", () => (bool)Plugin.C.Figurines.DefaultValue ? null : "it's off");
+            Plugin.C.Figurines.ConfigFile.SaveOnConfigSet = false; // only for this run, not in the profile's settings file
+            Plugin.C.Figurines.Value = true;
             Plugin.C.WildSafest.Value = Plugin.C.WildRiskiest.Value = 0f; // no wild ones to get in the way when it lands again
             int moon = Array.FindIndex(sor.levels, l => l.sceneName == "Level1Experimentation");
             sor.levels[moon].currentWeather = LevelWeatherType.None;
@@ -30,34 +30,25 @@ namespace PegasusMod
             foreach (var e in Object.FindObjectsOfType<EnemyAI>()) if (e.IsSpawned) e.NetworkObject.Despawn(true);
             RoundManager.Instance.currentLevel.maxOutsideEnemyPowerCount = 0; RoundManager.Instance.currentLevel.maxDaytimeEnemyPowerCount = 0;
 
-            // three pegasi outdoors: one whose own jar goes in the ship, one to ride near the ship, and one further away
+            // three pegasi outdoors: one to ride, one near and one far away
             var spot = OpenSpot();
-            var jars = new Jar[3]; var ids = new int[3];
+            var ids = new int[3];
+            GoOutdoors(me, spot);
+            yield return Wait(1f);
             for (int n = 0; n < 3; n++)
             {
-                GoOutdoors(me, spot + Vector3.right * n * 1.5f);
-                yield return Wait(1f);
-                jars[n] = MakeJar(me.transform.position + me.transform.forward * 1.2f + Vector3.up * 0.5f, sor.propsContainer, false);
-                yield return Wait(3f);
-                ids[n] = jars[n].Peg;
-                Net.Act("open", jars[n].NetworkObjectId);
+                var d = Store.New(); ids[n] = d.Id;
+                var made = Net.LetOut(d, spot + Vector3.right * (n * 4f + 3f), 0f);
+                if (n == 0) d.Bags = 1;
                 yield return Wait(1f);
             }
-            var shipSpot = sor.elevatorTransform.position + sor.elevatorTransform.rotation * new Vector3(-1f, 0.5f, -5f);
-            MoveJar(jars[0], sor.elevatorTransform, shipSpot);
-            jars[0].isInShipRoom = jars[0].isInElevator = true;
-            var spare = Object.Instantiate(Jar.Item.spawnPrefab, shipSpot + Vector3.right * 0.6f, Quaternion.identity, sor.elevatorTransform).GetComponent<Jar>();
-            spare.fallTime = 0f; spare.LoadItemSaveData(-1); // empty, as if it came from a save
-            spare.isInShipRoom = spare.isInElevator = true; spare.scrapPersistedThroughRounds = true;
-            spare.NetworkObject.Spawn();
-            yield return Wait(3f);
+            yield return Wait(2f);
             Pegasus Peg(int n) => Pegasus.All.FirstOrDefault(p => p != null && p.Data?.Id == ids[n]);
-            Check("depart: three different pegasi are outdoors, and there are two empty jars in the ship", () => ids.Distinct().Count() == 3 && ids.All(i => i > 0) && Pegasus.All.Count == 3 && jars[0].HomeOf == ids[0]
-                && Object.FindObjectsOfType<Jar>().Count(j => j.isInShipRoom && j.Peg == -1) == 2 ? null : $"ids {string.Join(", ", ids)}; {Pegasus.All.Count} outdoors; {Object.FindObjectsOfType<Jar>().Count(j => j.isInShipRoom && j.Peg == -1)} empty in the ship");
+            Check("depart: three different pegasi are outdoors", () => ids.Distinct().Count() == 3 && ids.All(i => i > 0) && Pegasus.All.Count == 3 ? null : $"ids {string.Join(", ", ids)}; {Pegasus.All.Count} outdoors");
             if (failed > 0) yield break;
             var names = ids.Select(i => Store.Get(i).Name).ToArray(); var coats = ids.Select(i => Store.Get(i).Coat).ToArray();
 
-            // ride the second one. It's the nearest to the ship except for the one that has its own jar
+            // ride the second one
             var ship = sor.elevatorTransform.position;
             var ridden = Peg(1); var far = Peg(2);
             far.Mind.ReturnAt = ridden.Mind.ReturnAt = Time.time + 1000f;
@@ -70,18 +61,19 @@ namespace PegasusMod
             var box = sor.shipInnerRoomBounds.bounds;
             var inside = Pegasus.Ground(new Vector3(box.center.x, box.min.y + 1f, box.center.z), 1f, 3f, out var floor) ? floor.point : box.center;
             var d4 = Store.New(); d4.Bags = 2;
-            var shipPeg = Net.LetOut(d4, inside, sor.elevatorTransform.eulerAngles.y, null);
+            var shipPeg = Net.LetOut(d4, inside, sor.elevatorTransform.eulerAngles.y);
             int id4 = d4.Id; string name4 = d4.Name; int coat4 = d4.Coat;
             yield return Wait(1f);
             shipPeg.Mind.ReturnAt = Time.time; shipPeg.Mind.Hurry(); // it would go home, then wander off, if it could
             var startAt = shipPeg.transform.position; float moved = 0f;
             for (float end = Time.time + 8f; Time.time < end;) { moved = Mathf.Max(moved, Vector3.Distance(shipPeg.transform.position, startAt)); yield return null; }
-            Check("ship: a pegasus in the ship stays put, even when it's time to wander or go home", () => !shipPeg.InShipNow ? "it isn't in the ship" : !shipPeg.Mind.Parked ? $"it's {shipPeg.Mind.Now}" : moved > 0.5f ? $"it moved {moved:0.00} m" : null);
+            Check("ship: a pegasus in the ship stays put, even when it's time to wander or go home", () => !shipPeg.InShipNow ? "it isn't in the ship" : shipPeg.Mind.Now != Mind.Doing.Wait ? $"it's {shipPeg.Mind.Now}" : moved > 0.5f ? $"it moved {moved:0.00} m" : null);
             Check("ship: it doesn't graze in the ship (no grass), it only gets slowly hungry", () => Care.FoodRate(shipPeg) < 0f ? null : $"food rate {Care.FoodRate(shipPeg)}");
             Check("figurine: the game will save figurines with the ship's items", () => sor.allItemsList.itemsList.Contains(Figurine.Item) ? null : "it isn't in the game's item list");
             sor.EndGameServerRpc((int)me.playerClientId);
-            // keep the far one far away until the ship goes. It wanders by itself, so its place can't be left to chance
+            // keep the far one far away until the ship goes
             var farAt = ship + (far.transform.position - ship).normalized * 80f;
+            if (Pegasus.Ground(farAt, 30f, 60f, out var farGround)) farAt = farGround.point;
             float nearest = 0f, furthest = 0f;
             for (float end = Time.realtimeSinceStartup + 90f; Time.realtimeSinceStartup < end && !sor.inShipPhase;)
             {
@@ -93,24 +85,33 @@ namespace PegasusMod
             yield return new WaitForSecondsRealtime(8f);
             Note($"depart: last seen, the ridden one was {nearest:0} m from the ship, and the far one {furthest:0} m");
             Check("depart: the ship left", () => sor.inShipPhase ? null : "it didn't");
-            Check("depart: the ridden one really was nearer", () => nearest < furthest ? null : $"{nearest:0} m and {furthest:0} m, so the next checks don't mean anything");
-            var own = Object.FindObjectsOfType<Jar>().FirstOrDefault(j => j.Peg == ids[0]);
-            var other = Object.FindObjectsOfType<Jar>().FirstOrDefault(j => j.Peg == ids[1]);
-            Check("depart: the first one is in its own jar", () => own == null ? "it isn't in a jar" : own == jars[0] ? null : "it's in a different jar");
-            Check("depart: the ridden one is in the spare jar", () => other == null ? "it isn't in a jar" : other == spare ? null : "it's in a different jar");
-            Check("depart: the furthest one was left behind for good", () => Store.All.ContainsKey(ids[2]) || Object.FindObjectsOfType<Jar>().Any(j => j.Peg == ids[2]) ? "it's still here" : null);
-            Check("depart: none are outdoors, and only the ship's two jars are left", () => Pegasus.All.Count == 0 && Object.FindObjectsOfType<Jar>().Length == 2 ? null : $"{Pegasus.All.Count} outdoors, {Object.FindObjectsOfType<Jar>().Length} jars");
+            Figurine FigOf(int id) => Object.FindObjectsOfType<Figurine>().FirstOrDefault(f => f.Peg == id && f.IsSpawned);
+            Check("depart: every tame pegasus outdoors, near or far, ridden or not, is a figurine in the ship", () =>
+            {
+                for (int n = 0; n < 3; n++) { var f = FigOf(ids[n]); if (f == null) return $"{names[n]} isn't a figurine"; if (!f.isInShipRoom || !Pegasus.InShip(f.transform.position)) return $"{names[n]}'s figurine isn't in the ship"; }
+                return null;
+            });
+            Check("depart: none are outdoors", () => Pegasus.All.Count == 0 ? null : $"{Pegasus.All.Count} outdoors");
+            Check("depart: the figurines aren't on top of each other or in a wall", () =>
+            {
+                var at = ids.Select(i => FigOf(i)).Where(f => f != null).Select(f => f.transform.position).ToList();
+                for (int a = 0; a < at.Count; a++) for (int b = a + 1; b < at.Count; b++) if (Flat(at[a] - at[b]) < 0.15f) return "two share a spot";
+                return null;
+            });
+            Check("depart: the first one kept its bag", () => Store.Get(ids[0]).Bags == 1 ? null : $"{Store.Get(ids[0]).Bags}");
             Check("depart: the names and coats haven't changed", () => Enumerable.Range(0, 2).All(n => Store.All.TryGetValue(ids[n], out var d) && d.Name == names[n] && d.Coat == coats[n]) ? null : "they have");
             Check("depart: the rider can move again, and isn't riding", () => me.disableMoveInput ? "can't move" : Pegasus.RiddenBy(me) != null ? "still riding" : null);
             var fig = Object.FindObjectsOfType<Figurine>().FirstOrDefault(f => f.Peg == id4);
             Check("figurine: the one in the ship took off as a figurine, in the ship, with its coat and bags", () => fig == null ? "no figurine" : !Pegasus.InShip(fig.transform.position) || !fig.isInShipRoom ? "it isn't in the ship"
                 : fig.Tiny == null || fig.Tiny.Look == null || fig.Tiny.Look.Number != coat4 ? "a different coat" : !fig.grabbable || !fig.CompareTag("PhysicsProp") ? "it can't be picked up" : fig.GetItemDataToSave() != id4 ? $"it saves {fig.GetItemDataToSave()}" : null);
             if (fig != null) yield return Picture("41-figurine", () => fig.transform.position + Vector3.up * 0.2f, sor.elevatorTransform.eulerAngles.y + 150f, 0.9f, 0.35f, true, 0.5f);
-            Check("depart: the save has the two in jars and the figurine", () =>
+            GameNetworkManager.Instance.SaveGame();
+            Check("depart: the save has all four", () =>
             {
                 var saved = Store.OnDisk();
-                return saved.Contains($"\"Id\":{ids[0]},") && saved.Contains($"\"Id\":{ids[1]},") && saved.Contains($"\"Id\":{id4},") && !saved.Contains($"\"Id\":{ids[2]},") ? null : saved;
+                return ids.Concat(new[] { id4 }).All(i => saved.Contains($"\"Id\":{i},")) ? null : saved;
             });
+            yield return Picture("40-figurines", () => FigOf(ids[0]).transform.position + Vector3.up * 0.2f, sor.elevatorTransform.eulerAngles.y + 150f, 1.6f, 0.6f, true, 0.5f);
             if (failed > 0) yield break;
 
             Check("figurine: after take-off it's lying on the ship's floor, so it can wake", () => fig.NotOnTheFloor);
@@ -180,14 +181,10 @@ namespace PegasusMod
             for (float t = 0; t < 90f && (sor.firingPlayersCutsceneRunning || !sor.inShipPhase); t += 0.5f) yield return new WaitForSecondsRealtime(0.5f);
             yield return new WaitForSecondsRealtime(8f);
             Check("fired: it has finished", () => !sor.firingPlayersCutsceneRunning && sor.inShipPhase ? null : "it's still going");
-            Check("fired: the jars in the ship are lost", () => Object.FindObjectsOfType<Jar>().Length == 0 ? null : $"{Object.FindObjectsOfType<Jar>().Length} left");
-            Check("fired: so is the figurine, like everything else on the ship", () => Object.FindObjectsOfType<Figurine>().Length == 0 ? null : $"{Object.FindObjectsOfType<Figurine>().Length} left");
+            Check("fired: the figurines are lost, like everything else on the ship", () => Object.FindObjectsOfType<Figurine>().Length == 0 ? null : $"{Object.FindObjectsOfType<Figurine>().Length} left");
             GameNetworkManager.Instance.SaveGame(); // what quitting in orbit does
             Check("fired: so are their pegasi, after saving", () => Store.All.Count == 0 && Pegasus.All.Count == 0 && !Store.OnDisk().Contains("\"Id\":") ? null : $"{Store.All.Count} known, {Pegasus.All.Count} outdoors; saved: {Store.OnDisk()}");
             Check("fired: the haynet stays up for good once hay was bought (her answer, 2026-12-05), and that's saved", () => Haynet.Up && Haynet.Net_.activeSelf && Haynet.Hay == 0f && ES3.Load(Haynet.SaveKey, GameNetworkManager.Instance.currentSaveFileName, false) ? null : $"up {Haynet.Up}, showing {Haynet.Net_.activeSelf}, hay {Haynet.Hay}");
-            var fresh = MakeJar(shipSpot, sor.elevatorTransform, true);
-            yield return Wait(3f);
-            Check("fired: a new jar gets a new pegasus", () => fresh.Peg > 0 && Store.All.Count == 1 && !string.IsNullOrEmpty(Store.Get(fresh.Peg).Name) ? null : $"it holds {fresh.Peg}, and {Store.All.Count} are known");
             Check("no Pegasus errors in the log", () => errors.Count == 0 ? null : errors[0]);
         }
     }

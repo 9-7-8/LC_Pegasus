@@ -134,15 +134,10 @@ namespace PegasusMod
             yield return Picture("26-robot-working-lit", Station, face + 60f, 3f, 0.6f, true);
 
             // Both mods together: a pegasus at the Company
-            var jarGo = Object.Instantiate(Jar.Item.spawnPrefab, me.transform.position + me.transform.forward * 1.2f + Vector3.up * 0.5f, Quaternion.identity, sor.propsContainer);
-            var jar = jarGo.GetComponent<Jar>();
-            jar.fallTime = 0f;
-            jarGo.GetComponent<NetworkObject>().Spawn();
-            yield return Wait(3f);
-            Net.Act("open", jar.NetworkObjectId);
+            Net.LetOut(Store.New(), me.transform.position + me.transform.forward * 3f, 0f);
             yield return Wait(2f);
             var p = Pegasus.All.FirstOrDefault();
-            Check("with both mods, a pegasus comes out at the Company and can be ridden", () =>
+            Check("with both mods, a pegasus at the Company can be ridden", () =>
             {
                 if (p == null) return "no pegasus";
                 Net.Act("ride", p.Id);
@@ -157,7 +152,7 @@ namespace PegasusMod
                 var saved = Store.OnDisk();
                 GameNetworkManager.Instance.SaveGame(); // what quitting does
                 Check("saving during a visit doesn't change the saved pegasi", () => Store.OnDisk() == saved ? null : "it changed");
-                yield return StayPart(p, jar, company);
+                yield return StayPart(p, company);
             }
         }
 
@@ -183,29 +178,27 @@ namespace PegasusMod
             yield return Wait(6f);
         }
 
-        /// <summary>Leaves one pegasus outdoors at the Company and another there in its jar, goes to another moon, then comes back.</summary>
-        static IEnumerator StayPart(Pegasus p, Jar jar, int company)
+        /// <summary>Leaves one pegasus outdoors at the Company and another as a figurine in the ship, goes to another moon, then
+        /// comes back. The one at the Company has been fed (her ask, 2026-12-06).</summary>
+        static IEnumerator StayPart(Pegasus p, int company)
         {
             var sor = StartOfRound.Instance; var me = sor.localPlayerController;
             int id = p.Data.Id, coat = p.Data.Coat; string name = p.Data.Name;
-            yield return Wait(1f); // its home catches up with where its jar is
-            var home = jar.transform.position;
-            Check("at the Company: its home is exactly where its jar is", () => Near(Vector3.Distance(p.Home, home), 0f, 0.01f, "distance"));
-            Check("its empty jar remembers whose home it is", () => jar.GetItemDataToSave() == -(id + 1) ? null : $"it saves {jar.GetItemDataToSave()}, and the pegasus is {id}");
+            yield return Wait(1f);
+            var home = p.Home;
+            Check("at the Company: its home is where it was got off", () => Flat(p.Home - p.transform.position) < 1f ? null : $"{Flat(p.Home - p.transform.position):0.0} m away");
 
-            var go2 = Object.Instantiate(Jar.Item.spawnPrefab, home + Vector3.right * 1.5f + Vector3.up * 0.5f, Quaternion.identity, sor.propsContainer);
-            var full = go2.GetComponent<Jar>();
-            full.fallTime = 0f;
-            go2.GetComponent<NetworkObject>().Spawn();
-            yield return Wait(3f);
-            int id2 = full.Peg, coat2 = Store.Get(id2).Coat; string name2 = Store.Get(id2).Name;
-            Check("a second jar has a different pegasus", () => id2 > 0 && id2 != id ? null : $"{id2} and {id}");
+            var d2 = Store.New(); int id2 = d2.Id, coat2 = d2.Coat; string name2 = d2.Name;
+            var shipSpot = sor.elevatorTransform.position + sor.elevatorTransform.rotation * new Vector3(-1f, 0.5f, -5f);
+            var inShip = Net.LetOut(d2, shipSpot, 0f);
+            yield return Wait(1f);
+            Check("a second one, in the ship, is a different pegasus", () => id2 > 0 && id2 != id && inShip != null && inShip.InShipNow ? null : $"{id2} and {id}");
 
             // saddlebags with something in one, some hunger, and hay left over
             p.Data.Bags = 3; p.Data.Food = 0.6f; p.Data.Health = 0.8f;
             Check("at the Company, it can't graze, so it gets hungry", () => Near(Care.FoodRate(p) * 60f, -0.02f, 0.0001f, "each minute"));
             Haynet.Set(0.7f);
-            Stand(p, home + Vector3.forward * 2.5f); // it may have wandered off
+            Stand(p, home);
             GoOutdoors(me, Beside(p, 2f));
             var packed = Spawn<GrabbableObject>(Any(i => i.isScrap && !i.twoHanded), Beside(p, 2f), 47);
             string packedName = packed.itemProperties.itemName;
@@ -215,70 +208,55 @@ namespace PegasusMod
             Check("at the Company: an item goes in its bags", () => p.Packed.Contains(packed) ? null : Bags(p));
 
             yield return Leave();
-            float foodLeft = Store.Get(id).Food, healthLeft = Store.Get(id).Health;
+            float healthLeft = Store.Get(id).Health;
             Check("hay left in the haynet disappears when the ship leaves", () => Near(Haynet.Hay, 0f, 0.0001f, "hay"));
-            Check("after leaving the Company, no pegasus is outdoors, but it's remembered", () =>
-                !sor.inShipPhase ? "the ship didn't leave" : Pegasus.All.Count > 0 ? "one is still outdoors"
+            Check("after leaving the Company, the one outdoors isn't a figurine but stays there, remembered", () =>
+                !sor.inShipPhase ? "the ship didn't leave" : Pegasus.All.Count > 0 ? "one is still outdoors" : Object.FindObjectsOfType<Figurine>().Any(f => f.Peg == id) ? "it's a figurine"
                 : !Store.All.TryGetValue(id, out var d) ? "it's been forgotten" : !d.Stays ? "it isn't marked as staying" : null);
+            Check("the one in the ship is a figurine", () => Object.FindObjectsOfType<Figurine>().Count(f => f.Peg == id2 && f.isInShipRoom) == 1 ? null : "it isn't");
             GameNetworkManager.Instance.SaveGame();
-            Check("saving in orbit keeps both of them, the one outdoors and the one in a jar", () => !Store.All.ContainsKey(id) ? "lost the one outdoors" : !Store.All.ContainsKey(id2) ? "lost the one in the jar" : null);
+            Check("saving in orbit keeps both of them", () => !Store.All.ContainsKey(id) ? "lost the one outdoors" : !Store.All.ContainsKey(id2) ? "lost the figurine" : null);
             Store.Load();
             Check("both are still there, unchanged, after loading the save again", () =>
                 Store.All.TryGetValue(id, out var a) && a.Stays && a.Coat == coat && a.Name == name && Store.All.TryGetValue(id2, out var b) && b.Coat == coat2 && b.Name == name2 ? null : "something changed");
 
             yield return Land(Array.FindIndex(sor.levels, l => l.sceneName == "Level1Experimentation"));
-            Check("it doesn't follow you to another moon", () => !sor.shipHasLanded ? "didn't land" : Pegasus.All.Count > 0 ? "it's here" : Store.All.ContainsKey(id) ? null : "it's been forgotten");
+            Check("it doesn't follow you to another moon", () => !sor.shipHasLanded ? "didn't land" : Pegasus.All.Any(x => x.Data?.Id == id) ? "it's here" : Store.All.ContainsKey(id) ? null : "it's been forgotten");
             yield return Leave();
 
             yield return Land(company);
-            yield return Until(() => Pegasus.All.Count > 0, 10f);
-            Check("back at the Company: it's still there, and it's the same one", () =>
-            {
-                if (!sor.shipHasLanded || sor.currentLevelID != company) return "didn't land";
-                if (Pegasus.All.Count != 1) return $"{Pegasus.All.Count} are outdoors";
-                var d = Pegasus.All[0].Data;
-                return d.Id == id && d.Coat == coat && d.Name == name ? null : $"it's {d.Name}, number {d.Id}";
-            });
-            var again = Pegasus.All.FirstOrDefault();
-            Note($"stay: food {foodLeft:0.000} and health {healthLeft:0.000} when the ship left, and {again?.Data.Food:0.000} and {again?.Data.Health:0.000} soon after landing again");
-            Check("its saddlebags are still on, and it didn't get hungry while you were away", () => again == null ? "no pegasus" : again.Data.Bags != 3 || again.Anim.Bags.Count != 3 ? Bags(again)
-                : Near(again.Data.Food, foodLeft, 0.02f, "food") ?? Near(again.Data.Health, healthLeft, 0.02f, "health"));
+            yield return Until(() => Pegasus.All.Any(x => x.Data?.Id == id), 10f);
+            var again = Pegasus.All.FirstOrDefault(x => x.Data?.Id == id);
+            Check("back at the Company: it's still there, where it was left, and it's the same one", () =>
+                !sor.shipHasLanded || sor.currentLevelID != company ? "didn't land" : again == null ? "it isn't" : again.Data.Coat != coat || again.Data.Name != name ? $"it's {again.Data.Name}" : Flat(again.transform.position - home) > 1f ? $"{Flat(again.transform.position - home):0.0} m away" : null);
+            Note($"stay: health {healthLeft:0.000} when the ship left; food {again?.Data.Food:0.000} and health {again?.Data.Health:0.000} soon after landing again");
+            Check("its saddlebags are still on, and it has been fed while you were away", () => again == null ? "no pegasus" : again.Data.Bags != 3 || again.Anim.Bags.Count != 3 ? Bags(again)
+                : Near(again.Data.Food, 1f, 0.01f, "food") ?? Near(again.Data.Health, healthLeft, 0.02f, "health"));
             var kept = Object.FindObjectsOfType<GrabbableObject>().Where(g => g.itemProperties.itemName == packedName && g.scrapValue == 47).ToList();
             Check("Company R&D kept what was in its bags, on the ground by it, and only once", () => kept.Count != 1 ? $"{kept.Count} of them" : !kept[0].grabbable || kept[0].isInShipRoom ? "it can't be picked up there"
                 : Vector3.Distance(kept[0].transform.position, home) > 60f ? $"{Vector3.Distance(kept[0].transform.position, home):0} m away" : null);
-            var jars = Object.FindObjectsOfType<Jar>();
-            Check("both jars are back, one empty and one full", () => jars.Length == 2 && jars.Count(j => j.Peg == -1) == 1 && jars.Count(j => j.Peg == id2) == 1 ? null : string.Join(", ", jars.Select(j => j.Peg)));
-            Check("the one in the jar is the same one too", () => Store.All.TryGetValue(id2, out var d) && d.Coat == coat2 && d.Name == name2 ? null : "it changed");
-            var own = jars.FirstOrDefault(j => j.HomeOf == id);
-            Check("it has its own jar again", () => own == null ? "no jar is its home" : again == null ? "no pegasus" : again.JarId != own.NetworkObjectId ? "it's linked to a different jar" : null);
-            if (again == null || own == null) yield break;
-            Check("its jar is where it was left", () => Near(Vector3.Distance(own.transform.position, home), 0f, 0.3f, "distance"));
-            Check("its home is still exactly where its jar is", () => Near(Vector3.Distance(again.Home, own.transform.position), 0f, 0.01f, "distance"));
-            me.isInElevator = false; me.isInHangarShipRoom = false; me.isInsideFactory = false;
-            if (Pegasus.Ground(home + Vector3.forward * 2.5f, 2f, 6f, out var h)) me.TeleportPlayer(h.point);
-            again.Mind.ReturnAt = Time.time; int returns = again.Mind.Returns;
-            yield return Until(() => again.Mind.Returns > returns, 60f);
-            Check("it goes back exactly to its jar, as before", () => again.Mind.Returns > returns ? Near(Vector3.Distance(again.transform.position, own.transform.position), 0f, 0.01f, "distance") : "it didn't get there");
+            yield return Until(() => Pegasus.All.Any(x => x.Data?.Id == id2), 10f);
+            Check("the figurine wakes in the ship as the same one", () => Pegasus.All.FirstOrDefault(x => x.Data?.Id == id2) is Pegasus b && b.InShipNow && b.Data.Coat == coat2 && b.Data.Name == name2 ? null : "it didn't");
+            if (again == null) yield break;
             yield return Picture("28-still-there", () => again.transform.position + Vector3.up * 1.3f, again.Yaw + 60f, 5.5f, 0.8f);
             me.TeleportPlayer(again.transform.position + again.transform.right * 2f);
+            me.isInElevator = false; me.isInHangarShipRoom = false; me.isInsideFactory = false;
             yield return Wait(0.5f);
             Check("it can still be ridden", () => { Net.Act("ride", again.Id); return again.RiderPlayer == me ? null : "couldn't get on"; });
             yield return Wait(1f);
             Net.Act("off", again.Id);
             yield return Wait(1f);
-            me.TeleportPlayer(again.transform.position + again.transform.right * 2f);
-            yield return Wait(0.5f);
-            Net.Act("close", own.NetworkObjectId, again.Id);
-            yield return Wait(1f);
-            Check("it goes back in its jar, which then isn't waiting for it", () => Pegasus.All.Count > 0 ? "still outdoors" : own.Peg != id ? $"the jar holds {own.Peg}" : own.HomeOf != 0 || Store.Get(id).Stays ? "it's still marked as staying" : null);
+            Check("then it isn't marked as staying any more", () => Store.Get(id).Stays ? "it is" : null);
 
-            // A copy can't be made, even if an old save has the same pegasus in another jar
+            // An old jar of a pegasus that's already here (as Company R&D might bring back from an old save): paid back, no copy
+            var term = Object.FindObjectOfType<Terminal>(); int credits = term.groupCredits;
             var go3 = Object.Instantiate(Jar.Item.spawnPrefab, home + Vector3.right * 3f + Vector3.up * 0.5f, Quaternion.identity, sor.propsContainer);
             var copy = go3.GetComponent<Jar>();
             copy.fallTime = 0f; copy.LoadItemSaveData(id);
-            go3.GetComponent<NetworkObject>().Spawn();
+            go3.GetComponent<Unity.Netcode.NetworkObject>().Spawn();
             yield return Wait(2.5f);
-            Check("the same pegasus can't be in two jars", () => Object.FindObjectsOfType<Jar>().Count(j => j.Peg == id) == 1 ? null : $"it's in {Object.FindObjectsOfType<Jar>().Count(j => j.Peg == id)}");
+            Check("migrate: an old jar of a pegasus that's already here is paid back, and makes no copy", () => term.groupCredits - credits != Jar.Refund ? $"{term.groupCredits - credits} credits"
+                : Pegasus.All.Count(x => x.Data?.Id == id) + Object.FindObjectsOfType<Figurine>().Count(f => f.Peg == id) != 1 ? "there are two of it" : copy != null && copy.IsSpawned ? "the jar is still there" : null);
         }
     }
 }

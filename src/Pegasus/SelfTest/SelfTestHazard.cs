@@ -34,17 +34,17 @@ namespace PegasusMod
                 var spot = scene == "Level2Assurance" ? OpenSpotAway() : OpenSpot();
                 GoOutdoors(me, spot);
                 yield return Wait(1f);
-                var jar = MakeJar(me.transform.position + me.transform.forward * 1.2f + Vector3.up * 0.5f, sor.propsContainer, false);
-                yield return Wait(3f);
-                Net.Act("open", jar.NetworkObjectId);
+                // a wild one, so it wanders (a tame one stays put), and a marker for its home
+                var d = Store.New(); d.Wild = true;
+                var p = Net.LetOut(d, me.transform.position + me.transform.forward * 3f, 0f);
+                var jar = new GameObject("PegasusTestHome").transform; jar.position = p.transform.position;
                 yield return Wait(1.5f);
-                var p = Pegasus.All.FirstOrDefault(x => x.JarId == jar.NetworkObjectId);
                 Check($"{scene}: a pegasus to test with", () => p != null ? null : "none");
                 if (p == null) yield break;
                 if (scene == "Level2Assurance") yield return MadeUpHazards(p, me, jar, spot);
                 else yield return RealHazards(scene, p, me, jar);
                 if (p != null && p.Net_ != null && p.Net_.IsSpawned) p.Net_.Despawn(true);
-                if (jar != null && jar.IsSpawned) jar.NetworkObject.Despawn(true);
+                if (jar != null) Object.Destroy(jar.gameObject);
                 yield return Leave();
                 Check($"hazards: leave {scene}", () => sor.inShipPhase ? null : "didn't leave");
             }
@@ -61,12 +61,11 @@ namespace PegasusMod
             return g;
         }
 
-        /// <summary>Puts a jar here, as if a player had put it down.</summary>
-        static IEnumerator PutJar(Pegasus p, Jar jar, Vector3 at)
+        /// <summary>Makes this its home (where a wild one was found, or where a tame one was left).</summary>
+        static IEnumerator PutJar(Pegasus p, Transform jar, Vector3 at)
         {
             if (Physics.Raycast(at + Vector3.up * 3f, Vector3.down, out var hit, 8f, Cargo.ItemMask, QueryTriggerInteraction.Ignore)) at = hit.point;
-            MoveJar(jar, StartOfRound.Instance.propsContainer, at);
-            jar.isInFactory = jar.isInShipRoom = jar.isInElevator = false;
+            jar.position = at; p.Home = at;
             yield return Wait(0.6f);
         }
 
@@ -88,9 +87,9 @@ namespace PegasusMod
                 if (Hazard.Body(pos, 0f)) { inside += Time.deltaTime; if (bad.Length < 200) bad += $" {pos:F1}"; }
                 if (!Hazard.GroundBelow(pos, out _)) nothing += Time.deltaTime;
             }
-            Note($"{where}: {seconds:0} s of wandering: {trips} trips, {moved:0} m, at most {far:0.0} m from its jar; {inside:0.0} s in a hazard, {nothing:0.0} s with no safe ground below");
+            Note($"{where}: {seconds:0} s of wandering: {trips} trips, {moved:0} m, at most {far:0.0} m from its home; {inside:0.0} s in a hazard, {nothing:0.0} s with no safe ground below");
             Check($"{where}: it wanders, but never into a hazard or over nothing", () => trips < 3 || moved < 20f ? "it hardly went anywhere, so this doesn't mean anything" : inside > 0f ? $"{inside:0.00} s in one:{bad}" : nothing > 0f ? $"{nothing:0.00} s over nothing" : null);
-            Check($"{where}: it stays within 40 m of its jar", () => far <= Plugin.C.Wander.Value + 0.05f ? null : $"{far:0.0} m");
+            Check($"{where}: it stays within 40 m of its home", () => far <= Plugin.C.Wander.Value + 0.05f ? null : $"{far:0.0} m");
         }
 
         /// <summary>Picks lots of places. None can be in a hazard. The same random places without the checks have to include
@@ -114,7 +113,7 @@ namespace PegasusMod
             if (needBad) Check($"{where}: without the checks, it would have picked some, so this test means something", () => bad > 0 ? null : "none");
         }
 
-        static IEnumerator MadeUpHazards(Pegasus p, PlayerControllerB me, Jar jar, Vector3 spot)
+        static IEnumerator MadeUpHazards(Pegasus p, PlayerControllerB me, Transform jar, Vector3 spot)
         {
             const string W = "made-up";
             yield return PutJar(p, jar, spot);
@@ -144,13 +143,13 @@ namespace PegasusMod
             yield return Until(() => p.Mind.Now == Mind.Doing.Wait && !p.Air, 20f);
             Check($"{W}: then it's somewhere safe", () => Hazard.Body(p.transform.position, 0.3f) ? "it isn't" : null);
 
-            // Its jar is under water: it goes right above it, and follows the water up
+            // Its home is under water: it goes right above it, and follows the water up
             p.Mind.ReturnAt = Time.time; int returns = p.Mind.Returns;
             yield return Until(() => p.Mind.Returns > returns, 60f);
             float top = pool.transform.position.y + 1.5f;
-            Vector3 Off() => p.transform.position - jar.transform.position;
-            Note($"{W}: with its jar under water, it's {Flat(Off()):0.000} m to the side, {p.transform.position.y - top:0.00} m above the water, in the air {p.Air}");
-            Check($"{W}: if its jar is under water, it hovers right above it instead", () => p.Mind.Returns == returns ? "it didn't get there" : !p.Mind.HoverHome || !p.Air ? "it isn't hovering" : Near(Flat(Off()), 0f, 0.02f, "to the side")
+            Vector3 Off() => p.transform.position - jar.position;
+            Note($"{W}: with its home under water, it's {Flat(Off()):0.000} m to the side, {p.transform.position.y - top:0.00} m above the water, in the air {p.Air}");
+            Check($"{W}: if its home is under water, it hovers right above it instead", () => p.Mind.Returns == returns ? "it didn't get there" : !p.Mind.HoverHome || !p.Air ? "it isn't hovering" : Near(Flat(Off()), 0f, 0.02f, "to the side")
                 ?? Near(p.transform.position.y - top, Hazard.Above, 0.1f, "above the water") ?? (Hazard.Body(p.transform.position, 0f) ? "it's in the water" : null));
             pool.transform.position += Vector3.up * 1.5f; Physics.SyncTransforms();
             yield return Wait(2f);
@@ -159,9 +158,10 @@ namespace PegasusMod
             p.Mind.ReturnAt = Time.time; returns = p.Mind.Returns;
             yield return Until(() => p.Mind.Returns > returns, 60f);
             yield return Wait(0.3f);
-            Check($"{W}: once the water's gone, it goes back exactly to its jar", () => p.Mind.Returns == returns ? "it didn't get there" : p.Air || p.Mind.HoverHome ? "it's still hovering" : Near(Off().magnitude, 0f, 0.01f, "distance"));
+            Check($"{W}: once the water's gone, it goes back exactly to its home", () => p.Mind.Returns == returns ? "it didn't get there" : p.Air || p.Mind.HoverHome ? "it's still hovering" : Near(Off().magnitude, 0f, 0.01f, "distance"));
 
-            // Its rider gets off while it's moving fast towards water
+            // Its rider gets off while it's moving fast towards water (a tame one, as only those are ridden normally)
+            p.Data.Wild = false;
             Stand(p, spot); GoOutdoors(me, Beside(p, 2f));
             yield return Mount(p, me);
             pool = Pool(p.transform.position + Vector3.forward * 16f, new Vector3(30f, 30f, 20f));
@@ -177,8 +177,8 @@ namespace PegasusMod
             yield return Wait(0.5f);
         }
 
-        /// <summary>Puts its jar as close to real water (or quicksand) as it's safe to, then lets it wander there.</summary>
-        static IEnumerator RealHazards(string scene, Pegasus p, PlayerControllerB me, Jar jar)
+        /// <summary>Puts its home as close to real water (or quicksand) as it's safe to, then lets it wander there.</summary>
+        static IEnumerator RealHazards(string scene, Pegasus p, PlayerControllerB me, Transform jar)
         {
             var places = new List<(Vector3 at, float far)>();
             foreach (var q in Object.FindObjectsOfType<QuicksandTrigger>().Where(q => !q.isInsideWater))
@@ -208,7 +208,7 @@ namespace PegasusMod
             yield return Roam(p, 75f, scene);
             p.Mind.ReturnAt = Time.time; int returns = p.Mind.Returns;
             yield return Until(() => p.Mind.Returns > returns, 60f);
-            Check($"{scene}: it still goes back exactly to its jar", () => p.Mind.Returns == returns ? "it didn't get there" : Near(Vector3.Distance(p.transform.position, jar.transform.position), 0f, 0.01f, "distance"));
+            Check($"{scene}: it still goes back exactly to its home", () => p.Mind.Returns == returns ? "it didn't get there" : Near(Vector3.Distance(p.transform.position, jar.position), 0f, 0.01f, "distance"));
         }
     }
 }

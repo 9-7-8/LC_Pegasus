@@ -4,7 +4,7 @@
     </tags>
 
     <strings>
-        <!-- Pegasus in a Jar. The first line of each is the plain one (shown when Coroner's SeriousDeathNotes is on). -->
+        <!-- Pegasus (was Pegasus in a Jar). The first line of each is the plain one (shown when Coroner's SeriousDeathNotes is on). -->
         <DeathPegasusTaming text="Was thrown off a wild pegasus and fell to their death." />
         <DeathPegasusTaming text="Tried to tame a pegasus. The pegasus disagreed." />
         <DeathPegasusTaming text="Got bucked into low orbit by an unbroken pegasus." />

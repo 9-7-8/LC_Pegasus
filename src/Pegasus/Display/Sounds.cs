@@ -85,6 +85,21 @@ namespace PegasusMod
                     }
                     break;
                 }
+                case "whistle": // two rising notes, like calling a horse
+                {
+                    s = New(0.9f); double phase = 0; float air = 0;
+                    for (int i = 0; i < s.Length; i++)
+                    {
+                        float t = i / (float)s.Length;
+                        bool second = t > 0.45f; float u = second ? (t - 0.45f) / 0.55f : t / 0.4f;
+                        float pitch = second ? Mathf.Lerp(1500f, 2300f, Mathf.Pow(u, 0.7f)) : Mathf.Lerp(1300f, 1750f, u);
+                        phase += 2 * Math.PI * pitch / Rate;
+                        air += 0.3f * (Noise() - air);
+                        float env = t > 0.4f && t < 0.45f ? 0f : Mathf.Clamp01(u * 12f) * Mathf.Clamp01((1f - u) * 8f);
+                        s[i] = ((float)Math.Sin(phase) * 0.85f + air * 0.12f) * env;
+                    }
+                    break;
+                }
                 default: throw new ArgumentException(name);
             }
             float most = 0.0001f;
@@ -94,7 +109,7 @@ namespace PegasusMod
             return s;
         }
 
-        internal static readonly string[] Names = { "flap", "hoof", "neigh", "snort", "munch" };
+        internal static readonly string[] Names = { "flap", "hoof", "neigh", "snort", "munch", "whistle" };
 
         static AudioClip Clip(string name)
         {
@@ -119,6 +134,24 @@ namespace PegasusMod
 #if DEBUG
         internal static int Played; // for the test
 #endif
+
+        static AudioSource whistler;
+
+        /// <summary>A player's whistle, heard by everyone nearby (it's a player's sound, so the pegasus volume doesn't change it).</summary>
+        internal static void Whistle(Vector3 at)
+        {
+            if (whistler == null)
+            {
+                var go = new GameObject("Pegasus.Whistle"); UnityEngine.Object.DontDestroyOnLoad(go);
+                whistler = Speaker(go); whistler.maxDistance = 60f; whistler.minDistance = 4f;
+            }
+            whistler.transform.position = at + Vector3.up * 1.6f;
+            whistler.pitch = 1f;
+            whistler.PlayOneShot(Clip("whistle"), 0.7f);
+#if DEBUG
+            Played++;
+#endif
+        }
 
         internal static void Play(AudioSource on, string name, float volume, float spread = 0.08f)
         {

@@ -13,7 +13,7 @@ namespace PegasusMod
     /// <summary>Pegasi after a real crash, or really quitting, during a visit to the Company (with Company R&D). It takes two
     /// launches (tools/reload_test.sh): --pegasus-reload-crash or --pegasus-reload-quit sets things up, then ends the game and
     /// keeps the throwaway save. --pegasus-reload-check loads it and counts. The game keeps pegasi's details in its save, but
-    /// Company R&D keeps the jars left at the Company in its own file, so the two have to match.</summary>
+    /// which ones stay at the Company is only saved in orbit, so the two have to match.</summary>
     internal static partial class SelfTest
     {
         static bool HasFlag(string f) => Environment.GetCommandLineArgs().Any(a => a.Equals(f, StringComparison.OrdinalIgnoreCase));
@@ -27,28 +27,9 @@ namespace PegasusMod
         class Expected { public int ShipId, ShipCoat, OutId, OutCoat; public string ShipName, OutName; public float X, Y, Z; }
         static string ExpectedPath => Path.Combine(BepInEx.Paths.BepInExRootPath, "Pegasus-reload.json");
 
-        /// <summary>Every copy of this pegasus: in jars and outdoors.</summary>
+        /// <summary>Every copy of this pegasus: figurines and outdoors.</summary>
         static string Copies(int id) =>
-            $"{Object.FindObjectsOfType<Jar>().Count(j => j.Peg == id && j.isInShipRoom)} in a jar in the ship, {Object.FindObjectsOfType<Jar>().Count(j => j.Peg == id && !j.isInShipRoom)} in a jar outside, {Pegasus.All.Count(p => p != null && p.Data?.Id == id)} outdoors";
-
-        static Jar MakeJar(Vector3 at, Transform parent, bool ship)
-        {
-            var go = Object.Instantiate(Jar.Item.spawnPrefab, at, Quaternion.identity, parent);
-            var jar = go.GetComponent<Jar>();
-            jar.fallTime = 0f;
-            if (ship) { jar.isInShipRoom = jar.isInElevator = true; jar.scrapPersistedThroughRounds = true; }
-            go.GetComponent<NetworkObject>().Spawn();
-            return jar;
-        }
-
-        /// <summary>Moves a jar, and where it's resting too. Otherwise the game moves it back to its old resting place.</summary>
-        static void MoveJar(Jar jar, Transform parent, Vector3 at)
-        {
-            jar.transform.SetParent(parent, true);
-            jar.transform.position = at;
-            jar.startFallingPosition = jar.targetFloorPosition = jar.transform.localPosition;
-            jar.fallTime = 1f; jar.hasHitGround = true; jar.reachedFloorTarget = true;
-        }
+            $"{Object.FindObjectsOfType<Figurine>().Count(f => f.Peg == id && f.IsSpawned && f.isInShipRoom)} figurine in the ship, {Object.FindObjectsOfType<Figurine>().Count(f => f.Peg == id && f.IsSpawned && !f.isInShipRoom)} figurine outside, {Pegasus.All.Count(p => p != null && p.Data?.Id == id && p.InShipNow)} awake in the ship, {Pegasus.All.Count(p => p != null && p.Data?.Id == id && !p.InShipNow)} outdoors";
 
         static IEnumerator ReloadRun()
         {
@@ -59,28 +40,27 @@ namespace PegasusMod
             if (failed > 0) yield break;
             if (ReloadCheck) { yield return ReloadChecks(company); yield break; }
 
-            // in orbit: the first pegasus, in its jar in the ship
-            Check("reload: it's a new save", () => Store.All.Count == 0 && Object.FindObjectsOfType<Jar>().Length == 0 ? null : $"{Store.All.Count} pegasi, {Object.FindObjectsOfType<Jar>().Length} jars");
+            // in orbit: the first pegasus, a figurine in the ship
+            Check("reload: it's a new save", () => Store.All.Count == 0 && Object.FindObjectsOfType<Figurine>().Length == 0 ? null : $"{Store.All.Count} pegasi, {Object.FindObjectsOfType<Figurine>().Length} figurines");
             if (failed > 0) yield break;
             var shipSpot = sor.elevatorTransform.position + sor.elevatorTransform.rotation * new Vector3(-1f, 0.5f, -5f);
-            var shipJar = MakeJar(shipSpot, sor.elevatorTransform, true);
+            var sd = Store.New(); int shipId = sd.Id;
+            Figurine.Make(sd, shipSpot, 0f, sor.elevatorTransform, true, true, false);
             yield return Wait(3f);
-            int shipId = shipJar.Peg;
 
-            // first visit: the second pegasus, outdoors at the Company by its jar
+            // first visit: it wakes in the ship, and the second pegasus is left outdoors at the Company, hungry
             yield return Land(company);
             var spot = OpenSpot();
             GoOutdoors(me, spot);
             yield return Wait(2f);
-            var outJar = MakeJar(me.transform.position + me.transform.forward * 1.2f + Vector3.up * 0.5f, sor.propsContainer, false);
-            yield return Wait(3f);
-            int outId = outJar.Peg;
-            Net.Act("open", outJar.NetworkObjectId);
-            yield return Wait(2f);
-            Check("reload: one in the ship, and a different one outdoors", () => shipId > 0 && outId > 0 && shipId != outId && Copies(shipId) == "1 in a jar in the ship, 0 in a jar outside, 0 outdoors"
-                && Copies(outId) == "0 in a jar in the ship, 0 in a jar outside, 1 outdoors" ? null : $"{shipId}: {Copies(shipId)}; {outId}: {Copies(outId)}");
+            var od = Store.New(); int outId = od.Id;
+            var outPeg = Net.LetOut(od, me.transform.position + me.transform.forward * 3f, 0f);
+            yield return Wait(4f);
+            od.Food = 0.2f;
+            Check("reload: one awake in the ship, and a different one outdoors", () => shipId != outId && Copies(shipId) == "0 figurine in the ship, 0 figurine outside, 1 awake in the ship, 0 outdoors"
+                && Copies(outId) == "0 figurine in the ship, 0 figurine outside, 0 awake in the ship, 1 outdoors" ? null : $"{shipId}: {Copies(shipId)}; {outId}: {Copies(outId)}");
             if (failed > 0) yield break;
-            var home = outJar.transform.position;
+            var home = outPeg.transform.position;
             var s = Store.Get(shipId); var o = Store.Get(outId);
             File.WriteAllText(ExpectedPath, JsonConvert.SerializeObject(new Expected
             {
@@ -88,47 +68,24 @@ namespace PegasusMod
             }));
             yield return Leave();
             yield return Wait(4f); // the game has saved
-            Check("reload: both are in the save", () => Store.OnDisk().Contains($"\"Id\":{shipId},") && Store.OnDisk().Contains($"\"Id\":{outId},") ? null : Store.OnDisk());
+            Check("reload: both are in the save, the one in the ship as a figurine", () => Store.OnDisk().Contains($"\"Id\":{shipId},") && Store.OnDisk().Contains($"\"Id\":{outId},") ? Copies(shipId).StartsWith("1 figurine in the ship") ? null : Copies(shipId) : Store.OnDisk());
             var before = Store.OnDisk();
 
-            // second visit: swap them over, which isn't saved
+            // second visit: it's still there and has been fed (her ask, 2026-12-06: "leaving a pegasus at gordion should have them full food when you come back")
             yield return Land(company);
-            yield return Until(() => Pegasus.All.Any(p => p.Data?.Id == outId), 12f);
+            yield return Until(() => Pegasus.All.Any(p => p.Data?.Id == outId) && Pegasus.All.Any(p => p.Data?.Id == shipId), 12f);
             var back = Pegasus.All.FirstOrDefault(p => p.Data?.Id == outId);
-            outJar = Object.FindObjectsOfType<Jar>().FirstOrDefault(j => j.HomeOf == outId);
-            shipJar = Object.FindObjectsOfType<Jar>().FirstOrDefault(j => j.Peg == shipId);
-            Check("reload: it's back outdoors with its jar, and the other is in the ship", () => back != null && outJar != null && shipJar != null && shipJar.isInShipRoom ? null
-                : $"outdoors {back != null}, its jar {outJar != null}, the ship's jar {shipJar != null}");
+            var inShip = Pegasus.All.FirstOrDefault(p => p.Data?.Id == shipId);
+            Check("company: the one left outdoors is still there, where it was left", () => back == null ? "it isn't" : Flat(back.transform.position - home) > 1f ? $"{Flat(back.transform.position - home):0.0} m away" : null);
+            Check("company: and it has been fed while you were away", () => back == null ? "it isn't there" : Near(back.Data.Food, 1f, 0.01f, "food"));
+            Check("reload: the other wakes in the ship", () => inShip != null && inShip.InShipNow ? null : Copies(shipId));
             if (failed > 0) yield break;
-            // it wanders by itself, so go to where it is each time, as a player would
-            string tried = "";
-            for (int n = 0; n < 8 && outJar.Peg != outId; n++)
-            {
-                var beside = back.transform.position + back.transform.right * 1.5f;
-                GoOutdoors(me, beside);
-                yield return Wait(0.1f);
-                float away = Vector3.Distance(me.transform.position, back.transform.position);
-                tried += $"{away:0.0} m ({(back.Air ? "in the air" : "on the ground")}); ";
-                Net.Act("close", outJar.NetworkObjectId, back.Id);
-                yield return Until(() => outJar.Peg == outId, 1f);
-                if (outJar.Peg != outId) yield return Wait(1f);
-            }
-            Note("reload: putting it back in its jar, how far away it was each time: " + tried);
-            Check("reload: the one outdoors goes back in its jar", () => outJar.Peg == outId ? null : "it didn't: " + tried);
-            if (failed > 0) yield break;
-            yield return Wait(1f);
-            MoveJar(outJar, sor.elevatorTransform, shipSpot + Vector3.right * 0.5f);
-            outJar.isInShipRoom = outJar.isInElevator = true;
-            GoOutdoors(me, home + Vector3.back * 2f);
-            yield return Wait(1f);
-            MoveJar(shipJar, sor.propsContainer, me.transform.position + me.transform.forward * 1.2f + Vector3.up * 0.1f);
-            shipJar.isInShipRoom = shipJar.isInElevator = false;
-            shipJar.isInFactory = false;
-            yield return Wait(0.5f);
-            Net.Act("open", shipJar.NetworkObjectId);
+            // swap them over, which isn't saved
+            back.Place(shipSpot + Vector3.down * 0.5f); back.Mind.Settle(back);
+            inShip.Place(home); inShip.Mind.Settle(inShip);
             yield return Wait(2f);
-            Check("reload: swapped over, with one of each", () => Copies(outId) == "1 in a jar in the ship, 0 in a jar outside, 0 outdoors" && Copies(shipId) == "0 in a jar in the ship, 0 in a jar outside, 1 outdoors"
-                ? null : $"{outId}: {Copies(outId)}; {shipId}: {Copies(shipId)}; that jar is {Vector3.Distance(shipJar.transform.position, me.transform.position):0.0} m away");
+            Check("reload: swapped over, with one of each", () => Copies(outId) == "0 figurine in the ship, 0 figurine outside, 1 awake in the ship, 0 outdoors" && Copies(shipId) == "0 figurine in the ship, 0 figurine outside, 0 awake in the ship, 1 outdoors"
+                ? null : $"{outId}: {Copies(outId)}; {shipId}: {Copies(shipId)}");
             Check("reload: nothing has been saved since orbit", () => Store.OnDisk() == before ? null : "it has");
             if (failed > 0) yield break;
 
@@ -154,18 +111,16 @@ namespace PegasusMod
             string Both() => $"the ship's: {Copies(x.ShipId)}; the other: {Copies(x.OutId)}";
 
             Check("after loading: both have the same names and coats", () => Same(x.ShipId, x.ShipCoat, x.ShipName) && Same(x.OutId, x.OutCoat, x.OutName) ? null : string.Join(", ", Store.All.Values.Select(d => $"{d.Id} {d.Name} {d.Coat}")));
-            Check("after loading, in orbit: one is in its jar in the ship, and the other isn't here", () =>
-                Copies(x.ShipId) == "1 in a jar in the ship, 0 in a jar outside, 0 outdoors" && Copies(x.OutId) == "0 in a jar in the ship, 0 in a jar outside, 0 outdoors" && Object.FindObjectsOfType<Jar>().Length == 1
+            Check("after loading, in orbit: one is a figurine in the ship, and the other isn't here", () =>
+                Copies(x.ShipId) == "1 figurine in the ship, 0 figurine outside, 0 awake in the ship, 0 outdoors" && Copies(x.OutId) == "0 figurine in the ship, 0 figurine outside, 0 awake in the ship, 0 outdoors" && Object.FindObjectsOfType<Jar>().Length == 0
                     ? null : $"{Both()}; {Object.FindObjectsOfType<Jar>().Length} jars");
             yield return Land(company);
-            yield return Until(() => Pegasus.All.Count > 0, 12f);
+            yield return Until(() => Pegasus.All.Count > 1, 12f);
             yield return Wait(3f);
             Check("after loading, at the Company: each is back where it was, with one of each", () =>
-                Copies(x.ShipId) == "1 in a jar in the ship, 0 in a jar outside, 0 outdoors" && Copies(x.OutId) == "0 in a jar in the ship, 0 in a jar outside, 1 outdoors" ? null : Both());
-            var jars = Object.FindObjectsOfType<Jar>();
-            var own = jars.FirstOrDefault(j => j.HomeOf == x.OutId);
-            Check("after loading: there are two jars, and the empty one is home to the one outdoors", () => jars.Length == 2 && own != null && own.Peg == -1 ? null : string.Join(", ", jars.Select(j => $"holds {j.Peg}, home to {j.HomeOf}")));
-            Check("after loading: that jar is where it was left", () => own == null ? "no jar" : Near(Vector3.Distance(own.transform.position, new Vector3(x.X, x.Y, x.Z)), 0f, 0.3f, "distance"));
+                Copies(x.ShipId) == "0 figurine in the ship, 0 figurine outside, 1 awake in the ship, 0 outdoors" && Copies(x.OutId) == "0 figurine in the ship, 0 figurine outside, 0 awake in the ship, 1 outdoors" ? null : Both());
+            var o = Pegasus.All.FirstOrDefault(p => p.Data?.Id == x.OutId);
+            Check("after loading: the one outdoors is where it was left", () => o == null ? "it isn't there" : Near(Flat(o.transform.position - new Vector3(x.X, x.Y, x.Z)), 0f, 1f, "distance"));
             yield return Leave();
             yield return Wait(4f);
             Check("after loading, back in orbit: both are still saved, unchanged", () =>

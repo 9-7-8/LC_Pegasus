@@ -11,23 +11,37 @@ namespace PegasusMod
         static void Early() { Pegasus.All.Clear(); if (Net.IsHost) Store.Load(); } // before the ship's items load
 
         [HarmonyPatch(typeof(StartOfRound), "Start"), HarmonyPostfix]
-        static void Begin() { Net.Init(); Jar.Borrow(); Haynet.Make(); }
+        static void Begin() { Net.Init(); Figurine.Borrow(); Haynet.Make(); }
 
         [HarmonyPatch(typeof(StartOfRound), "OnShipLandedMiscEvents"), HarmonyPostfix]
         static void Landed() { Area.Work(); Hazard.Forget(); Wild.Landed(); }
 
-        /// <summary>The ship starts to take off (every game runs this; ShipLeaveAutomatically goes through it too): pegasi inside it
-        /// become figurines before it moves.</summary>
+        /// <summary>The ship starts to take off (every game runs this; ShipLeaveAutomatically goes through it too): tame pegasi
+        /// become figurines in the ship before it moves (see Figurine.TakeOff).</summary>
         [HarmonyPatch(typeof(StartOfRound), "ShipLeave"), HarmonyPostfix]
-        static void TakingOff() { Net.LeftFrom = StartOfRound.Instance.elevatorTransform.position; Figurine.TakeOff(); }
+        static void TakingOff() => Figurine.TakeOff();
 
         [HarmonyPatch(typeof(StartOfRound), "ShipHasLeft"), HarmonyPostfix]
         static void Left() { Haynet.Set(0f); if (Net.IsHost) Net.SendHay(); Net.LeaveBehind(); } // this happens on every game
 
+        /// <summary>Being fired: the game throws out everything on the ship, figurines too, so their pegasi are forgotten
+        /// (saves aren't pruned any more, so this is where that happens).</summary>
+        [HarmonyPatch(typeof(StartOfRound), "ResetShip"), HarmonyPostfix]
+        static void Fired()
+        {
+            if (!Net.IsHost) return;
+            // ones staying at the Company are Company R&D's to keep or lose (CompanyStay.FiredPatch)
+            bool Goes(PegData d) => !Pegasus.All.Any(p => p != null && p.Data?.Id == d.Id) && !(CompanyStay.KeptWhenFired && (d.Stays || d.Kept));
+            var gone = Store.All.Values.Where(Goes).Select(d => d.Id).ToList();
+            foreach (var id in gone) Store.All.Remove(id);
+            int n = gone.Count;
+            if (n > 0) Plugin.Log.LogInfo($"Fired: {n} pegasi went with the ship's things");
+        }
+
         // Being fired doesn't take the haynet down: once hay has been bought, it stays for good (her answer, 2026-12-05).
         // Its hay has already gone when the ship left, and the game's reset after firing keeps our save key.
 
-        /// <summary>Before the game clears what was left outside, so the jars are still there to look at.</summary>
+        /// <summary>Before the game clears what was left outside.</summary>
         [HarmonyPatch(typeof(RoundManager), "DespawnPropsAtEndOfRound"), HarmonyPrefix]
         static void Cleared() => Net.LeaveBehind();
 
@@ -36,14 +50,11 @@ namespace PegasusMod
         {
             if (!Net.IsHost || StartOfRound.Instance == null) return;
             // The game only saves the ship's items in orbit, and Company R&D only saves its stored items then too. Saving during a
-            // visit could put pegasi out of step with their jars. After a crash, or quitting, they all go back to the last save.
+            // visit could put pegasi out of step with their figurines. After a crash, or quitting, they all go back to the last save.
             if (!StartOfRound.Instance.inShipPhase) return;
-            // Only pegasi in a jar or a figurine on the ship, or kept at the Company, can still exist now
-            var jarred = Object.FindObjectsOfType<Jar>().Where(j => j.Peg > 0).Select(j => j.Peg)
-                .Concat(Object.FindObjectsOfType<Figurine>().Where(f => f.Peg > 0 && !f.deactivated).Select(f => f.Peg)).ToList();
-            foreach (var d in Store.All.Values.ToList())
-                if (jarred.Contains(d.Id)) d.Stays = d.Kept = false;
-                else if (!d.Stays && !d.Kept) Store.All.Remove(d.Id);
+            // A pegasus's details are only deleted when it's really gone (left behind, or dead), never here: a figurine can be
+            // somewhere this can't see, like ShipInventory's chute, and would come back as a stranger.
+            foreach (var f in Object.FindObjectsOfType<Figurine>()) if (f.Peg > 0 && !f.deactivated && Store.All.TryGetValue(f.Peg, out var d)) d.Stays = d.Kept = false;
             Store.Save();
             Haynet.Save();
         }

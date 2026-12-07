@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace PegasusMod
 {
-    /// <summary>The host's list of every pegasus that's in a jar or outdoors.</summary>
+    /// <summary>The host's list of every pegasus that's a figurine, outdoors or staying at the Company.</summary>
     internal static class Store
     {
         const string Key = "Pegasus_Pegasi", NextKey = "Pegasus_NextId";

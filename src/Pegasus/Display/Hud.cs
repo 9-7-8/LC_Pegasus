@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace PegasusMod
 {
     /// <summary>The rider's stamina bar and status line, short messages, and the scan's markers, which show every tame pegasus
-    /// wherever it is. Drawn in the game's own style (her style book, lethal-company/STYLEBOOK.md): the terminal's font,
+    /// wherever it is, when the scan is used outdoors or in the ship. Drawn in the game's own style (her style book, lethal-company/STYLEBOOK.md): the terminal's font,
     /// copied from the ship's terminal when it's there (no font of our own), one orange tint, a near-black panel, square
     /// edges, no shadows. Status lines are in capitals; messages are in sentence case like the game's own.</summary>
     internal class Hud : MonoBehaviour
@@ -31,7 +31,7 @@ namespace PegasusMod
 
         void Update()
         {
-            CompanyStay.Tick(); Figurine.Tick(); Cargo.Keys(); RideTips.Tick();
+            CompanyStay.Tick(); Figurine.Tick(); Cargo.Keys(); WhistleKey.Tick(); RideTips.Tick();
             Draw();
         }
 
@@ -78,7 +78,8 @@ namespace PegasusMod
             if (said != null) message.text = said;
 
             int used = 0;
-            if (Time.time < ScanUntil && !me.isPlayerDead)
+            // Only outdoors or in the ship: from inside the facility, a pegasus outside showed through (her report, 2026-12-06)
+            if (Time.time < ScanUntil && !me.isPlayerDead && !me.isInsideFactory)
             {
                 var scaler = canvasGo.GetComponent<RectTransform>();
                 float w = scaler.rect.width, h = scaler.rect.height;

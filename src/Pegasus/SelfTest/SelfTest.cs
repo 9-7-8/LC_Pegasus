@@ -11,7 +11,7 @@ using Object = UnityEngine.Object;
 namespace PegasusMod
 {
     /// <summary>Only runs when the game is started with --pegasus-selftest (tools/selftest.sh). It hosts a LAN game on a
-    /// throwaway save, lands, tests the jar, riding and wandering, takes pictures, writes
+    /// throwaway save, lands, tests the pegasus, riding, staying put and wandering, takes pictures, writes
     /// BepInEx/Pegasus-selftest.txt and quits. It can't judge how riding feels, or test other players.</summary>
     internal static partial class SelfTest
     {
@@ -213,9 +213,9 @@ namespace PegasusMod
 
         static IEnumerator Run()
         {
-            // new jars are empty by default, but these tests need pegasi. And no wild ones can turn up by chance
-            Plugin.C.JarPrice.ConfigFile.SaveOnConfigSet = false; // only for this run, not in the profile's settings file
-            Plugin.C.FullJars.Value = true; Plugin.C.WildSafest.Value = Plugin.C.WildRiskiest.Value = 0f; Plugin.C.MoonChances.Value = "";
+            // no wild ones can turn up by chance
+            Plugin.C.WildSafest.ConfigFile.SaveOnConfigSet = false; // only for this run, not in the profile's settings file
+            Plugin.C.WildSafest.Value = Plugin.C.WildRiskiest.Value = 0f; Plugin.C.MoonChances.Value = "";
             PreInitSceneScript pre = null;
             yield return Until(() => (pre = Object.FindObjectOfType<PreInitSceneScript>()) != null, 60f);
             if (pre == null) { Check("launch screen", () => "never appeared"); yield break; }
@@ -235,15 +235,28 @@ namespace PegasusMod
             var me = sor.localPlayerController;
             yield return new WaitForSecondsRealtime(10f);
             sor.allowLocalPlayerDeath = false;
+            if (Probe) { yield return ProbeRun(); yield break; }
             if (Reload) { yield return ReloadRun(); yield break; }
             if (Depart) { yield return DepartRun(); yield break; }
             if (Hazards) { yield return HazardRun(); yield break; }
             if (Features) { yield return FeaturesRun(); yield break; }
-            Check("the store sells the jar", () =>
+            Check("the old jar is gone from the store, but still in the game's item list so old saves load right", () =>
             {
                 var t = Object.FindObjectOfType<Terminal>();
-                var i = t.buyableItemsList.FirstOrDefault(x => x == Jar.Item);
-                return i == null ? "not for sale" : i.creditsWorth != Plugin.C.JarPrice.Value ? $"costs {i.creditsWorth}" : null;
+                var list = sor.allItemsList.itemsList;
+                int jar = list.IndexOf(Jar.Item), bag = list.IndexOf(Saddlebag.Item), fig = list.IndexOf(Figurine.Item);
+                return t.buyableItemsList.Contains(Jar.Item) ? "it's for sale" : jar < 0 ? "it isn't in the item list" : !(jar < bag && jar < fig) ? $"it moved: jar {jar}, bag {bag}, figurine {fig}" : null;
+            });
+            Check("the store's list doesn't mention a jar", () =>
+            {
+                var n = ScriptableObject.CreateInstance<TerminalNode>(); n.displayPlanetInfo = -1;
+                string s = Object.FindObjectOfType<Terminal>().TextPostProcess("[buyableItemsList]", n);
+                return s.ToLowerInvariant().Contains("jar") ? s : null;
+            });
+            Check("the old jar settings are gone from the settings file", () =>
+            {
+                var text = File.ReadAllText(Plugin.C.WildSafest.ConfigFile.ConfigFilePath);
+                return text.Contains("[Jar]") || text.Contains("WaitAtJar") ? "they're still there" : !text.Contains("FigurinesWhenLeaving") || !text.Contains("WhistleKey") ? "the new ones aren't" : null;
             });
             Check("the model loaded", () => Model.Bones.Length == 62 && Model.Clips.Count == 9 ? null : $"{Model.Bones.Length} bones, {Model.Clips.Count} clips");
 
@@ -258,7 +271,7 @@ namespace PegasusMod
             yield return Wait(4f);
             Check("the moon's limits are known", () => Area.Known && Area.Max.x - Area.Min.x > 50f ? null : $"{Area.Min} to {Area.Max}");
 
-            // ---- the jar: somewhere open outdoors
+            // ---- the pegasus: somewhere open outdoors
             foreach (var e in Object.FindObjectsOfType<EnemyAI>()) if (e.IsSpawned) e.NetworkObject.Despawn(true);
             RoundManager.Instance.currentLevel.maxOutsideEnemyPowerCount = 0; RoundManager.Instance.currentLevel.maxDaytimeEnemyPowerCount = 0;
             int solid = sor.collidersAndRoomMaskAndDefault;
@@ -269,26 +282,12 @@ namespace PegasusMod
             me.TeleportPlayer(open);
             me.isInElevator = false; me.isInHangarShipRoom = false; me.isInsideFactory = false;
             yield return Wait(2f);
-            var jarGo = Object.Instantiate(Jar.Item.spawnPrefab, me.transform.position + me.transform.forward * 1.2f + Vector3.up * 0.5f, Quaternion.identity, sor.propsContainer);
-            var jar = jarGo.GetComponent<Jar>();
-            jar.fallTime = 0f;
-            jarGo.GetComponent<NetworkObject>().Spawn();
-            yield return Wait(3f);
-            int id = jar.Peg;
-            Check("a new jar has a named pegasus with a coat number", () => id > 0 && !string.IsNullOrEmpty(Store.Get(id).Name) && Store.Get(id).Coat > 0 ? null : $"holds {id}");
-            Check("the jar saves which pegasus it holds", () => jar.GetItemDataToSave() == id && jar.itemProperties.saveItemVariable ? null : $"saves {jar.GetItemDataToSave()}");
-            Check("the jar stands on the ground, and the game's searches find it", () =>
-                Object.FindObjectsOfType<Jar>().Contains(jar) ? Pegasus.Ground(jar.transform.position, 0.5f, 0.5f, out var h) ? Near(jar.transform.position.y, h.point.y, 0.25f, "height") : "no ground under it" : "not found");
-            // For the mod's icon: the pegasus in its jar, from several sides, with and without a light
-            foreach (var turn in new[] { 0f, 60f, 120f, 180f, 240f, 300f })
-                foreach (var lamp in new[] { 3, 8, 20 }) // per cent of the usual lamp: the glass and the white coat glare with more
-                    yield return Picture($"00-icon-{turn:0}-lamp{lamp}", () => jar.transform.position + Vector3.up * (Jar.Tall / 2f), turn, 0.62f, 0.1f, true, lamp / 100f);
-            yield return Picture("01-jar", () => jar.transform.position + Vector3.up * 0.2f, me.transform.eulerAngles.y + 90f, 0.9f, 0.25f);
-
-            Net.Act("open", jar.NetworkObjectId);
-            yield return Wait(1.5f);
-            var p = Pegasus.All.FirstOrDefault();
-            Check("opening the jar lets it out, and leaves the jar empty", () => p == null ? "no pegasus" : Pegasus.All.Count != 1 ? $"{Pegasus.All.Count} pegasi" : jar.Peg != -1 ? $"the jar holds {jar.Peg}" : p.Data.Id != id ? "a different pegasus" : null);
+            var first = Store.New();
+            int id = first.Id;
+            var p = Net.LetOut(first, me.transform.position + me.transform.forward * 3f, me.transform.eulerAngles.y + 90f);
+            yield return Wait(2f);
+            Check("a new pegasus has a name and a coat number", () => id > 0 && !string.IsNullOrEmpty(Store.Get(id).Name) && Store.Get(id).Coat > 0 ? null : $"id {id}");
+            Check("it's outdoors, and the game's searches find it", () => p == null ? "no pegasus" : Pegasus.All.Count != 1 ? $"{Pegasus.All.Count} pegasi" : p.Data.Id != id ? "a different pegasus" : null);
             if (p == null) yield break;
             Check("it stands on the ground", () => Pegasus.Ground(p.transform.position, 1f, 1f, out var h) ? p.Air ? "it's in the air" : Near(p.transform.position.y, h.point.y, 0.12f, "height") : "no ground");
             Check("its feet are at its own height, and it's as big as it should be", () =>
@@ -440,38 +439,42 @@ namespace PegasusMod
             yield return Wait(0.5f);
             Check("being teleported takes the rider off", () => p.Rider != -1 ? "still the rider" : me.disableMoveInput ? "can't walk" : Vector3.Distance(me.transform.position, open) > 4f ? $"pulled back {Vector3.Distance(me.transform.position, open):0.0} m" : null);
 
-            // ---- wandering
-            Note($"it was {Vector3.Distance(p.transform.position, p.Home):0} m from its jar when its rider got off");
-            Check("home is exactly where its jar is", () => Near(Vector3.Distance(p.Home, jar.transform.position), 0f, 0.01f, "distance"));
-            Check("it's due back at its jar in 1 to 3 minutes", () => { float s = p.Mind.ReturnAt - Time.time; return s > 50f && s <= 180f ? null : $"in {s:0} s"; });
-            p.Mind.ReturnAt = Time.time;
-            int returns = p.Mind.Returns;
-            yield return Until(() => p.Mind.Returns > returns, 90f);
-            Check("it goes back exactly to its jar", () => p.Mind.Returns > returns ? Near(Vector3.Distance(p.transform.position, jar.transform.position), 0f, 0.01f, "distance") : $"still {Vector3.Distance(p.transform.position, p.Home):0.0} m away, {p.Mind.Now}");
-            Check("then it's due back again in 1 to 3 minutes", () => { float s = p.Mind.ReturnAt - Time.time; return s > 55f && s <= 181f ? null : $"in {s:0} s"; });
+            // ---- a tame one stays where its rider got off (her ask, 2026-12-06: "have the pegasus, once tamed, stay put wherever you get off of it")
+            var home0 = p.Home;
+            Note($"it was {Flat(p.transform.position - p.Home):0.0} m from its home when the test looked, after its rider was taken off");
+            Check("tame: its home is where its rider got off", () => Flat(p.Home - p.transform.position) < 1f ? null : $"{Flat(p.Home - p.transform.position):0.0} m away");
+            var still = p.transform.position;
+            yield return Wait(20f);
+            Check("tame: it stays put (no wandering)", () => Flat(p.transform.position - still) < 0.3f && p.Mind.Now == Mind.Doing.Wait ? null : $"moved {Flat(p.transform.position - still):0.0} m, {p.Mind.Now}");
+            yield return Picture("09-staying", () => p.transform.position + Vector3.up * 1.3f, p.Yaw + 80f, 5f, 0.5f);
+
+            // ---- a wild one wanders (the same pegasus, made wild for a moment)
+            p.Data.Wild = true; p.Home = home0;
+            p.Mind.Reset(p);
+            Check("wild: it's due back at its home in 1 to 3 minutes", () => { float s = p.Mind.ReturnAt - Time.time; return s > 50f && s <= 180f ? null : $"in {s:0} s"; });
             p.Mind.ReturnAt = Time.time + 1000f;
             float furthest = 0f, moved = 0f; var last = p.transform.position; bool flew = false, walked = false;
             var seen = new HashSet<string>();
-            bool photo = false;
             float began = Time.time;
             while (Time.time < began + 110f || !walked && Time.time < began + 300f)
             {
                 furthest = Mathf.Max(furthest, Vector3.Distance(p.transform.position, p.Home));
                 moved += Vector3.Distance(last, p.transform.position); last = p.transform.position;
                 flew |= p.Air; walked |= !p.Air && Flat(p.Vel) > 0.5f; seen.Add(p.Anim.Current);
-                if (!photo && !p.Air && p.Anim.Current == "walk") { photo = true; yield return Picture("09-wandering", () => p.transform.position + Vector3.up * 1.3f, p.Yaw + 80f, 5f, 0.5f); }
                 yield return null;
             }
-            Note($"{Time.time - began:0} s of wandering: {moved:0} m, at most {furthest:0.0} m from its jar, flew {flew}, walked {walked}, animations {string.Join(", ", seen)}");
-            Check("it wanders, but never more than 40 m from its jar", () => moved < 3f ? $"only moved {moved:0.0} m" : furthest > Plugin.C.Wander.Value + 0.05f ? $"{furthest:0.0} m away" : null);
-            Check("it walks some of the time, instead of always flying", () => walked ? null : "it never walked");
-            p.Mind.ReturnAt = Time.time; returns = p.Mind.Returns;
+            Note($"{Time.time - began:0} s of wandering: {moved:0} m, at most {furthest:0.0} m from its home, flew {flew}, walked {walked}, animations {string.Join(", ", seen)}");
+            Check("wild: it wanders, but never more than 40 m from its home", () => moved < 3f ? $"only moved {moved:0.0} m" : furthest > Plugin.C.Wander.Value + 0.05f ? $"{furthest:0.0} m away" : null);
+            Check("wild: it walks some of the time, instead of always flying", () => walked ? null : "it never walked");
+            p.Mind.ReturnAt = Time.time; int returns = p.Mind.Returns;
             yield return Until(() => p.Mind.Returns > returns, 60f);
-            Check("after wandering, it goes back exactly to its jar", () => p.Mind.Returns > returns ? Near(Vector3.Distance(p.transform.position, jar.transform.position), 0f, 0.01f, "distance") : $"still {Vector3.Distance(p.transform.position, p.Home):0.0} m away, {p.Mind.Now}");
+            Check("wild: after wandering, it goes back exactly to its home", () => p.Mind.Returns > returns ? Near(Vector3.Distance(p.transform.position, home0), 0f, 0.05f, "distance") : $"still {Vector3.Distance(p.transform.position, p.Home):0.0} m away, {p.Mind.Now}");
+            p.Data.Wild = false; p.Mind.Settle(p);
+            Check("tame again: it settles where it is", () => Flat(p.Home - p.transform.position) < 0.5f ? null : $"{Flat(p.Home - p.transform.position):0.0} m away");
 
             // ---- outside the map (Crystallum, 2026-12-06: it went past a cave's walls and stayed there)
-            Check("outside the map: its jar's place counts as reachable, and past the moon's limits doesn't", () =>
-                Area.Lost(jar.transform.position) ? "its jar's place counts as lost" : !Area.Lost(new Vector3(Area.Max.x + 30f, jar.transform.position.y, jar.transform.position.z)) ? "past the edge doesn't" : !Area.Lost(jar.transform.position + Vector3.up * (Area.Max.y - jar.transform.position.y + 20f)) ? "above the height limit doesn't" : null);
+            Check("outside the map: its home counts as reachable, and past the moon's limits doesn't", () =>
+                Area.Lost(home0) ? "its home counts as lost" : !Area.Lost(new Vector3(Area.Max.x + 30f, home0.y, home0.z)) ? "past the edge doesn't" : !Area.Lost(home0 + Vector3.up * (Area.Max.y - home0.y + 20f)) ? "above the height limit doesn't" : null);
             {
                 int bad = 0, found = 0;
                 for (int i = 0; i < 300; i++)
@@ -484,7 +487,7 @@ namespace PegasusMod
                 Check("outside the map: it never picks somewhere players can't reach to wander to", () => found < 20 ? $"only {found} places found" : bad > 0 ? $"{bad} of {found} can't be reached" : null);
             }
             {
-                var past = new Vector3(Area.Max.x + 80f, jar.transform.position.y + 5f, jar.transform.position.z);
+                var past = new Vector3(Area.Max.x + 80f, home0.y + 5f, home0.z);
                 int rescues = p.Rescues;
                 p.Mind.Reset(p); p.Place(past); p.Vel = Vector3.zero; p.Air = true; p.Mind.ReturnAt = Time.time + 1000f;
                 bool lostThen = Area.Lost(p.transform.position);
@@ -493,7 +496,7 @@ namespace PegasusMod
                 float took = Time.time - put;
                 Check("outside the map: a pegasus left outside it is put back within 15 s, somewhere players can reach", () =>
                     !lostThen ? "the test place didn't count as outside" : p.Rescues == rescues ? $"still at {p.transform.position}" : took > Area.RescueAfter + 3f ? $"took {took:0} s" : Area.Lost(p.transform.position) ? "put somewhere lost" : null);
-                Note($"put back after {took:0.0} s at {p.transform.position}, {Vector3.Distance(p.transform.position, jar.transform.position):0.0} m from its jar");
+                Note($"put back after {took:0.0} s at {p.transform.position}, {Vector3.Distance(p.transform.position, home0):0.0} m from its home");
                 p.Mind.ReturnAt = Time.time + 1000f;
             }
 
@@ -507,70 +510,26 @@ namespace PegasusMod
             ScreenCapture.CaptureScreenshot(Path.Combine(Pictures, "10-scan-marker.png"));
             yield return Wait(1f);
 
-            // ---- back in the jar, then held
-            me.TeleportPlayer(p.transform.position + p.transform.right * 2f);
-            yield return Wait(0.5f);
-            Net.Act("close", jar.NetworkObjectId, p.Id);
-            yield return Wait(1f);
-            Check("it goes back in its jar", () => Pegasus.All.Count != 0 ? "still outdoors" : jar.Peg != id ? $"the jar holds {jar.Peg}" : null);
+            // ---- saving
             int coat = Store.Get(id).Coat; string pegName = Store.Get(id).Name;
             Store.Save(); Store.Load();
             Check("its name and coat number are saved and loaded", () => Store.All.TryGetValue(id, out var d) && d.Coat == coat && d.Name == pegName ? null : "they changed");
-            jar.LoadItemSaveData(id);
-            Check("a saved jar keeps the same pegasus", () => jar.Peg == id ? null : $"holds {jar.Peg}");
 
-            // ---- put away automatically, if the setting is on
-            Check("putting pegasi away when leaving is on by default (her ask, 2026-12-05)", () => (bool)Plugin.C.PutAway.DefaultValue ? null : "it's off");
-            bool wasAway = Plugin.C.PutAway.Value;
-            var spareGo = Object.Instantiate(Jar.Item.spawnPrefab, jar.transform.position + Vector3.right * 1.5f + Vector3.up * 0.5f, Quaternion.identity, sor.propsContainer);
-            var spare = spareGo.GetComponent<Jar>();
-            spare.fallTime = 0f; spare.LoadItemSaveData(-1); // empty, as if it came from a save
-            spareGo.GetComponent<NetworkObject>().Spawn();
-            yield return Wait(2.5f);
-            Net.Act("open", jar.NetworkObjectId);
-            yield return Wait(1.5f);
-            spare.isInShipRoom = true;
-            Plugin.C.PutAway.Value = false;
-            int off = Net.PutAway();
-            Check("with it off, leaving doesn't put any away", () => off == 0 && Pegasus.All.Count == 1 && spare.Peg == -1 ? null : $"{off} put away, {Pegasus.All.Count} outdoors, the jar holds {spare.Peg}");
-            Plugin.C.PutAway.Value = true;
-            spare.isInShipRoom = false;
-            int outside = Net.PutAway();
-            Check("an empty jar outside the ship isn't used", () => outside == 0 && Pegasus.All.Count == 1 ? null : $"{outside} put away");
-            spare.isInShipRoom = true;
-            var between = Pegasus.All.FirstOrDefault();
-            Net.LeaveBehind(); // the same thing that happens as the ship leaves
-            Check("with it on, it goes into an empty jar in the ship, and isn't forgotten", () =>
-                spare.Peg != id ? $"the jar holds {spare.Peg}" : !Store.All.TryGetValue(id, out var d) ? "its details were deleted" : d.Coat != coat || d.Name != pegName ? "its details changed" : jar.HomeOf != 0 ? "its old jar is still its home" : null);
-            yield return Wait(1f);
-            Check("then it isn't outdoors any more", () => Pegasus.All.Count == 0 && between == null ? null : $"{Pegasus.All.Count} outdoors");
-            // Its own jar comes first, even if there's another empty one
-            spare.Set(-1, null);
-            var own = Net.LetOut(Store.Get(id), open, 0f, jar);
-            yield return Wait(1.5f);
-            jar.isInShipRoom = true;
-            int used = Net.PutAway();
-            Check("its own jar is used before another empty one", () => used == 1 && jar.Peg == id && spare.Peg == -1 ? null : $"{used} put away, its jar holds {jar.Peg}, and the other holds {spare.Peg}");
-            jar.isInShipRoom = false;
-            spare.NetworkObject.Despawn(true);
-            Plugin.C.PutAway.Value = wasAway;
-            yield return Wait(1f);
+            // ---- an old save's jars (0.2.0 and before): paid back, and a full one becomes a figurine where it stood
+            yield return MigratePart(me);
 
-            // ---- left behind
-            Plugin.C.PutAway.Value = false;
-            Net.Act("open", jar.NetworkObjectId);
-            yield return Wait(1.5f);
-            Check("it comes out again, as the same pegasus", () => Pegasus.All.Count == 1 && Pegasus.All[0].Data.Id == id && Pegasus.All[0].Data.Coat == coat ? null : $"{Pegasus.All.Count} outdoors");
+            // ---- left behind, with FigurinesWhenLeaving off
+            Check("FigurinesWhenLeaving is on by default (her ask, 2026-12-06)", () => (bool)Plugin.C.Figurines.DefaultValue ? null : "it's off");
+            bool wasFig = Plugin.C.Figurines.Value;
+            Plugin.C.Figurines.Value = false;
             me.TeleportPlayer(sor.playerSpawnPositions[0].position);
             me.isInElevator = true; me.isInHangarShipRoom = true;
             yield return Wait(1f);
-            Check("a jar can't be opened in the ship", () => Jar.CanOpen(me) ? "it can" : null);
             sor.EndGameServerRpc((int)me.playerClientId);
             yield return Until(() => sor.inShipPhase, 90f);
             yield return Wait(3f);
-            Check("a pegasus left outdoors is gone for good", () => !sor.inShipPhase ? "the ship didn't leave" : Pegasus.All.Count > 0 ? "still there" : Store.All.ContainsKey(id) ? "still in the list" : null);
-            Plugin.C.PutAway.Value = wasAway;
-            Check("its forgotten jar is gone too", () => Object.FindObjectsOfType<Jar>().Length == 0 ? null : "still there");
+            Plugin.C.Figurines.Value = wasFig;
+            Check("with it off, a pegasus left outdoors is gone for good", () => !sor.inShipPhase ? "the ship didn't leave" : Pegasus.All.Count > 0 ? "still there" : Store.All.ContainsKey(id) ? "still in the list" : Object.FindObjectsOfType<Figurine>().Any(f => f.Peg == id) ? "it's a figurine" : null);
             if (WithRnd) yield return BenchPart();
             Check("no errors from this mod", () => errors.Count == 0 ? null : string.Join(" || ", errors));
         }

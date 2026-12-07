@@ -7,9 +7,10 @@ using Object = UnityEngine.Object;
 
 namespace PegasusMod
 {
-    /// <summary>With Company R&D, things left at the Company stay there, and so do pegasi. One left outdoors is there, by
-    /// its jar, the next time you land. Company R&D keeps the jars itself, including what's in them; this keeps the
-    /// pegasi's details. Without Company R&D, or on any other moon, they're left behind for good.</summary>
+    /// <summary>With Company R&D, things left at the Company stay there, and so do pegasi. One left outdoors is there, where
+    /// it was left, the next time you land, and it has been fed (her ask, 2026-12-06: "leaving a pegasus at gordion should
+    /// have them full food when you come back"). Without Company R&D it becomes a figurine in the ship like anywhere else
+    /// (FigurinesWhenLeaving), or is left behind for good if that's off.</summary>
     internal static class CompanyStay
     {
         const string Guid = "nine78.companyrnd", Scene = "CompanyBuilding";
@@ -22,7 +23,7 @@ namespace PegasusMod
         internal static bool Here => Installed && StartOfRound.Instance?.currentLevel != null && StartOfRound.Instance.currentLevel.sceneName == Scene;
 
         /// <summary>Company R&D's own setting for what's stored there when you're fired.</summary>
-        static bool KeptWhenFired
+        internal static bool KeptWhenFired
         {
             get
             {
@@ -32,7 +33,7 @@ namespace PegasusMod
             }
         }
 
-        /// <summary>Host: remember these. Pegasi outdoors will be put back; jars are put back by Company R&D.</summary>
+        /// <summary>Host: remember these. Pegasi outdoors will be put back.</summary>
         internal static void Remember()
         {
             foreach (var p in Pegasus.All.Where(p => p != null && p.Data != null && !p.Dead && !p.Dying && p.Net_ != null && p.Net_.IsSpawned))
@@ -40,9 +41,6 @@ namespace PegasusMod
                 var at = p.Home != Vector3.zero ? p.Home : p.transform.position;
                 p.Data.Stays = true; p.Data.X = at.x; p.Data.Y = at.y; p.Data.Z = at.z; p.Data.Yaw = p.Yaw; p.Data.Stamina = p.Stamina;
             }
-            // the same jars Company R&D keeps
-            foreach (var j in Object.FindObjectsOfType<Jar>())
-                if (j.Peg > 0 && !j.isHeld && !j.isPocketed && !j.isInShipRoom && !j.isInElevator && !j.deactivated) Store.Get(j.Peg).Kept = true;
         }
 
         /// <summary>Host, every frame: puts them back soon after the Company has loaded (Company R&D's items go first).</summary>
@@ -54,18 +52,16 @@ namespace PegasusMod
             if (since < 0f) since = Time.time;
             if (Time.time - since < 3.5f) return;
             back = true;
-            var jars = Object.FindObjectsOfType<Jar>();
             foreach (var d in Store.All.Values.Where(d => d.Stays).ToList())
             {
                 d.Stays = false;
-                // There's only ever one of each. If it's somehow in a jar or outdoors already, that's the one.
-                if (jars.Any(j => j.Peg == d.Id) || Pegasus.All.Any(p => p.Data?.Id == d.Id) || Object.FindObjectsOfType<Figurine>().Any(f => f.Peg == d.Id)) continue;
+                // There's only ever one of each. If it's somehow outdoors or a figurine already, that's the one.
+                if (Pegasus.All.Any(p => p.Data?.Id == d.Id) || Object.FindObjectsOfType<Figurine>().Any(f => f.Peg == d.Id)) continue;
                 var at = new Vector3(d.X, d.Y, d.Z);
                 if (Pegasus.Ground(at, 2f, 4f, out var hit)) at.y = hit.point.y;
-                var jar = jars.FirstOrDefault(j => j.HomeOf == d.Id);
-                if (jar != null) jar.isInFactory = false; // items that have just been put back count as indoors
-                Net.LetOut(d, at, d.Yaw, jar);
-                Plugin.Log.LogInfo($"{d.Name} is still at the Company{(jar != null ? ", with its jar" : "")}");
+                d.Food = 1f; // the Company fed it while you were away
+                Net.LetOut(d, at, d.Yaw);
+                Plugin.Log.LogInfo($"{d.Name} is still at the Company, and has been fed");
             }
         }
 
