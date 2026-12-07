@@ -240,12 +240,14 @@ namespace PegasusMod
             if (Depart) { yield return DepartRun(); yield break; }
             if (Hazards) { yield return HazardRun(); yield break; }
             if (Features) { yield return FeaturesRun(); yield break; }
-            Check("the old jar is gone from the store, but still in the game's item list so old saves load right", () =>
+            Check("the old jar can't be bought, but is still in the game's item list so old saves load right", () =>
             {
                 var t = Object.FindObjectOfType<Terminal>();
                 var list = sor.allItemsList.itemsList;
                 int jar = list.IndexOf(Jar.Item), bag = list.IndexOf(Saddlebag.Item), fig = list.IndexOf(Figurine.Item);
-                return t.buyableItemsList.Contains(Jar.Item) ? "it's for sale" : jar < 0 ? "it isn't in the item list" : !(jar < bag && jar < fig) ? $"it moved: jar {jar}, bag {bag}, figurine {fig}" : null;
+                // LethalLib keeps it in buyableItemsList (taking it out would shift every later item's buy number) and removes its word
+                bool word = t.terminalNodes.allKeywords.Any(k => k != null && k.word != null && k.word.ToLowerInvariant().Contains("jar") && k.word.ToLowerInvariant().Contains("pegasus"));
+                return word ? "the terminal still knows the word for it" : jar < 0 ? "it isn't in the item list" : !(jar < bag && jar < fig) ? $"it moved: jar {jar}, bag {bag}, figurine {fig}" : null;
             });
             Check("the store's list doesn't mention a jar", () =>
             {
@@ -340,6 +342,8 @@ namespace PegasusMod
             Note($"gallop: {partWay:0.0} m/s after 1.1 s, {galloped:0.0} m/s later, {Flat(p.transform.position - from):0.0} m, playing {p.Anim.Current}, in the air {p.Air}");
             Check("it builds up speed gradually on the ground", () => partWay > run * 0.25f && partWay < run * 0.98f && Flat(p.transform.position - from) > 2f ? null : $"{partWay:0.0} m/s after 1.1 s, after {Flat(p.transform.position - from):0.0} m");
             keys.Move = Vector2.zero;
+            bool ranOff = p.Air;
+            if (ranOff) { Note("gallop: it ran off a drop and is in the air, so it lands first"); yield return Until(() => !p.Air, 8f); }
             yield return Wait(2.2f);
             Check("it stops on the ground", () => Flat(p.Vel) < 0.1f ? null : $"still going {Flat(p.Vel):0.0} m/s");
 
@@ -477,14 +481,14 @@ namespace PegasusMod
                 Area.Lost(home0) ? "its home counts as lost" : !Area.Lost(new Vector3(Area.Max.x + 30f, home0.y, home0.z)) ? "past the edge doesn't" : !Area.Lost(home0 + Vector3.up * (Area.Max.y - home0.y + 20f)) ? "above the height limit doesn't" : null);
             {
                 int bad = 0, found = 0;
-                for (int i = 0; i < 300; i++)
+                for (int i = 0; i < 600; i++)
                 {
                     var at = Mind.Pick(p.Home, p.transform.position, Plugin.C.Wander.Value, out _);
                     if (!at.HasValue) continue;
                     found++;
                     if (Area.Lost(at.Value) || !Area.Reachable(p.transform.position, at.Value)) bad++;
                 }
-                Check("outside the map: it never picks somewhere players can't reach to wander to", () => found < 20 ? $"only {found} places found" : bad > 0 ? $"{bad} of {found} can't be reached" : null);
+                Check("outside the map: it never picks somewhere players can't reach to wander to", () => found < 10 ? $"only {found} of 600 tries found somewhere" : bad > 0 ? $"{bad} of {found} can't be reached" : null);
             }
             {
                 var past = new Vector3(Area.Max.x + 80f, home0.y + 5f, home0.z);

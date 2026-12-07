@@ -4,8 +4,6 @@
     "Distance": "Settings.md",
     "FlyingSeconds": "Settings.md",
     "MaxHeight": "Settings.md",
-    "NewJarsHaveAPegasus": "Settings.md",
-    "Price": "Settings.md",
     "RestSeconds": "Settings.md",
     "ReturnAfterAtLeast": "Settings.md",
     "ReturnAfterAtMost": "Settings.md",
@@ -15,9 +13,7 @@
     "Speed": "Settings.md",
     "TurnInAir": "Settings.md",
     "TurnOnGround": "Settings.md",
-    "WaitAtJar": "Settings.md",
     "WeightEffect": "Settings.md",
-    "PutAwayWhenLeaving": "Settings.md",
     "BagKey": "Settings.md",
     "CarrotFood": "Settings.md",
     "CarrotPrice": "Settings.md",
@@ -38,16 +34,15 @@
     "ThrowHeightAtMost": "Settings.md",
     "UnloadKey": "Settings.md",
     "Volume": "Settings.md",
-    "ThrowDeathChance": "Settings.md"
+    "ThrowDeathChance": "Settings.md",
+    "FigurinesWhenLeaving": "Settings.md",
+    "WhistleKey": "Settings.md",
+    "WhistleRange": "Settings.md"
   },
   "messages": {
-    "Get off first": "Item-Pegasus-Jar.md",
     "Land first": "Problems-and-Fixes.md",
-    "There's no pegasus close enough": "Item-Pegasus-Jar.md",
-    "You can only open it outdoors, on a moon": "Item-Pegasus-Jar.md",
-    "Put away in an empty jar on the ship": "Item-Pegasus-Jar.md",
+    "There's no pegasus close enough": "Item-Carrot.md",
     "Bring it closer to the ship": "Item-Saddlebag.md",
-    "Empty its saddlebags first": "Item-Saddlebag.md",
     "Give it a moment to calm down": "Wild-Pegasi.md",
     "It can't carry any more saddlebags": "Item-Saddlebag.md",
     "It doesn't have any saddlebags": "Item-Saddlebag.md",
@@ -61,10 +56,13 @@
     "Its saddlebags are full": "Item-Saddlebag.md",
     "Lightning is about to strike the pegasus! Take the metal scrap out of its bags!": "Health-and-Danger.md",
     "That won't fit in a saddlebag": "Item-Saddlebag.md",
-    "You need to tame it first": "Wild-Pegasi.md"
+    "You need to tame it first": "Wild-Pegasi.md",
+    "It'll stay here. Whistle for it : [K]": "Wandering-and-Scanning.md",
+    "Your pegasus can't hear you in here": "Wandering-and-Scanning.md",
+    "Your pegasus is a figurine in the ship until it lands": "Item-Pegasus-Figurine.md",
+    "Your pegasi are figurines in the ship until it lands": "Item-Pegasus-Figurine.md"
   },
   "prompts": {
-    "Open / catch : [LMB]": "Item-Pegasus-Jar.md",
     "Ride : [E]": "Problems-and-Fixes.md",
     "Feed to pegasus : [LMB]": "Item-Carrot.md",
     "Jump on : [E]": "Wild-Pegasi.md",
@@ -78,7 +76,6 @@
     "Jump off while it's low : [E]": "Wild-Pegasi.md"
   },
   "warnings": {
-    "* is already somewhere else, so this jar is empty": "Problems-and-Fixes.md",
     "Couldn't load the saved pegasi: *": "Problems-and-Fixes.md",
     "Couldn't read a message: *": "Problems-and-Fixes.md",
     "Couldn't save the pegasi: *": "Problems-and-Fixes.md",
@@ -91,10 +88,10 @@
     "Couldn't load whether the haynet is up: *": "Problems-and-Fixes.md",
     "Couldn't save whether the haynet is up: *": "Problems-and-Fixes.md",
     "Coroner already has a death line with this name (another copy of this mod?), so its deaths won't get ours: *": "Problems-and-Fixes.md",
-    "* is already somewhere else, so its figurine goes": "Problems-and-Fixes.md"
+    "* is already somewhere else, so its figurine goes": "Problems-and-Fixes.md",
+    "Couldn't take the old jar out of the store: *": "Problems-and-Fixes.md"
   },
   "items": {
-    "Pegasus jar": "Item-Pegasus-Jar.md",
     "Carrot": "Item-Carrot.md",
     "Saddlebag": "Item-Saddlebag.md",
     "Pegasus figurine": "Item-Pegasus-Figurine.md"
@@ -103,6 +100,6 @@
     "Pegasus": "Creature-Pegasus.md"
   },
   "pictures_needed": {
-    "Item-Pegasus-Figurine.md": "picture 41-figurine from selftest.sh plain depart"
+    "Item-Pegasus-Figurine.md": "picture 40-figurines from the 0.3.0 test runs"
   }
 }

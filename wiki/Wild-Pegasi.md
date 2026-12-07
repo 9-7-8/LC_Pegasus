@@ -45,7 +45,7 @@ The game's own fall damage for flat ground: about 19 m takes 30 health, about 21
 - **After anyone comes off, it needs 15 seconds** before anyone can get on again.
 - **If it doesn't get tamed, it flies straight back to where the ride began,** lands there, and stays around that spot. So after being thrown off, look for it where you jumped on.
 
-Once it's tame, it has a [name](Creature-Pegasus.md). **You need an empty [jar](Item-Pegasus-Jar.md) to take it home**, so bring one with you.
+Once it's tame, it has a [name](Creature-Pegasus.md), and it's yours. It stays where you get off it, comes when you [whistle](Wandering-and-Scanning.md), and comes along as a [figurine](Item-Pegasus-Figurine.md) when the ship leaves.
 
 ## Messages
 | Message | Why you see it |
@@ -53,4 +53,4 @@ Once it's tame, it has a [name](Creature-Pegasus.md). **You need an empty [jar](
 | "Hold on!" | You've just jumped on a wild one. The control tips at the top right say "Jump off while it's low : [E]" |
 | "It's too high to jump off now" | It's more than about 5 m up |
 | "Give it a moment to calm down" | Someone has just come off it |
-| "You need to tame it first" | You tried to put a wild one in a jar, or give it a saddlebag |
+| "You need to tame it first" | You tried to give a wild one a saddlebag |

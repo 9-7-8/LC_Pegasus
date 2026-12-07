@@ -2,11 +2,11 @@
 
 > **Spoilers:** this page explains how everything works.
 
-![A player sitting on a pegasus](https://raw.githubusercontent.com/9-7-8/LC_PegasusInAJar/main/docs/wiki-images/riding-in-game.jpg)
+![A player sitting on a pegasus](https://raw.githubusercontent.com/9-7-8/LC_Pegasus/main/docs/wiki-images/riding-in-game.jpg)
 
-*Taken in the game (v81) by an automatic test, with an extra light. The horse is from [Pegasus](https://sketchfab.com/3d-models/pegasus-2e52fb6f83d145d09e8e32d57d24b404) by Erina eka syaharani, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed for this mod. See [CREDITS.md](https://github.com/9-7-8/LC_PegasusInAJar/blob/main/CREDITS.md) for the changes.*
+*Taken in the game (v81) by an automatic test, with an extra light. The horse is from [Pegasus](https://sketchfab.com/3d-models/pegasus-2e52fb6f83d145d09e8e32d57d24b404) by Erina eka syaharani, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed for this mod. See [CREDITS.md](https://github.com/9-7-8/LC_Pegasus/blob/main/CREDITS.md) for the changes.*
 
-![A pegasus flying, with one wing raised](https://raw.githubusercontent.com/9-7-8/LC_PegasusInAJar/main/docs/wiki-images/flying.jpg)
+![A pegasus flying, with one wing raised](https://raw.githubusercontent.com/9-7-8/LC_Pegasus/main/docs/wiki-images/flying.jpg)
 
 *Rendered in Blender, not taken in the game. The horse is from [Pegasus](https://sketchfab.com/3d-models/pegasus-2e52fb6f83d145d09e8e32d57d24b404) by Erina eka syaharani, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed for this mod.*
 
@@ -18,10 +18,11 @@
 | Jump (hold) | Take off, then rise |
 | Crouch (hold) | Sink, and land |
 | B and U | Use its [saddlebags](Item-Saddlebag.md) |
+| K, when you're not riding | Whistle: your tame pegasi come to you. See [Wandering and scanning](Wandering-and-Scanning.md) |
 
 **The whole time you ride, the game's own control tips (top right of the screen) show the keys:** "Take off / rise : [Space]", "Sink / land : [Control]" and "Get off : [E]", then the [saddlebag](Item-Saddlebag.md) keys when they'd do something. Whatever you're holding keeps its tips under those, as far as there's room, and gets them all back when you get off.
 
-Jump, Crouch, moving and getting on and off use your game's own keys (Interact for getting on and off), and the tips and prompts show the keys you've set, or your controller's buttons. The ones above are the game's defaults. You can get off within about 3 m of the ground. It puts you beside the pegasus, on ground that's gentle enough to stand on if there is any. If it's all steep there, you get the gentlest side, so you might slide. If there's no space beside it, you get off where it's standing. Your crewmates can ride your pegasus too, one at a time.
+Jump, Crouch, moving and getting on and off use your game's own keys (Interact for getting on and off), and the tips and prompts show the keys you've set, or your controller's buttons. The ones above are the game's defaults. You can get off within about 3 m of the ground. It puts you beside the pegasus, on ground that's gentle enough to stand on if there is any. If it's all steep there, you get the gentlest side, so you might slide. If there's no space beside it, you get off where it's standing. When you get off a tame one, it stays right there. Your crewmates can ride your pegasus too, one at a time.
 
 **How you look to others:** you sit facing the same way as the pegasus, with a leg on each side. Your chest and head turn towards where you're looking. Your head turns up to 75 degrees, and your chest turns a bit less. Your own view can still go all the way round.
 
@@ -56,5 +57,6 @@ It rises and sinks at 60% of that speed.
 ## Safety and limits
 - Riding doesn't count as falling, so landing doesn't hurt.
 - **The game doesn't treat you as seated,** so it doesn't protect you from monsters, and you can still use items. Hits on you hurt the pegasus too: see [Health and danger](Health-and-Danger.md). If something grabs you, you come off.
-- You also come off if you die, go inside the facility, get teleported, or your pegasus dies or runs out of food (it lands first).
+- You also come off if you die, go inside the facility, get teleported, the ship takes off with your pegasus (it becomes a [figurine](Item-Pegasus-Figurine.md)), or your pegasus dies or runs out of food (it lands first).
+- **Coming off high up hurts like a normal fall, but it can't kill you,** unless a wild one throws you. See [Health and danger](Health-and-Danger.md).
 - **How far it can go:** 35 m past the moon's outermost outdoor monster points (or the ship, if that's further), and 60 m above the highest of them. Past that, it gets pushed back. On a moon without those points, it's about 235 m from the ship in each direction, and about 260 m up.

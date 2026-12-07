@@ -2,30 +2,30 @@
 
 > **Spoilers:** this page explains how everything works.
 
-![A player sitting on a pegasus](https://raw.githubusercontent.com/9-7-8/LC_PegasusInAJar/main/docs/wiki-images/riding-in-game.jpg)
+![A player sitting on a pegasus](https://raw.githubusercontent.com/9-7-8/LC_Pegasus/main/docs/wiki-images/riding-in-game.jpg)
 
-*Taken in the game (v81) by an automatic test, with an extra light. The horse is from [Pegasus](https://sketchfab.com/3d-models/pegasus-2e52fb6f83d145d09e8e32d57d24b404) by Erina eka syaharani, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed for this mod. See [CREDITS.md](https://github.com/9-7-8/LC_PegasusInAJar/blob/main/CREDITS.md) for the changes.*
+*Taken in the game (v81) by an automatic test, with an extra light. The horse is from [Pegasus](https://sketchfab.com/3d-models/pegasus-2e52fb6f83d145d09e8e32d57d24b404) by Erina eka syaharani, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed for this mod. See [CREDITS.md](https://github.com/9-7-8/LC_Pegasus/blob/main/CREDITS.md) for the changes.*
 
-![A pegasus standing with its wings folded](https://raw.githubusercontent.com/9-7-8/LC_PegasusInAJar/main/docs/wiki-images/wings-folded.jpg)
+![A pegasus standing with its wings folded](https://raw.githubusercontent.com/9-7-8/LC_Pegasus/main/docs/wiki-images/wings-folded.jpg)
 
 *Rendered in Blender, not taken in the game. The horse is from [Pegasus](https://sketchfab.com/3d-models/pegasus-2e52fb6f83d145d09e8e32d57d24b404) by Erina eka syaharani, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed for this mod.*
 
-**What it does:** one player at a time can ride it outdoors, on the ground and in the air. It can't go inside.
+**What it does:** one player at a time can ride it outdoors, on the ground and in the air, and in the ship. It can't go inside the facility. When you get off, it stays there, and it comes when you [whistle](Wandering-and-Scanning.md).
 
 | | |
 |---|---|
-| Where to get one | [Tame a wild one](Wild-Pegasi.md). If `NewJarsHaveAPegasus` is on, every new [jar](Item-Pegasus-Jar.md) has one too |
+| Where to get one | [Tame a wild one](Wild-Pegasi.md). It's the only way |
 | Is it dangerous? | It never attacks, but a wild one can throw you off, and the fall can kill you |
 | Can it be hurt? | Yes, and it can die. See [Health and danger](Health-and-Danger.md) |
 | Does it need feeding? | Yes. See [Food and the haynet](Food-and-Haynet.md) |
 | What can it carry? | Its rider, with everything they're carrying. Each of its [saddlebags](Item-Saddlebag.md) (up to 8) holds one more item |
 | Speed with a rider | A running player's speed, before weight. See [Riding and flying](Riding-and-Flying.md) |
-| Speed by itself | Walking: 1.5 m a second, or 6 if it's going home and still more than 8 m away. Flying: 6 m a second, or 9 if it's going home |
+| Speed by itself | Walking: 1.5 m a second, or 6 if it's going back to its spot or coming to a whistle and still more than 8 m away. Flying: 6 m a second, or 9 if it's going back or coming to a whistle |
 | Upgrades | None |
 | Collision shape | 1.2 m wide and 2.5 m tall (3.5 m with a rider) |
 | Steps it can walk up | Up to about 0.6 m |
 
-That shape is the middle of its body, which is what it stands on. **Its head and neck, and its rump, have their own shapes too, so they don't go into walls.** If it doesn't have room to turn, it steps away from the wall. If it still can't turn, its rider can back it out. Its wings can still go through things, and so can its tail. When nobody is riding it, it can also pass through things to get home if it's stuck, and its head can be in a wall if its jar is right next to one.
+That shape is the middle of its body, which is what it stands on. **Its head and neck, and its rump, have their own shapes too, so they don't go into walls.** If it doesn't have room to turn, it steps away from the wall. If it still can't turn, its rider can back it out. Its wings can still go through things, and so can its tail. When nobody is riding it, it can also pass through things to get back to its spot if it's stuck, and its head can be in a wall if its spot is right next to one.
 
 ## What it's doing
 | What you see | What it means |

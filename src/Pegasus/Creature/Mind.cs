@@ -74,7 +74,9 @@ namespace PegasusMod
                 if (Physics.Raycast(pos + Vector3.up * 0.5f, Vector3.down, out var hit, Hazard.Deep, StartOfRound.Instance.collidersAndRoomMaskAndDefault, QueryTriggerInteraction.Ignore)) at = hit.point;
             }
             if (!Pegasus.InShip(at) && Area.Lost(at)) at = Area.Spot(at);
-            if (!Pegasus.InShip(at) && !Hazard.Safe(at)) { var safe = SafeNear(at, Plugin.C.Wander.Value, at); if (safe.HasValue) at = safe.Value; }
+            // only moved if it's really somewhere bad (in water, quicksand or a deadly place); standing near an edge or on a slope is
+            // fine for staying put (the stricter Hazard.Safe sent it up to 40 m away in the first 0.3.0 test)
+            if (!Pegasus.InShip(at) && (Hazard.Body(at, 0f) || !Hazard.GroundBelow(at + Vector3.up * 0.5f, out _))) { var safe = SafeNear(at, Plugin.C.Wander.Value, at); if (safe.HasValue) at = safe.Value; }
             return at;
         }
 

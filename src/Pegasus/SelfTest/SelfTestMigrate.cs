@@ -29,15 +29,18 @@ namespace PegasusMod
             var empty = Old(new Vector3(0f, 0.3f, -6f), -1);
             var home = Old(new Vector3(1f, 0.3f, -6f), -4); // empty, but home to pegasus 3 in 0.2.0
             Check("migrate: an old jar can't be picked up or seen by the scan", () => full.grabbable || full.GetComponentInChildren<ScanNodeProperties>() != null ? "it can" : null);
-            yield return Wait(2.5f);
-            var fig = Object.FindObjectsOfType<Figurine>().FirstOrDefault(f => f.Peg == oldId);
+            // the ship is on the ground, so the figurine may wake almost at once: watch for it every frame
+            Jar.LastFigurine = default;
+            yield return Until(() => Jar.LastFigurine.Peg == oldId, 4f);
+            bool made = Jar.LastFigurine.Peg == oldId; var figAt = Jar.LastFigurine.At; bool figInShip = Jar.LastFigurine.InShip && Pegasus.InShip(figAt);
+            yield return Wait(1f);
             Note($"migrate: credits {credits} -> {term.groupCredits}; {Jar.Migrated - moved} jars changed");
             Check("migrate: every old jar is paid back, once", () => term.groupCredits - credits == 3 * Jar.Refund && Jar.Refunded - paid == 3 * Jar.Refund ? null : $"{term.groupCredits - credits} credits");
             Check("migrate: the jars are gone", () => Object.FindObjectsOfType<Jar>().Any(j => j != null && j.IsSpawned) ? "some are still there" : null);
-            Check("migrate: a full jar's pegasus is a figurine in the ship where the jar was, with its name, coat and bags", () => fig == null ? "no figurine" : !fig.isInShipRoom || !Pegasus.InShip(fig.transform.position) ? "it isn't in the ship"
-                : Store.Get(oldId).Name != oldName || Store.Get(oldId).Coat != oldCoat || Store.Get(oldId).Bags != 3 ? "its details changed" : Flat(fig.transform.position - ship.TransformPoint(new Vector3(-1f, 0.3f, -6f))) > 0.5f ? "somewhere else" : null);
+            Check("migrate: a full jar's pegasus is a figurine in the ship where the jar was, with its name, coat and bags", () => !made ? "no figurine" : !figInShip ? "it isn't in the ship"
+                : Store.Get(oldId).Name != oldName || Store.Get(oldId).Coat != oldCoat || Store.Get(oldId).Bags != 3 ? "its details changed" : Flat(figAt - ship.TransformPoint(new Vector3(-1f, 0.3f, -6f))) > 0.5f ? "somewhere else" : null);
             Check("migrate: an empty one doesn't make a pegasus", () => Object.FindObjectsOfType<Figurine>().Count(f => f.Peg != oldId && f.IsSpawned) == 0 ? null : "it did");
-            if (fig != null)
+            if (made)
             {
                 yield return Until(() => Pegasus.All.Any(x => x.Data?.Id == oldId), 8f);
                 var woke = Pegasus.All.FirstOrDefault(x => x.Data?.Id == oldId);

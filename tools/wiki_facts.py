@@ -45,15 +45,24 @@ def settings(code):
 def found(code):
     """Everything in the code that a player can see or change. Returns {kind: set of names}."""
     text = "\n".join(code.values())
-    say = set(re.findall(r'Hud\.Say\("([^"]+)"\)', text))
-    assert len(re.findall(r"Hud\.Say\(", text)) == text.count('Hud.Say("'), "a message isn't plain text, so this script can't read it"
+    # plain messages, $"..." ones whose only {} is a key (the wiki shows its default key), and n == 1 ? "..." : "..." ones
+    keys = {r[1]: r[2] for r in settings(code)}
+    def keyed_say(m):
+        out = re.sub(r"\{Cargo\.KeyName\(Plugin\.C\.(\w+)\.Value\)\}", lambda k: keys[k.group(1)], m)
+        assert "{" not in out, "a message has a {} this script can't read: " + m
+        return out
+    plain = re.findall(r'Hud\.Say\(\$?"([^"]+)"\)', text)
+    choice = re.findall(r'Hud\.Say\([^"()]+\? "([^"]+)" : "([^"]+)"\)', text)
+    say = {keyed_say(x) for x in plain} | {x for pair in choice for x in pair}
+    assert len(re.findall(r"Hud\.Say\(", text)) == len(plain) + len(choice), "a message isn't plain text, so this script can't read it"
     # tips that show the player's own key are written with Key("Action", "default key"): the wiki shows the default key
     keyed = set(re.sub(r'\{(?:RideTips\.)?Key\("\w+", "([^"]+)"\)\}', r'[\1]', x) for x in re.findall(r'\b\w*Tip => \$"(.*)";', text))
     assert all("{" not in x for x in keyed), keyed
     prompts = keyed | set(re.findall(r'\b\w*Tip = "([^"]+)"', text)) | set(x for g in re.findall(r"toolTips = new\[\] \{([^}]+)\}", text) for x in re.findall(r'"([^"]+)"', g)) | set(re.findall(r'"(Jump: [^"]+)"', text))
     warnings = set(re.sub(r"\{[^{}]*\}", "*", w) for w in re.findall(r'LogWarning\(\$?"([^"]+)"', text))
     return {"settings": {r[1] for r in settings(code)}, "messages": say, "prompts": prompts, "warnings": warnings,
-            "items": set(re.findall(r'\.itemName = "([^"]+)"', text)), "creatures": {n for n in re.findall(r'CreateNetworkPrefab\("Pegasus_(\w+)"\)', text)} - {"Jar", "Figurine"}}  # the figurine is an item (Item-Pegasus-Figurine.md)
+            # the old jar is still registered so old saves load, but nobody can buy, see or hold it (Old-Jars.md explains it)
+            "items": set(re.findall(r'\.itemName = "([^"]+)"', text)) - {"Pegasus jar"}, "creatures": {n for n in re.findall(r'CreateNetworkPrefab\("Pegasus_(\w+)"\)', text)} - {"Jar", "Figurine"}}  # the figurine is an item (Item-Pegasus-Figurine.md)
 
 
 def one(code, file, pattern):
@@ -67,30 +76,28 @@ def facts(code):
     s = {r[1]: r[2] for r in settings(code)}
     n = lambda k: f"{float(s[k]):g}"
     num = {k: one(code, f, p) for k, (f, p) in {
-        "reach": ("Jar.cs", r"Reach = ([\d.]+)f"), "item": ("Jar.cs", r"Item\.weight = ([\d.]+)f"), "ahead": ("NetHost.cs", r"ahead \* ([\d.]+)f"),
-        "edge": ("Area.cs", r"Edge = ([\d.]+)f"), "graze": ("Mind.cs", r"waitFrom \+ ([\d.]+)f"), "scan": ("Hud.cs", r"ScanUntil = Time\.time \+ ([\d.]+)f"),
+        "edge": ("Area.cs", r"Edge = ([\d.]+)f"), "graze": ("Mind.cs", r"Grazing = !p\.Air && Time\.time > waitFrom \+ ([\d.]+)f"), "scan": ("Hud.cs", r"ScanUntil = Time\.time \+ ([\d.]+)f"),
         "takeoff": ("Riding.cs", r"k\.Up && !down && p\.Stamina > ([\d.]+)f"), "sink": ("Riding.cs", r"want\.y = -([\d.]+)f"),
         "off": ("Riding.cs", r"Ground\(p\.transform\.position, 0\.5f, ([\d.]+)f"), "radius": ("Pegasus.cs", r"Radius = ([\d.]+)f"),
         "tall": ("Pegasus.cs", r"float Radius = [\d.]+f, Tall = ([\d.]+)f"), "ridden": ("Pegasus.cs", r"TallRidden = ([\d.]+)f"), "step": ("Pegasus.cs", r"StepUp = ([\d.]+)f"),
     }.items()}
     per = float(s["WeightEffect"])
-    RF, WS, JAR, PEG = "Riding-and-Flying.md", "Wandering-and-Scanning.md", "Item-Pegasus-Jar.md", "Creature-Pegasus.md"
+    RF, WS, PEG = "Riding-and-Flying.md", "Wandering-and-Scanning.md", "Creature-Pegasus.md"
     out = [
-        ("Getting-Started.md", f"It costs {s['Price']} credits"),
-        (JAR, f"| Price | {s['Price']} credits |"), (JAR, f"| Weight | {round((num['item'] - 1) * 105)} lb |"),
-        (JAR, f"within {num['reach']:g} m"), (JAR, f"about {num['ahead']:g} m in front of you"),
         (RF, f"1 + {per:g} x pounds / 105"), (RF, f"at {float(s['ClimbSpeed']):.0%} of that speed"), (RF, f"about {n('SecondsToFullSpeed')} seconds to full speed"),
         (RF, f"about {n('SecondsToStopOnGround')} seconds on the ground, or {n('SecondsToStopInAir')} seconds in the air"),
         (RF, f"up to {n('TurnOnGround')} degrees a second on the ground, and {n('TurnInAir')} in the air"),
         (RF, f"lasts {n('FlyingSeconds')} seconds in the air"), (RF, f"takes {n('RestSeconds')} seconds on the ground"),
         (RF, f"more than {num['takeoff']:.0%} to take off"), (RF, f"at about {num['sink']:g} m a second"), (RF, f"within about {num['off']:g} m of the ground"),
         (RF, f"{num['edge']:g} m past the moon's outermost outdoor monster points"), (RF, f"{n('MaxHeight')} m above the highest of them"),
-        (WS, f"up to {n('Distance')} m from its jar"), (WS, f"every {n('ReturnAfterAtLeast')} to {n('ReturnAfterAtMost')} seconds"), (WS, f"stays about {n('WaitAtJar')} seconds"),
-        (WS, f"more than about {num['graze']:g} seconds"), (WS, f"for {num['scan']:g} seconds"),
+        (WS, f"up to {n('Distance')} m from where it was found"), (WS, f"every {n('ReturnAfterAtLeast')} to {n('ReturnAfterAtMost')} seconds"),
+        (WS, f"stays about {one(code, 'Mind.cs', r'WaitAtHome = ([0-9.]+)f'):g} seconds"),
+        (WS, f"more than about {num['graze']:g} seconds"), (WS, f"for {num['scan']:g} seconds"), (WS, f"for {one(code, 'Area.cs', r'RescueAfter = ([0-9.]+)f'):g} seconds"),
         (PEG, f"| Collision shape | {2 * num['radius']:g} m wide and {num['tall']:g} m tall ({num['ridden']:g} m with a rider) |"),
         (PEG, f"| Steps it can walk up | Up to about {num['step']:g} m |"),
     ]
     f = lambda file, p: one(code, file, p)
+    AHEAD, FED = r"pos \+ d \* ([0-9.]+)f", r"d\.Food = ([0-9.]+)f;"
     BAG, CAR, HAY, WILD, HP = "Item-Saddlebag.md", "Item-Carrot.md", "Food-and-Haynet.md", "Wild-Pegasi.md", "Health-and-Danger.md"
     bagweight = f("Goods.cs", r'"Saddlebag"; i\.weight = ([\d.]+)f')
     ride, heavy = float(s["RidingHunger"]), f("Care.cs", r"HeavyPounds = ([\d.]+)f")
@@ -104,7 +111,14 @@ def facts(code):
         (HAY, f"with no weight | Loses {ride:g}% a minute"), (HAY, f"with {heavy:g} lb"), (HAY, f"Loses {ride * 2:g}% a minute"), (HAY, f"Gains {n('GrazingPerTrip')}% over a whole trip"),
         (HAY, f"| Loses {n('IdleHunger')}% a minute |"), (HAY, f"It costs {s['HayPrice']} credits"), (HAY, f"at least {f('Riding.cs', r'LeastFood = ([0-9.]+)f'):.0%}"),
         (HAY, f"below {f('Haynet.cs', r'p.Data.Food < ([0-9.]+)f && sor'):.0%} food, within {f('Haynet.cs', r'Near = ([0-9.]+)f, EatSeconds'):g} m"),
-        (HAY, f"its {n('Distance')} m wandering distance"), (HAY, f"about {f('Haynet.cs', r'EatSeconds = ([0-9.]+)f'):g} second,"),
+        (HAY, f"within {f('Haynet.cs', r'Near = ([0-9.]+)f, EatSeconds'):g} m of the spot where it's staying"), (HAY, f"about {f('Haynet.cs', r'EatSeconds = ([0-9.]+)f'):g} second,"),
+        (HAY, f"At {f('Mind.cs', r'Starving = ([0-9.]+)f'):.0%} food or less"), (HAY, f"until it has {f('Mind.cs', r'FedEnough = ([0-9.]+)f'):.0%} food"),
+        (HAY, f"up to {f('Mind.cs', r'FoodSearch = ([0-9.]+)f'):g} m away"),
+        (WS, f"within {n('WhistleRange')} m of you"), (WS, f"about {f('Mind.cs', AHEAD):g} m in front of you"),
+        (WS, f"once every {f('NetHost.cs', r'WhistleEvery = ([0-9.]+)f'):g} seconds"), (WS, f"| `{s['WhistleKey']}` |"),
+        ("Staying-at-the-Company.md", f"at {f('CompanyStay.cs', FED):.0%} food"),
+        (HP, f"at most {f('Throw.cs', r'Most = ([0-9]+);'):g} health"),
+        ("Item-Pegasus-Figurine.md", f"({f('Figurine.cs', r'Size = ([0-9.]+)f'):.0%} of the real one)"),
         (WILD, f"| D | {n('ChanceOnSafestMoons')}% |"), (WILD, f"| S+++ | {n('ChanceOnRiskiestMoons')}% |"),
         (WILD, f"climbs {n('ThrowHeightAtLeast')} to {n('ThrowHeightAtMost')} m"), (WILD, f"first try has a {n('TameChance')}% chance"), (WILD, f"goes up by {n('TameChanceAfterEachThrow')}%"),
         (WILD, f"bucks for about {f('Wild.cs', r'BuckSeconds = ([0-9.]+)f'):g} seconds"), (WILD, f"less than about {f('Wild.cs', r'BailHeight = ([0-9.]+)f'):g} m up"),
@@ -185,9 +199,10 @@ def selftest(code, wiki, cover):
     base = check(code, wiki, cover)
     tests = {
         "a changed default": change("code", "Cfg.cs", '"FlyingSeconds", 90f', '"FlyingSeconds", 80f'),
-        "a changed fixed number": change("code", "Jar.cs", "Reach = 6f", "Reach = 7f"),
-        "a new message": change("code", "Jar.cs", 'Hud.Say("Get off first");', 'Hud.Say("Get off first"); Hud.Say("Something new");'),
-        "a new item": change("code", "Jar.cs", 'Item.itemName = "Pegasus jar";', 'Item.itemName = "Pegasus jar"; X.itemName = "Horseshoe";'),
+        "a changed fixed number": change("code", "Haynet.cs", "EatSeconds = 1f", "EatSeconds = 2f"),
+        "a new message": change("code", "WhistleKey.cs", 'Hud.Say("Your pegasus can\'t hear you in here");', 'Hud.Say("Your pegasus can\'t hear you in here"); Hud.Say("Something new");'),
+        "a changed key in a message": change("code", "Cfg.cs", '"WhistleKey", Key.K', '"WhistleKey", Key.J'),
+        "a new item": change("code", "Goods.cs", 'i.itemName = "Carrot";', 'i.itemName = "Carrot"; X.itemName = "Horseshoe";'),
         "a new creature": change("code", "Pegasus.cs", 'CreateNetworkPrefab("Pegasus_Pegasus")', 'CreateNetworkPrefab("Pegasus_Pegasus"); Y("x"); CreateNetworkPrefab("Pegasus_Foal")'),
         "a changed coat chance": change("code", "Coat.cs", "w < 0.68", "w < 0.71"),
         "a coat chance changed on its page": change("wiki", "Coats.md", "of its own colour. It can cover part of the body, or nearly all of it | 8% |", "of its own colour. It can cover part of the body, or nearly all of it | 9% |"),

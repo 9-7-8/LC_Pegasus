@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.0
+
+**Pegasus in a Jar is now just Pegasus: the jar is gone.** Your saves and settings carry over.
+
+- **Changed: a tame pegasus stays where you get off it.** No jar to carry or open: it waits right there (on the ground below, if you got off in the air) and doesn't wander off. Wild ones still roam.
+- **New: whistle for it.** Press K (setting `WhistleKey`, each player picks their own) outdoors or in the ship, and every tame pegasus within 150 m that nobody is riding comes to you and then stays there. Everyone nearby hears the whistle. It can't hear you from inside the facility.
+- **New: every tame pegasus comes with you when you leave** (setting `FigurinesWhenLeaving`, on by default). As the ship takes off, each tame pegasus still outdoors becomes a little figurine on the ship's floor, and wakes up again once you've landed. Turn it off and any left outdoors are left behind for good, as before.
+- **New: one left at the Company is fed while you're away** (with Company R&D, which keeps things at the Company). It's still there when you come back, at full food.
+- **Changed: the haynet is inside the ship**, by the file cabinet, so a pegasus in the ship can always eat. Buying `hay` fills it at once.
+- **Changed: a starving pegasus goes to find food.** At 0% it walks to the haynet if there's hay, otherwise out of the ship to graze, then comes back to where it was. It never just stands there starving.
+- **Fixed: coming off a pegasus high up could kill you.** Being taken off in the air (by a monster, the ship leaving, anything but a wild one's throw) now hurts like a bad fall but always leaves you alive. A failed taming throw still has its 10% chance to kill (`ThrowDeathChance`).
+- **Fixed: the scan showed your pegasus through the walls from inside the facility.** Its marker now only shows when you scan outdoors or in the ship.
+- **Fixed: a pegasus could get stuck outside the map** on moons with caves (like Crystallum). It only goes where players can reach, and one that still ends up outside the map is put back within 15 seconds.
+- **Old jars are paid back.** Each jar in an old save gives back what it cost (120 credits unless you changed the price), and a full one becomes a figurine of its pegasus where it stood. The jar's old settings are taken out of the settings file.
+
 ## 0.2.0
 
 - **New: ride it into the ship and take it with you.** In the ship, a pegasus stops wandering, so it never walks back out on its own. You can still ride it. When the ship takes off with a tame pegasus inside, it becomes a little figurine of itself on the ship's floor (same coat and saddlebags; anything in the bags is unloaded into the ship first). Once the ship has landed and stopped moving, it's itself again. No jar needed. The figurine can be picked up and carried like any item, and it wakes once it's lying on the ship's floor or open ground (one put in the cupboard wakes on the floor in front of it). It's saved with the ship, kept if the whole crew dies, and lost if you're fired. The jar is still the easier way to carry a pegasus around.

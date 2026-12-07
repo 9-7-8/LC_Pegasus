@@ -1,7 +1,7 @@
 {
  "package": "9_7_8/PegasusInAJar",
  "community": "lethal-company",
- "repo": "9-7-8/LC_PegasusInAJar",
+ "repo": "9-7-8/LC_Pegasus",
  "branch": "main",
  "pages": [
   {
@@ -80,8 +80,8 @@
    "id": "7039"
   },
   {
-   "file": "Item-Pegasus-Jar.md",
-   "title": "16 Pegasus Jar",
+   "file": "Old-Jars.md",
+   "title": "16 Old Jars",
    "id": "7040"
   },
   {

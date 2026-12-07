@@ -24,6 +24,7 @@ namespace PegasusMod
         internal int Peg;
 #if DEBUG
         internal static int Migrated, Refunded; // for the test
+        internal static (int Peg, Vector3 At, bool InShip) LastFigurine;
 #endif
 
         internal static void Register()
@@ -74,7 +75,10 @@ namespace PegasusMod
             if (Peg > 0 && !Pegasus.All.Any(p => p != null && p.Data?.Id == Peg) && !FindObjectsOfType<Figurine>().Any(f => f.Peg == Peg))
             {
                 var d = Store.Get(Peg); d.Stays = d.Kept = false;
-                Figurine.Make(d, transform.position, transform.eulerAngles.y, transform.parent, isInElevator, isInShipRoom, isInFactory);
+                var f = Figurine.Make(d, transform.position, transform.eulerAngles.y, transform.parent, isInElevator, isInShipRoom, isInFactory);
+#if DEBUG
+                LastFigurine = (Peg, f.transform.position, f.isInShipRoom); // it can wake within the same frame on a landed ship
+#endif
                 what = $"{d.Name} is a figurine there now";
             }
             Plugin.Log.LogInfo($"An old pegasus jar was paid back ({Refund} credits) and taken away: {what}");

@@ -32,8 +32,8 @@ assert 'const string Known = "";' not in open(at("tools", "coat_preview", "Progr
 manifest = {
     "name": "PegasusInAJar",
     "version_number": version,
-    "website_url": "https://github.com/9-7-8/LC_PegasusInAJar",
-    "description": "Tame a wild pegasus, keep it in a jar, and fly your scrap back to the ship. Saddlebags, hunger, a different coat for every pegasus, and a chance of being thrown off. Works with Company R&D.",
+    "website_url": "https://github.com/9-7-8/LC_Pegasus",
+    "description": "Tame a wild pegasus and fly your scrap back to the ship. It stays where you leave it, comes when you whistle and rides home with you as a figurine. Saddlebags, hunger, a coat for every pegasus. Works with Company R&D.",
     "dependencies": ["BepInEx-BepInExPack-5.4.2305", "Evaisa-LethalLib-1.2.0"],
 }
 assert len(manifest["description"]) <= 250, len(manifest["description"])

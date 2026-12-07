@@ -2,7 +2,7 @@
 
 > **Spoilers:** this page explains how everything works.
 
-![A carrot standing on its tip](https://raw.githubusercontent.com/9-7-8/LC_PegasusInAJar/main/docs/wiki-images/carrot-in-game.jpg)
+![A carrot standing on its tip](https://raw.githubusercontent.com/9-7-8/LC_Pegasus/main/docs/wiki-images/carrot-in-game.jpg)
 
 *Taken in the game (v81) with an extra light. The carrot was made with code for this mod.*
 
@@ -20,7 +20,7 @@
 Hold it within 5 m of a pegasus, or while riding one, and left click. The prompt is "Feed to pegasus : [LMB]".
 
 - **Wild pegasus:** it's tame straight away, with no chance of failing. This is the safe way to do it: see [Wild pegasi](Wild-Pegasi.md). It even works while someone is being bucked off.
-- **Tame pegasus:** it gets 10% food. Hay is much cheaper, so this is for emergencies, such as a starving pegasus far from the ship.
+- **Tame pegasus:** it gets 10% food. Hay is much cheaper, so this is for emergencies, such as a starving pegasus far from the ship. A starving one also goes to find food by itself: see [Food and the haynet](Food-and-Haynet.md).
 
 ## Messages
 | Message | Why you see it |

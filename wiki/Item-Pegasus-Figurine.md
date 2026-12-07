@@ -2,25 +2,29 @@
 
 > **Spoilers:** this page explains how everything works.
 
-**What it is:** a tame pegasus that was inside the ship when it took off. It becomes a little, still figurine of itself on the ship's floor, and turns back into itself once the ship has landed again. You can pick it up and carry it. You don't need a [jar](Item-Pegasus-Jar.md) for this.
+**What it is:** a tame pegasus while the ship is away. When the ship takes off, your pegasus becomes a little, still figurine of itself on the ship's floor, and turns back into itself once the ship has landed again. You can pick it up and carry it.
 
-*No picture yet: the next game test takes one.*
+<!-- picture: 40-figurines (figurines on the ship's floor after take-off) -->
 
 | | |
 |---|---|
 | Price | Not sold. A pegasus becomes one |
-| Where to get it | Ride a tame pegasus into the ship, and take off |
+| Where to get it | Have a tame pegasus, and take off |
 | Size | About 0.4 m tall (15% of the real one) |
 | Can it be picked up? | Yes, like any tool. It weighs 2 lb |
 | Is it scrap? | No. It isn't worth anything to the Company |
 | Upgrades | None |
 
 ## How it works
-1. **In the ship, a pegasus stops wandering**, so it won't walk back out. You can still ride it.
-2. **When the ship starts to take off,** each tame pegasus inside it becomes a figurine where it stands. Its rider comes off, and anything in its saddlebags is unloaded onto the ship's floor, as if you'd pressed U. It keeps its coat and its saddlebags.
+1. **When the ship starts to take off,** every tame pegasus inside the ship becomes a figurine where it stands. With `FigurinesWhenLeaving` on (it is by default), **every tame pegasus outdoors does too**, wherever it is on the moon, and its figurine appears on a clear part of the ship's floor. Its rider comes off, and anything in its saddlebags is unloaded onto the ship's floor first, as if you'd pressed U. It keeps its coat and its saddlebags.
+2. **Everyone sees** "Your pegasus is a figurine in the ship until it lands" (or "Your pegasi are figurines in the ship until it lands" for more than one) when ones from outdoors are brought in.
 3. **In orbit,** the figurine is kept and saved with the ship's other items, so it's still there after you quit and come back.
-4. **Once the ship has landed on a moon and stopped moving,** the figurine turns back into the pegasus where it lies, with the same name, food, health and stamina. It's the same at the Company.
+4. **Once the ship has landed on a moon and stopped moving,** the figurine turns back into the pegasus where it lies, with the same name, food, health and stamina. It stays there, in the ship, until you ride it out or [whistle](Wandering-and-Scanning.md) for it, or it's starving and [goes to find food](Food-and-Haynet.md). It's the same at the Company.
 5. **It only wakes up while it's lying on the ship's floor or on the ground outdoors, or in the cupboard.** One in the cupboard wakes on the floor in front of the cupboard. If someone is holding it, it stays a figurine until it's put down; then it wakes straight away (if the ship has landed). Inside the facility it stays a figurine until it's carried out.
+
+**With `FigurinesWhenLeaving` off,** only ones inside the ship become figurines. Any left outdoors are left behind for good.
+
+**At the Company with [Company R&D](Staying-at-the-Company.md),** ones outdoors stay there instead, and are fed while you're away. Ones inside the ship still become figurines.
 
 ## What can happen to it
 | What happens | The figurine |
@@ -31,4 +35,4 @@
 | It's left inside the facility when the ship leaves | **It's lost**, and so is the pegasus, like a tool left behind |
 | It's put on the Company's desk | The Company takes it like any tool, for nothing. **The pegasus is lost** |
 
-A wild, dying or dead pegasus in the ship doesn't become a figurine: it's left behind when the ship leaves.
+A wild, dying or dead pegasus doesn't become a figurine: it's left behind when the ship leaves.

@@ -32,7 +32,7 @@ else
   rm -f "$RND/CompanyRnD.dll" "$RND/companyrnd"
   [ "$2" = "features" ] && EXTRA="--pegasus-features"   # plain features: everything built after the first version
   [ "$2" = "hazards" ] && EXTRA="--pegasus-hazards"     # plain hazards: staying out of water and deadly places, on three moons
-  [ "$2" = "depart" ] && EXTRA="--pegasus-depart"   # plain depart: really leaving with PutAwayWhenLeaving on, then being fired
+  [ "$2" = "depart" ] && EXTRA="--pegasus-depart"   # plain depart: really leaving with FigurinesWhenLeaving on, then being fired
   [ "$2" = "probe" ] && EXTRA="--pegasus-probe"     # plain probe: measures the inside of the ship
 fi
 PRELOADER="$(cygpath -w "$BASE/BepInEx/core/BepInEx.Preloader.dll")"

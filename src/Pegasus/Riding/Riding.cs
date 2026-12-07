@@ -340,6 +340,7 @@ namespace PegasusMod
                 Net.Act("off", p.Id);
                 p.Rider = -1; // straight away, so they aren't pulled back
                 Off(p, false);
+                if (Net.IsHost && p.Data != null && !p.Data.Wild) p.Mind.Settle(p); // it stays here (SetRider won't run again for this)
             }
         }
     }

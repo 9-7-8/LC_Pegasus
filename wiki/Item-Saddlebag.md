@@ -2,11 +2,11 @@
 
 > **Spoilers:** this page explains how everything works.
 
-![A pegasus wearing eight saddlebags, with a rider](https://raw.githubusercontent.com/9-7-8/LC_PegasusInAJar/main/docs/wiki-images/saddlebags-in-game.jpg)
+![A pegasus wearing eight saddlebags, with a rider](https://raw.githubusercontent.com/9-7-8/LC_Pegasus/main/docs/wiki-images/saddlebags-in-game.jpg)
 
 *Taken in the game (v81) by an automatic test, with an extra light. The horse is from [Pegasus](https://sketchfab.com/3d-models/pegasus-2e52fb6f83d145d09e8e32d57d24b404) by Erina eka syaharani, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed for this mod. The bags are [Bag](https://poly.pizza/m/Wq1JPPqHZS) by Quaternius (CC0).*
 
-![A saddlebag on the ground](https://raw.githubusercontent.com/9-7-8/LC_PegasusInAJar/main/docs/wiki-images/saddlebag-item-in-game.jpg)
+![A saddlebag on the ground](https://raw.githubusercontent.com/9-7-8/LC_Pegasus/main/docs/wiki-images/saddlebag-item-in-game.jpg)
 
 *Taken in the game (v81) with an extra light.*
 
@@ -19,7 +19,7 @@
 | Weight | 3 lb while you're carrying it. Once it's on a pegasus, only what's inside counts |
 | Is it scrap? | No. It isn't worth anything to the Company |
 | Upgrades | None |
-| Uses | It stays on the pegasus, even in its jar. You can't take it off again |
+| Uses | It stays on the pegasus, even as a figurine. You can't take it off again |
 
 ## Putting one on
 Hold it within 5 m of a tame pegasus, or while riding one, and left click. The prompt is "Put on pegasus : [LMB]". Wild pegasi can't wear them.
@@ -38,9 +38,9 @@ Look at the pegasus from close by, or ride it. The prompts tell you which keys w
 - **Items in the bags are hidden,** and nobody can pick them up until they're taken out.
 - **Their weight slows the pegasus and makes it hungrier,** just like what its rider is carrying. See [Riding and flying](Riding-and-Flying.md) and [Food and the haynet](Food-and-Haynet.md).
 - **Scrap you unload counts as collected, once.** If you put it back in a bag, it stops counting until you unload it again. The player who unloads it gets the credit.
-- **Empty them before you use the jar.** Empty bags stay on.
+- **When the ship takes off,** what's in the bags is unloaded onto the ship's floor for you, as the pegasus becomes a [figurine](Item-Pegasus-Figurine.md). Empty bags stay on.
 - **Lightning never targets the bags,** but metal scrap in them can make it strike the pegasus. See [Health and danger](Health-and-Danger.md).
-- **If the ship leaves without the pegasus,** its bags and what's in them are gone too. See [What you keep and lose](What-You-Keep-and-Lose.md).
+- **If the ship leaves without the pegasus** (`FigurinesWhenLeaving` off), its bags and what's in them are gone too. See [What you keep and lose](What-You-Keep-and-Lose.md).
 - **If it dies,** the bags and everything in them drop where it died, and you can use the bags again.
 
 ## Messages
@@ -54,4 +54,3 @@ Look at the pegasus from close by, or ride it. The prompts tell you which keys w
 | "Its saddlebags are empty" | There's nothing to take out or unload |
 | "That won't fit in a saddlebag" | It's a body, or an item that has been used up |
 | "Bring it closer to the ship" | It's more than 12 m from the ship, or the ship isn't landed |
-| "Empty its saddlebags first" | You tried to put it in its jar |
