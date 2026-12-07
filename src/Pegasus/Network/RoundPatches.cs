@@ -8,7 +8,7 @@ namespace PegasusMod
     internal static class RoundPatches
     {
         [HarmonyPatch(typeof(StartOfRound), "Awake"), HarmonyPrefix]
-        static void Early() { Pegasus.All.Clear(); if (Net.IsHost) Store.Load(); } // before the ship's items load
+        static void Early() { Area.Known = false; Pegasus.All.Clear(); if (Net.IsHost) Store.Load(); } // before the ship's items load
 
         [HarmonyPatch(typeof(StartOfRound), "Start"), HarmonyPostfix]
         static void Begin() { Net.Init(); Figurine.Borrow(); Haynet.Make(); }
@@ -21,8 +21,10 @@ namespace PegasusMod
         [HarmonyPatch(typeof(StartOfRound), "ShipLeave"), HarmonyPostfix]
         static void TakingOff() => Figurine.TakeOff();
 
+        // The last moon's limits are forgotten when the ship leaves: at the Company, a pegasus staying there is put back before
+        // the ship has landed, and the 0.3.0 test found it judged by the moon before's limits, "outside the map" and moved 16 m.
         [HarmonyPatch(typeof(StartOfRound), "ShipHasLeft"), HarmonyPostfix]
-        static void Left() { Haynet.Set(0f); if (Net.IsHost) Net.SendHay(); Net.LeaveBehind(); } // this happens on every game
+        static void Left() { Area.Known = false; Haynet.Set(0f); if (Net.IsHost) Net.SendHay(); Net.LeaveBehind(); } // this happens on every game
 
         /// <summary>Being fired: the game throws out everything on the ship, figurines too, so their pegasi are forgotten
         /// (saves aren't pruned any more, so this is where that happens).</summary>
