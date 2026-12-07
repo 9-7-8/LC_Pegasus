@@ -435,7 +435,11 @@ namespace PegasusMod
             Riding.Pretend = null;
             yield return SteepPart(p, me);
 
-            // The ship's teleporter (or anything else that moves the player) takes them off it
+            // The ship's teleporter (or anything else that moves the player) takes them off it. Back at the open test spot first
+            // (the gallop can run it off a drop, into a river valley where nothing counts as reachable)
+            if (Pegasus.Ground(open + Vector3.right * 3f, 3f, 6f, out var og)) { p.Place(og.point); p.Vel = Vector3.zero; p.Air = false; }
+            me.TeleportPlayer(p.transform.position + p.transform.right * 2f);
+            yield return Wait(0.5f);
             p.SetRider((int)me.playerClientId);
             yield return Wait(0.5f);
             var away = me.transform.position;
@@ -445,11 +449,17 @@ namespace PegasusMod
 
             // ---- a tame one stays where its rider got off (her ask, 2026-12-06: "have the pegasus, once tamed, stay put wherever you get off of it")
             var home0 = p.Home;
+            Note($"tame: after the teleport it's at {p.transform.position:F1}, home {p.Home:F1}, in the air {p.Air}, lost {Area.Lost(p.transform.position)} ({Area.Why(p.transform.position)}), in a hazard {Hazard.Body(p.transform.position, 0f)}, ground below {Hazard.GroundBelow(p.transform.position + Vector3.up * 0.5f, out _)}, spot near {Mind.SpotNear(p.transform.position, p.Air):F1}; the ground below: {(Physics.Raycast(p.transform.position + Vector3.up * 0.5f, Vector3.down, out var gb, 60f, sor.collidersAndRoomMaskAndDefault, QueryTriggerInteraction.Ignore) ? $"{gb.point:F1} lost {Area.Lost(gb.point)} ({Area.Why(gb.point)})" : "none")}");
             Note($"it was {Flat(p.transform.position - p.Home):0.0} m from its home when the test looked, after its rider was taken off");
-            Check("tame: its home is where its rider got off", () => Flat(p.Home - p.transform.position) < 1f ? null : $"{Flat(p.Home - p.transform.position):0.0} m away");
+            bool belowLost = Area.Lost(Mind.Below(p.transform.position));
+            if (belowLost) Note("tame: it was got off over somewhere players can't reach, so its spot is the nearest place that's fine");
+            Check("tame: its home is where its rider got off (or the nearest place players can reach)", () =>
+                belowLost ? (Area.Lost(p.Home) ? "its home is somewhere players can't reach" : Flat(p.Home - p.transform.position) > Plugin.C.Wander.Value + 1f ? $"{Flat(p.Home - p.transform.position):0.0} m away" : null)
+                : Flat(p.Home - p.transform.position) < 1f ? null : $"{Flat(p.Home - p.transform.position):0.0} m away");
+            yield return Until(() => p.Mind.AtHome, 40f);
             var still = p.transform.position;
             yield return Wait(20f);
-            Check("tame: it stays put (no wandering)", () => Flat(p.transform.position - still) < 0.3f && p.Mind.Now == Mind.Doing.Wait ? null : $"moved {Flat(p.transform.position - still):0.0} m, {p.Mind.Now}");
+            Check("tame: it stays put (no wandering)", () => p.Mind.AtHome && Flat(p.transform.position - still) < 0.3f && p.Mind.Now == Mind.Doing.Wait ? null : $"moved {Flat(p.transform.position - still):0.0} m, {p.Mind.Now}, at home {p.Mind.AtHome}");
             yield return Picture("09-staying", () => p.transform.position + Vector3.up * 1.3f, p.Yaw + 80f, 5f, 0.5f);
 
             // ---- a wild one wanders (the same pegasus, made wild for a moment)
@@ -496,10 +506,12 @@ namespace PegasusMod
                 p.Mind.Reset(p); p.Place(past); p.Vel = Vector3.zero; p.Air = true; p.Mind.ReturnAt = Time.time + 1000f;
                 bool lostThen = Area.Lost(p.transform.position);
                 float put = Time.time;
-                yield return Until(() => p.Rescues > rescues, Area.RescueAfter + 10f);
-                float took = Time.time - put;
-                Check("outside the map: a pegasus left outside it is put back within 15 s, somewhere players can reach", () =>
-                    !lostThen ? "the test place didn't count as outside" : p.Rescues == rescues ? $"still at {p.transform.position}" : took > Area.RescueAfter + 3f ? $"took {took:0} s" : Area.Lost(p.transform.position) ? "put somewhere lost" : null);
+                // a tame one makes its own way home (flying through if it must); the rescue is the safety net if it can't
+                yield return Until(() => p.Rescues > rescues || !Area.Lost(p.transform.position) && p.Mind.AtHome, Area.RescueAfter + 25f);
+                float took = Time.time - put; bool rescued = p.Rescues > rescues;
+                Note($"outside the map: {(rescued ? "put back by the rescue" : "it went home by itself")}");
+                Check("outside the map: a pegasus left outside it is back within 30 s (going home by itself, or the 15 s rescue), somewhere players can reach", () =>
+                    !lostThen ? "the test place didn't count as outside" : Area.Lost(p.transform.position) ? $"still at {p.transform.position}" : took > 30f ? $"took {took:0} s" : null);
                 Note($"put back after {took:0.0} s at {p.transform.position}, {Vector3.Distance(p.transform.position, home0):0.0} m from its home");
                 p.Mind.ReturnAt = Time.time + 1000f;
             }

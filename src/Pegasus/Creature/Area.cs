@@ -32,9 +32,12 @@ namespace PegasusMod
         }
 
         /// <summary>Whether nothing solid is between these two places, looking both ways: a wall made of one-sided faces (a
-        /// cave's rock, seen from outside) only stops a look from one side.</summary>
+        /// cave's rock, seen from outside) only stops a look from one side.
+        /// The versions that report what they hit are used: in the 0.3.0 test the plain Linecast (no hit info) said a 0.3 m line
+        /// just above open ground on Experimentation was blocked while the reporting one, on the same line, found nothing, so
+        /// ordinary ground counted as outside the map.</summary>
         internal static bool Clear(Vector3 a, Vector3 b) =>
-            !Physics.Linecast(a, b, Solid, QueryTriggerInteraction.Ignore) && !Physics.Linecast(b, a, Solid, QueryTriggerInteraction.Ignore);
+            !Physics.Linecast(a, b, out _, Solid, QueryTriggerInteraction.Ignore) && !Physics.Linecast(b, a, out _, Solid, QueryTriggerInteraction.Ignore);
 
         /// <summary>Whether a pegasus-wide body could go straight from one to the other, looking both ways.</summary>
         internal static bool Open(Vector3 a, Vector3 b, float radius)
@@ -60,6 +63,31 @@ namespace PegasusMod
             if (!NavMesh.SamplePosition(hit.point, out var nav, NavReach, NavMesh.AllAreas)) return true;
             return !Clear(ground + Vector3.up * 0.8f, nav.position + Vector3.up * 1f);
         }
+
+#if DEBUG
+        /// <summary>For the test: which of Lost's checks this place fails, or null.</summary>
+        internal static string Why(Vector3 at)
+        {
+            if (!Known) return null;
+            if (at.x < Min.x || at.x > Max.x || at.z < Min.z || at.z > Max.z || at.y > Max.y + 5f || at.y < Min.y) return "outside the box";
+            var eye = at + Vector3.up * 0.5f;
+            if (!Physics.Raycast(eye, Vector3.down, out var hit, Hazard.Deep, Solid, QueryTriggerInteraction.Ignore)) return "no ground below";
+            var ground = hit.point + Vector3.up * 0.2f;
+            if (!Clear(ground, eye))
+            {
+                string by = Physics.Linecast(ground, eye, out var up, Solid, QueryTriggerInteraction.Ignore) ? $"up: {up.collider.name} (layer {LayerMask.LayerToName(up.collider.gameObject.layer)}, {up.collider.GetType().Name}) at {up.point:F2}" : "up: clear";
+                string by2 = Physics.Linecast(eye, ground, out var dn, Solid, QueryTriggerInteraction.Ignore) ? $"down: {dn.collider.name} (layer {LayerMask.LayerToName(dn.collider.gameObject.layer)}, {dn.collider.GetType().Name}) at {dn.point:F2}" : "down: clear";
+                return $"ground {hit.point:F2} ({hit.collider.name}) not in sight; {by}; {by2}";
+            }
+            if (!NavMesh.SamplePosition(hit.point, out var nav, NavReach, NavMesh.AllAreas)) return "no walkable ground within reach";
+            if (!Clear(ground + Vector3.up * 0.8f, nav.position + Vector3.up * 1f))
+            {
+                Physics.Linecast(ground + Vector3.up * 0.8f, nav.position + Vector3.up * 1f, out var h, Solid, QueryTriggerInteraction.Ignore);
+                return $"walkable ground {nav.position:F1} out of sight, blocked by {h.collider?.name} at {h.point:F1}";
+            }
+            return null;
+        }
+#endif
 
         /// <summary>Whether a pegasus could get from one place to the other without passing through the moon: in a straight
         /// line with room for its body, or both on the same walkable ground (so in the same part of the moon). And never to

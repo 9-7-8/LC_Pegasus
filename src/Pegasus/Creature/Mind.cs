@@ -73,11 +73,33 @@ namespace PegasusMod
             {
                 if (Physics.Raycast(pos + Vector3.up * 0.5f, Vector3.down, out var hit, Hazard.Deep, StartOfRound.Instance.collidersAndRoomMaskAndDefault, QueryTriggerInteraction.Ignore)) at = hit.point;
             }
-            if (!Pegasus.InShip(at) && Area.Lost(at)) at = Area.Spot(at);
+            // somewhere players can't reach (outside the map, or over or under water with no way out): the nearest place that's fine
+            if (!Pegasus.InShip(at) && Area.Lost(at)) at = NotLostNear(at) ?? SafeNear(at, Plugin.C.Wander.Value, at) ?? Area.Spot(at);
             // only moved if it's really somewhere bad (in water, quicksand or a deadly place); standing near an edge or on a slope is
             // fine for staying put (the stricter Hazard.Safe sent it up to 40 m away in the first 0.3.0 test)
             if (!Pegasus.InShip(at) && (Hazard.Body(at, 0f) || !Hazard.GroundBelow(at + Vector3.up * 0.5f, out _))) { var safe = SafeNear(at, Plugin.C.Wander.Value, at); if (safe.HasValue) at = safe.Value; }
             return at;
+        }
+
+        /// <summary>The ground right below this place (or the place itself if there's none).</summary>
+        internal static Vector3 Below(Vector3 pos) => Physics.Raycast(pos + Vector3.up * 0.5f, Vector3.down, out var hit, Hazard.Deep, StartOfRound.Instance.collidersAndRoomMaskAndDefault, QueryTriggerInteraction.Ignore) ? hit.point : pos;
+
+        /// <summary>The nearest walkable place within 12 m that isn't outside the map, or null.</summary>
+        static Vector3? NotLostNear(Vector3 at)
+        {
+            foreach (float r in new[] { 0f, 2f, 4f, 7f, 12f })
+            {
+                Vector3? best = null; float near = float.MaxValue;
+                for (int i = 0; i < (r == 0f ? 1 : 12); i++)
+                {
+                    var c = at + Quaternion.Euler(0f, i * 30f, 0f) * Vector3.forward * r;
+                    if (!UnityEngine.AI.NavMesh.SamplePosition(c, out var hit, 3f, UnityEngine.AI.NavMesh.AllAreas) || Area.Lost(hit.position)) continue;
+                    float d = Vector3.Distance(hit.position, at);
+                    if (d < near) { near = d; best = hit.position; }
+                }
+                if (best.HasValue) return best;
+            }
+            return null;
         }
 
         /// <summary>The nearest safe place players can reach, within r, or null.</summary>

@@ -75,7 +75,7 @@ namespace PegasusMod
             if (Peg > 0 && !Pegasus.All.Any(p => p != null && p.Data?.Id == Peg) && !FindObjectsOfType<Figurine>().Any(f => f.Peg == Peg))
             {
                 var d = Store.Get(Peg); d.Stays = d.Kept = false;
-                var f = Figurine.Make(d, transform.position, transform.eulerAngles.y, transform.parent, isInElevator, isInShipRoom, isInFactory);
+                var f = Figurine.Make(d, Floor(), transform.eulerAngles.y, transform.parent, isInElevator, isInShipRoom, isInFactory);
 #if DEBUG
                 LastFigurine = (Peg, f.transform.position, f.isInShipRoom); // it can wake within the same frame on a landed ship
 #endif
@@ -86,6 +86,20 @@ namespace PegasusMod
             Migrated++;
 #endif
             NetworkObject.Despawn(true);
+        }
+
+        /// <summary>Where the figurine goes: on the floor right under the jar (in the ship, looked for from just under its
+        /// ceiling, as a jar can be part-way through the floor while it settles).</summary>
+        Vector3 Floor()
+        {
+            var at = transform.position; var sor = StartOfRound.Instance;
+            var from = at + Vector3.up * 1f;
+            if ((isInShipRoom || isInElevator) && sor != null)
+            {
+                var local = sor.elevatorTransform.InverseTransformPoint(at);
+                from = sor.elevatorTransform.TransformPoint(new Vector3(local.x, 2.5f, local.z));
+            }
+            return sor != null && Physics.Raycast(from, Vector3.down, out var hit, 8f, sor.collidersAndRoomMaskAndDefault, QueryTriggerInteraction.Ignore) ? hit.point + Vector3.up * 0.05f : at;
         }
 
         /// <summary>The old save number: above 0 is the pegasus inside, -1 empty, -2 or less empty but home to pegasus 1, 2, 3...</summary>
