@@ -48,6 +48,35 @@ namespace PegasusMod
             }
         }
 
+        readonly List<GameObject> tack = new List<GameObject>();
+        string tackKey = "";
+
+        /// <summary>Shows this tack (Api.AddTack kinds; ids nobody added are skipped).</summary>
+        internal void SetTack(List<string> ids)
+        {
+            string key = Tack.Key(ids);
+            if (key == tackKey) return;
+            tackKey = key;
+            foreach (var t in tack) if (t != null) Destroy(t);
+            tack.Clear();
+            if (key.Length == 0) return;
+            foreach (var id in ids)
+            {
+                if (!Tack.Kinds.TryGetValue(id, out var kind)) continue;
+                GameObject made;
+                try { made = kind.Make(); }
+                catch (System.Exception e) { Plugin.Log.LogWarning($"Couldn't build tack {id}: {e.Message}"); continue; }
+                if (made == null) continue;
+                var holder = new GameObject("Tack_" + id) { layer = gameObject.layer };
+                var at = Tack.PlaceAt(kind.Place) + kind.Offset / Model.Scale;
+                Model.Hang(holder.transform, Bones, Model.BoneNear(at), at, Quaternion.identity);
+                holder.transform.localScale = Vector3.Scale(holder.transform.localScale, Vector3.one / Model.Scale);
+                made.transform.SetParent(holder.transform, false);
+                foreach (var t in made.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = gameObject.layer;
+                tack.Add(holder);
+            }
+        }
+
         void Update() { if (Look != null && !Look.Ready) Look.Finish(); }
         void OnDestroy() { Look = Model.Wear(Look, 0); }
         Model.Clip now, before;

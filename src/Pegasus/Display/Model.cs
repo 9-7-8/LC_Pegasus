@@ -140,11 +140,25 @@ namespace PegasusMod
             Task<byte[]> job;
             internal bool Ready => job == null;
 
+            bool ownTexture = true;
+
             internal Look(int number)
             {
                 Number = number;
                 Model.Materials();
-                var coat = new Coat(number);
+                if (CustomCoats.All.TryGetValue(number, out var custom))
+                {
+                    // a hand-made coat from another mod (Api.AddCoat): its texture is theirs, so it's never destroyed here
+                    Materials = new[]
+                    {
+                        Lit("PegasusBody", Color.white, 0.06f, custom.Body),
+                        Lit("PegasusWings", custom.Wings, 0.03f, wingTexture),
+                        eyes,
+                    };
+                    Texture = custom.Body; ownTexture = false;
+                    return;
+                }
+                var coat = new Coat(number < 0 ? Missing(number) : number);
                 coat.Plain(out var r, out var g, out var b); coat.Wings(out var wr, out var wg, out var wb);
                 Materials = new[]
                 {
@@ -172,9 +186,42 @@ namespace PegasusMod
             internal void Destroy()
             {
                 Object.Destroy(Materials[0]); Object.Destroy(Materials[1]);
-                if (Texture != null) Object.Destroy(Texture);
+                if (Texture != null && ownTexture) Object.Destroy(Texture);
                 Materials = null; Texture = null;
             }
+        }
+
+        /// <summary>A hand-made coat whose mod isn't here: a made-up coat, the same one every time.</summary>
+        internal static int Missing(int number) => number == int.MinValue ? 1 : -number;
+
+        /// <summary>Paints a made-up coat on this thread (slow): for Api.CoatTemplate.</summary>
+        internal static byte[] PaintNow(int number) => new Coat(number).Paint(map.Value);
+
+        /// <summary>Where each TackPlace is in the resting pose (before Scale), found from the body's own points: the middle line
+        /// of its back, the top of its neck, its head, the front of its chest and the top of its rump.</summary>
+        internal static Dictionary<TackPlace, Vector3> TackPlaces()
+        {
+            const float s = Scale;
+            Vector3 Best(System.Func<Vector3, bool> keep, System.Func<Vector3, float> score, Vector3 fallback)
+            {
+                bool any = false; Vector3 best = fallback; float top = float.MinValue;
+                foreach (var v in bodyPoints) if (keep(v)) { float sc = score(v); if (sc > top) { top = sc; best = v; any = true; } }
+                return any ? best : fallback;
+            }
+            bool Middle(Vector3 v) => Mathf.Abs(v.x) < 0.06f / s;
+            var back = Best(v => Middle(v) && Mathf.Abs(v.z - -0.75f / s) < 0.08f / s, v => v.y, new Vector3(0f, 1.85f, -0.75f) / s);
+            var rump = Best(v => Middle(v) && Mathf.Abs(v.z - -1.25f / s) < 0.08f / s, v => v.y, new Vector3(0f, 1.85f, -1.25f) / s);
+            var chest = Best(v => Middle(v) && Mathf.Abs(v.y - 1.25f / s) < 0.08f / s, v => v.z, new Vector3(0f, 1.25f, 0.8f) / s);
+            int head = System.Array.IndexOf(Bones, "b:Bone.003");
+            var headAt = head >= 0 ? (Vector3)bind[head].inverse.GetColumn(3) : new Vector3(0f, 2.2f, 1.0f) / s;
+            // the top of the neck is under the mane (a mesh of its own) and has no body points: halfway along the crest instead,
+            // from the withers (the top of the body above the front legs) to the head
+            var withers = Best(v => Middle(v) && Mathf.Abs(v.z - 0.3f / s) < 0.08f / s, v => v.y, new Vector3(0f, 1.95f, 0.3f) / s);
+            var neck = Vector3.Lerp(withers, headAt, 0.5f); neck.x = 0f;
+            return new Dictionary<TackPlace, Vector3>
+            {
+                [TackPlace.Back] = back, [TackPlace.Rump] = rump, [TackPlace.Chest] = chest, [TackPlace.Head] = headAt, [TackPlace.Neck] = neck,
+            };
         }
 
         internal static readonly Dictionary<int, Look> Looks = new Dictionary<int, Look>();

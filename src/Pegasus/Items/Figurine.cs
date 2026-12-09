@@ -24,7 +24,7 @@ namespace PegasusMod
 
         /// <summary>Which pegasus it is: its number, or 0 until the host has said.</summary>
         internal int Peg;
-        string pegName; int coat, bags;
+        string pegName; int coat, bags; System.Collections.Generic.List<string> tack;
         PegAnim tiny;
         internal PegAnim Tiny => tiny;
 
@@ -118,7 +118,7 @@ namespace PegasusMod
         {
             Peg = peg;
             if (peg > 0 && data == null && Net.IsHost) data = Store.Get(peg);
-            pegName = data?.Name; coat = data?.Coat ?? 0; bags = data?.Bags ?? 0;
+            pegName = data?.Name; coat = data?.Coat ?? 0; bags = data?.Bags ?? 0; tack = data?.Tack;
             Show();
         }
 
@@ -132,7 +132,7 @@ namespace PegasusMod
                 tiny = Model.Build(transform, Model.Scale * Size, gameObject.layer, coat);
                 tiny.Play("idle", 0f, 0f); // standing still
             }
-            tiny.SetCoat(coat); tiny.SetBags(bags);
+            tiny.SetCoat(coat); tiny.SetBags(bags); tiny.SetTack(tack);
         }
 
         /// <summary>Held, it stands upright on the hand, facing the way the holder looks (the jar's hand angle tipped it on its
@@ -159,7 +159,7 @@ namespace PegasusMod
         internal static Figurine Make(PegData d, Vector3 at, float yaw, Transform parent, bool inShip, bool inShipRoom, bool inFactory)
         {
             var f = Object.Instantiate(Item.spawnPrefab, at, Quaternion.Euler(0f, yaw, 0f), parent).GetComponent<Figurine>();
-            f.Peg = d.Id; f.pegName = d.Name; f.coat = d.Coat; f.bags = d.Bags;
+            f.Peg = d.Id; f.pegName = d.Name; f.coat = d.Coat; f.bags = d.Bags; f.tack = d.Tack;
             f.isInElevator = inShip; f.isInShipRoom = inShipRoom; f.isInFactory = inFactory; f.scrapPersistedThroughRounds = true;
             f.NetworkObject.Spawn();
             return f;

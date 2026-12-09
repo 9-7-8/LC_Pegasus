@@ -131,7 +131,7 @@ def facts(code):
     out.append((RF, f"Your head turns up to {f('Riding.cs', r'MostTwist = ([0-9.]+)f'):g} degrees"))
     for lb in (0, 105, 200, 300):
         out.append(("Riding-and-Flying.md", f"| {lb} lb | {100 / (1 + per * lb / 105):.0f}% | {100 / (1 + lb / 105):.0f}% |"))
-    names = re.search(r"static readonly string\[\] names = \{([^}]+)\}", code["Store.cs"]).group(1)
+    names = re.search(r"static readonly List<string> names = new List<string> \{([^}]+)\}", code["Store.cs"]).group(1)
     out += [("Creature-Pegasus.md", x) for x in re.findall(r'"([^"]+)"', names)]
     # The chances in Coat.cs are running totals, so each one is the difference between two of them
     coat = code["Coat.cs"]

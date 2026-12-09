@@ -8,7 +8,7 @@ This README is for developers, modders and reviewers: what the mod does, how it 
 
 - **Players:** [Thunderstore page](https://thunderstore.io/c/lethal-company/p/9_7_8/PegasusInAJar/). Thunderstore page text: [release/README.md](release/README.md). Changes: [release/CHANGELOG.md](release/CHANGELOG.md).
 - **Wiki (spoilers):** [wiki/Home.md](wiki/Home.md).
-- **Status:** 0.3.0 (the jar is gone; see [release/CHANGELOG.md](release/CHANGELOG.md)). The first human two-player play was on 0.2.0, on 2026-12-06 (taming and the figurine confirmed; a stuck-outside-the-map bug on a cave moon found and fixed for 0.3.0): see [Testing](#testing).
+- **Status:** 0.4.0 (public API, wild pegasi on every moon; 0.3.0 took the jar out; see [release/CHANGELOG.md](release/CHANGELOG.md)). The first human two-player play was on 0.2.0, on 2026-12-06 (taming and the figurine confirmed; a stuck-outside-the-map bug on a cave moon found and fixed for 0.3.0): see [Testing](#testing).
 
 | | |
 |---|---|
@@ -16,6 +16,7 @@ This README is for developers, modders and reviewers: what the mod does, how it 
 | Assembly | `PegasusInAJar.dll` (namespace `PegasusMod`), netstandard2.1 |
 | Hard dependencies | BepInEx 5 (BepInExPack 5.4.2305), [LethalLib](https://thunderstore.io/c/lethal-company/p/Evaisa/LethalLib/) 1.2.0 (`evaisa.lethallib`) |
 | Soft dependencies | LethalConfig (`ainavt.lc.lethalconfig`), Coroner (`com.elitemastereric.coroner`), Company R&D (`nine78.companyrnd`) |
+| Public API | `PegasusMod.Api` since 0.4.0: coats, tack, names, wild pegasi, events (see [Public API](#public-api-for-other-mods)) |
 | Must every player have it? | Yes. It adds network prefabs (registered through LethalLib) and named messages |
 | Asset bundles | None. Models are custom binary files embedded in the DLL; sounds are generated in code |
 
@@ -240,6 +241,43 @@ Embedded resources (`src/Pegasus/Resources`, logical names `Pegasus.*`): `pegasu
 - **[Company R&D](https://github.com/9-7-8/company-rnd)** (soft). At the Company, Company R&D keeps items left there; this mod keeps the pegasi to match (`CompanyStay`): outdoor pegasi are not turned into figurines at take-off, are remembered with their spot, and are put back on the next visit at 100 % food (fed while you're away). It reads Company R&D's `Getting fired / KeepScrap` setting from its config for the fired case. No Company R&D types are referenced.
 - **Enemies.** Hits on the rider are detected through `DamagePlayer`, so any enemy works. The kidnapper fox (`BushWolfEnemy`) is checked by the host and pulls its target off the pegasus. Riders stay normal players to the game; while an enemy has a rider in a kill animation (`inAnimationWithEnemy`), the seat is not enforced. None of this has been tested with real enemies.
 
+## Public API (for other mods)
+
+Since 0.4.0, Pegasus has a code API for mods that build on it: hand-made coats, tack, names, wild pegasi and events. It's one static class, `PegasusMod.Api` (source: [src/Pegasus/Api/Api.cs](src/Pegasus/Api/Api.cs), every member has an XML comment). **Stability: best effort.** It's documented and kept working where it can be, but it may change before 1.0; `Api.Version` (now `1`) goes up whenever a change could break a caller.
+
+**Setup.** Reference `PegasusInAJar.dll`, and add `[BepInDependency("nine78.pegasusinajar")]` (or `SoftDependency`, keeping every Pegasus call in a method marked `[MethodImpl(MethodImplOptions.NoInlining)]` behind a `Chainloader.PluginInfos.ContainsKey` check). Register coats and tack in your `Awake`. Every player needs your mod too: a player without it sees a made-up coat instead of yours, and no tack.
+
+| Member | Who calls it | What it does |
+|---|---|---|
+| `AddCoat(id, Texture2D body, Color wings, float wildWeight = 0.1f)` | anyone, at startup | Adds a hand-made coat and returns its number (below 0; the same in every game for that id). The body texture uses the same layout as the mod's own 512 x 512 coats. `wildWeight`: how often wild pegasi get it, where all the made-up coats together weigh 1 (0 = never wild) |
+| `CoatNumber(id)` | anyone | The number a coat id is saved as |
+| `CoatTemplate(int number = 1)` | anyone | A made-up coat as a texture, to paint a hand-made one over (slow: once) |
+| `AddNames(params string[])` | anyone, at startup | More names for new pegasi |
+| `AddTack(id, Func<GameObject> make, TackPlace place, float speed = 1, float stamina = 1, Vector3 offset = default)` | anyone, at startup | Adds a kind of tack. `make` builds what's seen, once per pegasus (and figurine) wearing it, on every game. `place`: `Back`, `Neck`, `Head`, `Chest` or `Rump`; it follows that part of the body. `speed` and `stamina` multiply top speed and flying time. `offset` is in metres on the full-size pegasus (x right, y up, z forwards) |
+| `SetTack(PegasusInfo, id, bool on)` | host | Puts tack on or takes it off. Saved with the pegasus, kept as a figurine, synced to everyone |
+| `All`, `RiddenBy(player)`, `LookedAt(player)`, `Of(GameObject)` | anyone | Find pegasi, as read-only `PegasusInfo` (Id, Name, Coat, Wild, Dead, Food, Health, Stamina, Saddlebags, Flying, Rider, Tack, GameObject, Position) |
+| `SpawnWild(Vector3 at, int coat = 0)` | host | A new wild pegasus there |
+| `Tame(PegasusInfo)`, `SetCoat(PegasusInfo, int)`, `Feed(PegasusInfo, float)`, `ChangeHealth(PegasusInfo, float)` | host | Change one. Food and health go from 0 to 1; health at 0 kills it as any harm would |
+| `event WildCount: Func<SelectableLevel, int, int>` | host | Decide how many wild pegasi wait on a moon (given the number from the settings; 0 to 10) |
+| `event Tamed`, `event Died`, `event RiderChanged(PegasusInfo, PlayerControllerB rider or null)` | every game | Things that happened |
+| `event WildAppeared` | host | A wild one appeared on landing (not one made with `SpawnWild`) |
+
+Host-only calls return `false` (or `null`) on other players' games. A hook that throws is logged as a warning and skipped. Saves keep coat numbers and tack ids, so taking a mod out and putting it back keeps its coats and tack; while it's out, the coat falls back to a made-up one and the tack does nothing.
+
+```csharp
+[BepInPlugin("you.pegasustack", "Pegasus Tack", "0.1.0")]
+[BepInDependency("nine78.pegasusinajar")]
+public class TackPlugin : BaseUnityPlugin
+{
+    void Awake()
+    {
+        PegasusMod.Api.AddTack("you.racingsaddle", MakeSaddle, PegasusMod.TackPlace.Back, speed: 1.2f);
+        PegasusMod.Api.AddCoat("you.starlight", LoadMyTexture(), new Color(0.6f, 0.7f, 1f), wildWeight: 0.05f);
+        PegasusMod.Api.Tamed += p => Logger.LogInfo($"{p.Name} was tamed");
+    }
+}
+```
+
 ## Game methods it patches
 
 **26 game methods, 31 patches.** Generated from the built Release DLL (`PegasusInAJar.dll` 0.1.2, plus rows 23 to 26 added by hand after it) with a Mono.Cecil inventory of Harmony attributes, manual `Harmony.Patch` calls and MonoMod `On.`/`IL.` hooks, and checked against the `[HarmonyPatch]` attributes in the source (0.3.0). All are Harmony attribute patches applied by one `Harmony.PatchAll` in `Plugin.Awake`. There are **no transpilers, no manual patches and no MonoMod hooks**. `PlayerControllerB` is in `GameNetcodeStuff`; the other types are in the global namespace of `Assembly-CSharp`. The Coroner prefix is applied whether or not Coroner is installed, but returns at once without it.
@@ -437,6 +475,10 @@ Copied from [TESTING.md](TESTING.md), which also has a summary by version. Every
 | 2026-12-07 | 0.3.1 code | v81 | 2 (two copies on one PC, LAN, automated) | Same | `--pegasus-mp-items` with the fix (peg-after) | Host 7/7, client 16/16, 0 reparent errors; both take-off figurines on the ship for the client too |
 | 2026-12-07 | 0.3.1 code | v81 | 1 | Core essentials, Blame Finder | Leaving: figurines when leaving, being fired (test-logs/2026-12-07-0.3.1-core/depart) | 36/36 |
 | 2026-12-07 | 0.3.1 code | v81 | 1 | Same | The basics (test-logs/2026-12-07-0.3.1-core/plain) | 55/55 |
+| 2026-12-08 | 0.4.0 code | v81 | 1 | Core essentials, Blame Finder | Features with the new API checks (hand-made coat, a coat whose mod is missing, tack at all five places, speed and stamina, names, the WildCount hook, SpawnWild, Tame, Feed, ChangeHealth and the events; pictures of the tack) (test-logs/2026-12-09-0.4.0-core/features) | 191/191 (the first run put the neck tack on the throat; fixed, then 191/191) |
+| 2026-12-08 | 0.4.0 code | v81 | 1 | Same | The basics (test-logs/2026-12-09-0.4.0-core/plain) | 55/55 |
+| 2026-12-08 | 0.4.0 code | v81 | 1 | Same | Leaving: figurines when leaving, being fired (test-logs/2026-12-09-0.4.0-core/depart) | 36/36 |
+| 2026-12-08 | 0.4.0 (release zip) | v81 | 2 (two copies on one PC, LAN, automated) | Core essentials, Modpack Harmonizer 0.1.24, Blame Finder 0.2.2 | Two-client LAN smoke test on Experimentation, one wild pegasus waiting (test-logs/2026-12-09-0.4.0-lan) | PASS, 0 differences, 0 reparent errors, no errors from this mod |
 
 </details>
 

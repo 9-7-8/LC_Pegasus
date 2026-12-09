@@ -12,14 +12,19 @@ namespace PegasusMod
         const string Key = "Pegasus_Pegasi", NextKey = "Pegasus_NextId";
         internal static readonly Dictionary<int, PegData> All = new Dictionary<int, PegData>();
         static int next = 1;
-        static readonly string[] names = { "Nimbus", "Clover", "Juniper", "Thistle", "Comet", "Marzipan", "Biscuit", "Zephyr", "Pudding", "Cirrus", "Bramble", "Moth", "Figgy", "Halo", "Sorrel", "Dandelion", "Mistral", "Waffles", "Aster", "Teacup" };
+        static readonly List<string> names = new List<string> { "Nimbus", "Clover", "Juniper", "Thistle", "Comet", "Marzipan", "Biscuit", "Zephyr", "Pudding", "Cirrus", "Bramble", "Moth", "Figgy", "Halo", "Sorrel", "Dandelion", "Mistral", "Waffles", "Aster", "Teacup" };
 
         internal static PegData New(int id = 0)
         {
             if (id <= 0) { while (All.ContainsKey(next)) next++; id = next++; }
             var free = names.Where(n => All.Values.All(d => d.Name != n)).ToArray();
-            var pick = free.Length > 0 ? free : names;
+            var pick = free.Length > 0 ? free : names.ToArray();
             return All[id] = new PegData { Id = id, Name = pick[UnityEngine.Random.Range(0, pick.Length)], Coat = UnityEngine.Random.Range(1, int.MaxValue) };
+        }
+
+        internal static void AddNames(IEnumerable<string> more)
+        {
+            foreach (var n in more ?? Enumerable.Empty<string>()) if (!string.IsNullOrWhiteSpace(n) && !names.Contains(n.Trim())) names.Add(n.Trim());
         }
 
         internal static PegData Get(int id) => All.TryGetValue(id, out var d) ? d : New(id);

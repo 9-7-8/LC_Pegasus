@@ -13,5 +13,6 @@ namespace PegasusMod
         public bool Stays;      // it's waiting outdoors at the Company (see CompanyStay)
         public bool Kept;       // it was left outdoors at the Company (or in an old jar Company R&D kept there)
         public float X, Y, Z, Yaw; // where it's waiting
+        public System.Collections.Generic.List<string> Tack; // tack other mods put on it (see Api), by id
     }
 }

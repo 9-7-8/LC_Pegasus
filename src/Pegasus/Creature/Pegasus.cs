@@ -41,7 +41,7 @@ namespace PegasusMod
 
         AudioSource speaker;
         float packAt, careAt, lastFood = 1f, lastHealth = 1f, lastPhase;
-        bool lastWild; Breaking lastBreak; string lastClip;
+        bool lastWild, toldDead; Breaking lastBreak; string lastClip;
 
         Transform look;
         /// <summary>The way its body leans.</summary>
@@ -134,6 +134,7 @@ namespace PegasusMod
             if (who < 0 && Net.IsHost && Data != null && !Data.Wild) Mind.Settle(this);
             if (wasMe && !isMe && Data != null && !Data.Wild && !Dead && !Dying)
                 Hud.Say($"It'll stay here. Whistle for it : [{Cargo.KeyName(Plugin.C.WhistleKey.Value)}]");
+            Api.OnRider(this);
         }
 
         // ---------------- every frame ----------------
@@ -150,7 +151,8 @@ namespace PegasusMod
                 Wild.Tick(this); Care.Tick(this, dt);
                 if (Time.time >= careAt) { careAt = Time.time + 1f; Net.SendCare(this); }
             }
-            if (Data != null) { Anim.SetCoat(Data.Coat); Anim.SetBags(Data.Bags); Notice(); }
+            if (Data != null) { Anim.SetCoat(Data.Coat); Anim.SetBags(Data.Bags); Anim.SetTack(Data.Tack); Notice(); }
+            if (Dead && !toldDead) { toldDead = true; Api.OnDied(this); }
             if (Dead)
             {
                 Vel = Vector3.zero; Air = false;
@@ -165,7 +167,7 @@ namespace PegasusMod
                 if (Rider >= 0) { if (Break != Breaking.No) Wild.Steer(this, dt); else Riding.Steer(this, dt); }
                 else if (Dying) Drive(Vector3.down * 4f, 6f, 6f, dt);
                 else Mind.Think(this, dt);
-                if (Air) { sinceTakeOff += dt; Stamina -= Rider >= 0 && Break == Breaking.No ? dt / Plugin.C.Stamina.Value : 0f; }
+                if (Air) { sinceTakeOff += dt; Stamina -= Rider >= 0 && Break == Breaking.No ? dt / (Plugin.C.Stamina.Value * Tack.Stamina(this)) : 0f; }
                 else Stamina += dt / Plugin.C.Rest.Value;
                 Stamina = Mathf.Clamp01(Stamina);
                 if (Rider >= 0 || !Mind.Ghost && !Mind.AtHome) Turn(Yaw); // something may have moved it close to a wall
@@ -197,6 +199,7 @@ namespace PegasusMod
             if (Data.Health < lastHealth - 0.01f || Break != lastBreak && Break != Breaking.No) Sounds.Play(speaker, "neigh", 1f);
             if (lastWild && !Data.Wild)
             {
+                Api.OnTamed(this);
                 Sounds.Play(speaker, "snort", 1f);
                 if (Local != null && Vector3.Distance(Local.transform.position, transform.position) < 10f) Hud.Say("It's tame now!");
             }

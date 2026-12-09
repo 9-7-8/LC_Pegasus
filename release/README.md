@@ -99,6 +99,7 @@ If any of these sound like your runs, this mod is for you:
 - **[LethalConfig](https://thunderstore.io/c/lethal-company/p/AinaVT/LethalConfig/):** every setting is in its in-game menu, with sliders and dropdowns.
 - **[Coroner](https://thunderstore.io/c/lethal-company/p/EliteMasterEric/Coroner/):** deaths a pegasus causes (thrown off while taming, falling off, lightning) get their own lines on the performance report.
 - **[Company R&D](https://thunderstore.io/c/lethal-company/p/9_7_8/CompanyRnD/):** a pegasus you leave at the Company is still there when you come back, and has been fed.
+- **Make your own add-ons:** Pegasus has a public API for other mods: new coats (wild ones can wear them too), saddles and other tack, names, and events. See the [GitHub page](https://github.com/9-7-8/LC_Pegasus#public-api-for-other-mods).
 
 ## Good to know
 
@@ -128,7 +129,7 @@ CREDITS.md, inside the download, says what was changed. This is an unofficial fa
 
 **On 2026-12-06 two people played it together for the first time,** with a large modpack: taming a wild pegasus and turning one into a figurine both worked. They also found a pegasus stuck outside the map on Crystallum, a cave moon; that's fixed in 0.3.0, and an automated run on Crystallum passed. Before that it had been through our own automated checks in the game, on Lethal Company v81, with one player (the host): the jar (before 0.3.0), riding and flying, the saddlebags, food and hay, wild pegasi, hazards, lightning, saving after a crash or quitting, and Company R&D. 0.1.3 fixes an error Coroner logged on every pegasus death; we checked it with a real fall from a pegasus, with Coroner installed: the right line on the report, and no error. **0.2.0** passed every one of those checks again with the mods most players run (MoreCompany, LethalConfig, Coroner, Lategame Upgrades, LethalLevelLoader, the reserved slots and their libraries), including the haynet staying away until you buy hay.
 
-On 2026-12-02, 2026-12-05, 2026-12-06 (0.2.0) and 2026-12-07 (0.3.0 and 0.3.1) we also ran an automated two-client check over LAN (two copies of the game on one PC, driven by a test program, not people): the second player joined, died and came back in orbit, and both games saw the same pegasus. That catches basic multiplayer errors, but it isn't a multiplayer test. The logs are [on GitHub](https://github.com/9-7-8/LC_Pegasus/tree/main/test-logs).
+On 2026-12-02, 2026-12-05, 2026-12-06 (0.2.0) and 2026-12-07 (0.3.0 and 0.3.1) and 2026-12-08 (0.4.0) we also ran an automated two-client check over LAN (two copies of the game on one PC, driven by a test program, not people): the second player joined, died and came back in orbit, and both games saw the same pegasus. That catches basic multiplayer errors, but it isn't a multiplayer test. The logs are [on GitHub](https://github.com/9-7-8/LC_Pegasus/tree/main/test-logs).
 
 Not tested yet: how riding feels and sounds, monsters attacking riders, most other moons and modded moons, mods that replace player models, and big modpacks. Details are in [TESTING.md](https://github.com/9-7-8/LC_Pegasus/blob/main/TESTING.md).
 
@@ -214,5 +215,9 @@ Not tested yet: how riding feels and sounds, monsters attacking riders, most oth
 | 2026-12-07 | 0.3.1 code | v81 | 2 (two copies on one PC, LAN, automated) | Same | `--pegasus-mp-items` with the fix (peg-after) | Host 7/7, client 16/16, 0 reparent errors; both take-off figurines on the ship for the client too |
 | 2026-12-07 | 0.3.1 code | v81 | 1 | Core essentials, Blame Finder | Leaving: figurines when leaving, being fired (test-logs/2026-12-07-0.3.1-core/depart) | 36/36 |
 | 2026-12-07 | 0.3.1 code | v81 | 1 | Same | The basics (test-logs/2026-12-07-0.3.1-core/plain) | 55/55 |
+| 2026-12-08 | 0.4.0 code | v81 | 1 | Core essentials, Blame Finder | Features with the new API checks (hand-made coat, a coat whose mod is missing, tack at all five places, speed and stamina, names, the WildCount hook, SpawnWild, Tame, Feed, ChangeHealth and the events; pictures of the tack) (test-logs/2026-12-09-0.4.0-core/features) | 191/191 (the first run put the neck tack on the throat; fixed, then 191/191) |
+| 2026-12-08 | 0.4.0 code | v81 | 1 | Same | The basics (test-logs/2026-12-09-0.4.0-core/plain) | 55/55 |
+| 2026-12-08 | 0.4.0 code | v81 | 1 | Same | Leaving: figurines when leaving, being fired (test-logs/2026-12-09-0.4.0-core/depart) | 36/36 |
+| 2026-12-08 | 0.4.0 (release zip) | v81 | 2 (two copies on one PC, LAN, automated) | Core essentials, Modpack Harmonizer 0.1.24, Blame Finder 0.2.2 | Two-client LAN smoke test on Experimentation, one wild pegasus waiting (test-logs/2026-12-09-0.4.0-lan) | PASS, 0 differences, 0 reparent errors, no errors from this mod |
 
 </details>

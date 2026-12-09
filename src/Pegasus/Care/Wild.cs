@@ -48,7 +48,7 @@ namespace PegasusMod
             if (!Net.IsHost || Care.AtCompany) return;
             var level = StartOfRound.Instance.currentLevel;
             if (level == null) return;
-            int want = Count(level.PlanetName, level.riskLevel, Plugin.C.MoonCounts.Value, Plugin.C.WildSafe.Value, Plugin.C.WildRisky.Value, Plugin.C.WildRiskiest.Value);
+            int want = Api.AskWildCount(level, Count(level.PlanetName, level.riskLevel, Plugin.C.MoonCounts.Value, Plugin.C.WildSafe.Value, Plugin.C.WildRisky.Value, Plugin.C.WildRiskiest.Value));
             int have = Pegasus.All.Count(p => p != null && p.Data != null && p.Data.Wild), made = 0;
             var taken = new List<Vector3>(); // a new one only joins Pegasus.All on its first frame
             for (int i = have; i < want; i++) if (Appear(taken) != null) made++;
@@ -66,9 +66,11 @@ namespace PegasusMod
             foreach (var point in points)
             {
                 if (!Area.Fits(point, out var at)) continue;
-                var data = Store.New(); data.Wild = true;
+                var data = Store.New(); data.Wild = true; data.Coat = CustomCoats.PickWild(data.Coat);
                 taken?.Add(at);
-                return Net.LetOut(data, at, UnityEngine.Random.Range(0f, 360f));
+                var p = Net.LetOut(data, at, UnityEngine.Random.Range(0f, 360f));
+                if (p != null) Api.OnWild(p);
+                return p;
             }
             return null;
         }

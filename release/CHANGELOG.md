@@ -1,6 +1,7 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
+- **New: a public API for other mods** (`PegasusMod.Api`): hand-made coats (wild ones can have them too), tack that hangs on the back, neck, head, chest or rump and can change speed and flying time, more names, spawning and taming wild pegasi, feeding and healing, a hook for how many wild ones wait on each moon, and events for taming, riding and dying. Pegasus itself adds no coats or tack through it: it's for other mods. See the GitHub README.
 - **Change: wild pegasi wait on every moon.** Instead of a small daily chance of one, every landing (except at the Company) has 1 wild pegasus on moons of risk D to A, 2 on S and S+, and 3 on S++ and S+++, spread apart. New settings `OnSafeMoons`, `OnRiskyMoons`, `OnRiskiestMoons` and `MoonCounts` (numbers per moon) replace `ChanceOnSafestMoons`, `ChanceOnRiskiestMoons` and `MoonChances`, which are taken out of the settings file.
 
 ## 0.3.1

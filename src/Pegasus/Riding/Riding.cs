@@ -45,7 +45,8 @@ namespace PegasusMod
             var player = p.RiderPlayer;
             var c = Plugin.C;
             var k = Read(player);
-            float top = TopSpeed(player, Cargo.Extra(p)), full = Mathf.Max(0.1f, RunSpeed(player));
+            float tack = Tack.Speed(p);
+            float top = TopSpeed(player, Cargo.Extra(p)) * tack, full = Mathf.Max(0.1f, RunSpeed(player) * tack);
             float faster = full / c.StartTime.Value, slower = full / (p.Air ? c.AirStop.Value : c.GroundStop.Value);
 
             var want = Vector3.zero;
