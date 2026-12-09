@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using GameNetcodeStuff;
@@ -19,51 +20,54 @@ namespace PegasusMod
         internal const float ClimbSpeed = 5.5f;
 
         // ---------------- finding them ----------------
-        /// <summary>How risky this moon is, from 0 (D, the safest) to 1 (S+++). Moons that use something else are in the middle.</summary>
-        internal static float Risk(string level)
-        {
-            var steps = new[] { "D", "C", "B", "A", "S", "S+", "S++", "S+++" };
-            int i = Array.IndexOf(steps, (level ?? "").Trim().ToUpperInvariant());
-            return i < 0 ? 0.5f : i / (float)(steps.Length - 1);
-        }
-
         static string Letters(string s) => new string((s ?? "").ToLowerInvariant().Where(char.IsLetter).ToArray());
 
-        /// <summary>The chance of a wild one on this moon today, in per cent. "moons" is the MoonChances setting.</summary>
-        internal static float Chance(string planet, string risk, string moons, float safest, float riskiest)
+        /// <summary>How many wild ones wait on this moon (her pick, 2026-12-05: 1 on D to A, 2 on S and S+, 3 on S++ and S+++;
+        /// a risk level of the moon's own counts as D to A). "moons" is the MoonCounts setting.</summary>
+        internal static int Count(string planet, string risk, string moons, int safe, int risky, int riskiest)
         {
             foreach (var part in (moons ?? "").Split(','))
             {
                 int colon = part.LastIndexOf(':');
                 if (colon < 1) continue;
                 string name = Letters(part.Substring(0, colon));
-                if (name.Length > 0 && name == Letters(planet) && float.TryParse(part.Substring(colon + 1).Trim().TrimEnd('%'), NumberStyles.Float, CultureInfo.InvariantCulture, out float pc))
-                    return Mathf.Clamp(pc, 0f, 100f);
+                if (name.Length > 0 && name == Letters(planet) && int.TryParse(part.Substring(colon + 1).Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int n))
+                    return Mathf.Clamp(n, 0, 10);
             }
-            return Mathf.Lerp(safest, riskiest, Risk(risk));
+            switch ((risk ?? "").Trim().ToUpperInvariant())
+            {
+                case "S": case "S+": return risky;
+                case "S++": case "S+++": return riskiest;
+                default: return safe;
+            }
         }
 
-        /// <summary>Host, once the ship has landed: there may be one, and never more than one a day.</summary>
+        /// <summary>Host, once the ship has landed: tops the moon up to its number of wild ones.</summary>
         internal static void Landed()
         {
             if (!Net.IsHost || Care.AtCompany) return;
             var level = StartOfRound.Instance.currentLevel;
-            if (level == null || Pegasus.All.Any(p => p != null && p.Data != null && p.Data.Wild)) return;
-            float chance = Chance(level.PlanetName, level.riskLevel, Plugin.C.MoonChances.Value, Plugin.C.WildSafest.Value, Plugin.C.WildRiskiest.Value);
-            bool one = UnityEngine.Random.value * 100f < chance;
-            Plugin.Log.LogInfo($"Wild pegasus on {level.PlanetName} (risk {level.riskLevel}): {chance:0.#}% chance, {(one ? "there's one" : "none today")}");
-            if (one) Appear();
+            if (level == null) return;
+            int want = Count(level.PlanetName, level.riskLevel, Plugin.C.MoonCounts.Value, Plugin.C.WildSafe.Value, Plugin.C.WildRisky.Value, Plugin.C.WildRiskiest.Value);
+            int have = Pegasus.All.Count(p => p != null && p.Data != null && p.Data.Wild), made = 0;
+            var taken = new List<Vector3>(); // a new one only joins Pegasus.All on its first frame
+            for (int i = have; i < want; i++) if (Appear(taken) != null) made++;
+            Plugin.Log.LogInfo($"Wild pegasi on {level.PlanetName} (risk {level.riskLevel}): {want} wanted, {have} already here, {made} more now");
         }
 
-        /// <summary>Host: puts a wild one at one of the moon's outdoor monster points, away from the ship and any hazards. Null if it doesn't have any with room.</summary>
-        internal static Pegasus Appear()
+        /// <summary>Host: puts a wild one at one of the moon's outdoor monster points, away from the ship, any hazards and the
+        /// other pegasi. Null if it doesn't have any with room.</summary>
+        internal static Pegasus Appear(List<Vector3> taken = null)
         {
+            var others = Pegasus.All.Where(p => p != null).Select(p => p.transform.position).Concat(taken ?? new List<Vector3>()).ToList();
             var points = GameObject.FindGameObjectsWithTag("OutsideAINode").Select(g => g.transform.position)
+                .Where(p => others.All(o => Vector3.Distance(p, o) > 25f))
                 .OrderBy(p => Vector3.Distance(p, Area.Ship) < 50f ? 1 : 0).ThenBy(_ => UnityEngine.Random.value);
             foreach (var point in points)
             {
                 if (!Area.Fits(point, out var at)) continue;
                 var data = Store.New(); data.Wild = true;
+                taken?.Add(at);
                 return Net.LetOut(data, at, UnityEngine.Random.Range(0f, 360f));
             }
             return null;

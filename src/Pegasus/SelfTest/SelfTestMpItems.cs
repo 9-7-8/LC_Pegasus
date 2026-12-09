@@ -94,8 +94,8 @@ namespace PegasusMod
         // ---------------- host ----------------
         static IEnumerator HostSide(StartOfRound sor)
         {
-            Plugin.C.WildSafest.ConfigFile.SaveOnConfigSet = false; // only for this run
-            Plugin.C.WildSafest.Value = Plugin.C.WildRiskiest.Value = 0f;
+            Plugin.C.WildSafe.ConfigFile.SaveOnConfigSet = false; // only for this run
+            Plugin.C.WildSafe.Value = Plugin.C.WildRisky.Value = Plugin.C.WildRiskiest.Value = 0;
             var box = sor.shipInnerRoomBounds.bounds;
             var inside = Pegasus.Ground(new Vector3(box.center.x, box.min.y + 1f, box.center.z), 1f, 3f, out var floor) ? floor.point : box.center;
             var shipData = Store.New();

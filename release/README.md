@@ -42,7 +42,7 @@ If any of these sound like your runs, this mod is for you:
 ## How it works
 
 1. **Buy a carrot** (30 credits) at the terminal.
-2. **Find a wild pegasus.** Any outdoor moon might have one, and riskier moons are likelier to. **Feed it the carrot** to tame it. Or jump on and hope: it might climb up and throw you off. **The landing always hurts, and 10% of throws kill you** (the host can change the chance).
+2. **Find a wild pegasus.** Every moon has some waiting (1 to 3), and riskier moons have more. **Feed it the carrot** to tame it. Or jump on and hope: it might climb up and throw you off. **The landing always hurts, and 10% of throws kill you** (the host can change the chance).
 3. **Ride it outdoors (E).** It walks and flies with momentum like a real horse. Hold Jump to rise, and Crouch to sink. Flying uses stamina. When that runs out, it glides down safely.
 4. **Get off, and it stays put.** It waits right where you left it (on the ground below, if you got off in the air). **Press K to whistle** outdoors or in the ship, and every tame pegasus within 150 m comes to you.
 5. **Give it saddlebags** (60 credits each, up to 8). Each one holds an item of any size, except bodies. Press **B** to put an item in or take one out, and **U** by the ship to unload everything.

@@ -18,7 +18,7 @@ namespace PegasusMod
             Check("depart: FigurinesWhenLeaving is on by default (her ask, 2026-12-06)", () => (bool)Plugin.C.Figurines.DefaultValue ? null : "it's off");
             Plugin.C.Figurines.ConfigFile.SaveOnConfigSet = false; // only for this run, not in the profile's settings file
             Plugin.C.Figurines.Value = true;
-            Plugin.C.WildSafest.Value = Plugin.C.WildRiskiest.Value = 0f; // no wild ones to get in the way when it lands again
+            Plugin.C.WildSafe.Value = Plugin.C.WildRisky.Value = Plugin.C.WildRiskiest.Value = 0; // no wild ones to get in the way when it lands again
             int moon = Array.FindIndex(sor.levels, l => l.sceneName == "Level1Experimentation");
             sor.levels[moon].currentWeather = LevelWeatherType.None;
             if (sor.currentLevelID != moon) { sor.ChangeLevelServerRpc(moon, Object.FindObjectOfType<Terminal>().groupCredits); yield return new WaitForSecondsRealtime(12f); }

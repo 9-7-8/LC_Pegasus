@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- **Change: wild pegasi wait on every moon.** Instead of a small daily chance of one, every landing (except at the Company) has 1 wild pegasus on moons of risk D to A, 2 on S and S+, and 3 on S++ and S+++, spread apart. New settings `OnSafeMoons`, `OnRiskyMoons`, `OnRiskiestMoons` and `MoonCounts` (numbers per moon) replace `ChanceOnSafestMoons`, `ChanceOnRiskiestMoons` and `MoonChances`, which are taken out of the settings file.
+
 ## 0.3.1
 
 - **Fixed (multiplayer):** saddlebags, carrots and figurines now leave parenting to each player's game, like the game's own items. Before, another player picking one up could log "Only the server can reparent NetworkObjects".

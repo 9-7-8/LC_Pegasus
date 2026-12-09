@@ -54,9 +54,10 @@ They're in `BepInEx/config/nine78.pegasusinajar.cfg`. The file kept its old name
 ## Wild pegasi
 | Setting | Default | What it does |
 |---|---|---|
-| `ChanceOnSafestMoons` | 3 | The chance each day that there's a wild pegasus on a moon with the safest risk level, D (%). Moons in between get a chance in between. There's never more than one a day, and never any at the Company. |
-| `ChanceOnRiskiestMoons` | 15 | The same, for a moon with the riskiest level, S+++ (%). |
-| `MoonChances` | (empty) | Your own chances for some moons, which replace the ones above. For example: Experimentation:10, March:0 |
+| `OnSafeMoons` | 1 | How many wild pegasi wait on a moon with risk level D, C, B or A, every time you land (never at the Company). Moons with a risk level of their own count as these. |
+| `OnRiskyMoons` | 2 | How many wait on a moon with risk level S or S+. |
+| `OnRiskiestMoons` | 3 | How many wait on a moon with risk level S++ or S+++. |
+| `MoonCounts` | (empty) | Your own numbers for some moons, which replace the ones above. For example: Experimentation:2, March:0 |
 | `TameChance` | 25 | The chance that jumping on a wild one tames it the first time (%). |
 | `TameChanceAfterEachThrow` | 15 | How much that chance goes up each time it throws someone off (%). Jumping off early doesn't change it. |
 | `ThrowHeightAtLeast` | 18 | The lowest it climbs before it throws its rider off (m). The fall always hurts, from any height, but only ThrowDeathChance decides whether it kills. |

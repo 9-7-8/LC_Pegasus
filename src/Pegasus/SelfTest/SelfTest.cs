@@ -216,8 +216,8 @@ namespace PegasusMod
         static IEnumerator Run()
         {
             // no wild ones can turn up by chance
-            Plugin.C.WildSafest.ConfigFile.SaveOnConfigSet = false; // only for this run, not in the profile's settings file
-            Plugin.C.WildSafest.Value = Plugin.C.WildRiskiest.Value = 0f; Plugin.C.MoonChances.Value = "";
+            Plugin.C.WildSafe.ConfigFile.SaveOnConfigSet = false; // only for this run, not in the profile's settings file
+            Plugin.C.WildSafe.Value = Plugin.C.WildRisky.Value = Plugin.C.WildRiskiest.Value = 0; Plugin.C.MoonCounts.Value = "";
             PreInitSceneScript pre = null;
             yield return Until(() => (pre = Object.FindObjectOfType<PreInitSceneScript>()) != null, 60f);
             if (pre == null) { Check("launch screen", () => "never appeared"); yield break; }
@@ -263,7 +263,7 @@ namespace PegasusMod
             });
             Check("the old jar settings are gone from the settings file", () =>
             {
-                var text = File.ReadAllText(Plugin.C.WildSafest.ConfigFile.ConfigFilePath);
+                var text = File.ReadAllText(Plugin.C.WildSafe.ConfigFile.ConfigFilePath);
                 return text.Contains("[Jar]") || text.Contains("WaitAtJar") ? "they're still there" : !text.Contains("FigurinesWhenLeaving") || !text.Contains("WhistleKey") ? "the new ones aren't" : null;
             });
             Check("the model loaded", () => Model.Bones.Length == 62 && Model.Clips.Count == 9 ? null : $"{Model.Bones.Length} bones, {Model.Clips.Count} clips");

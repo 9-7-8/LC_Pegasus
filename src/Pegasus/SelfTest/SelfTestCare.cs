@@ -401,22 +401,29 @@ namespace PegasusMod
         static IEnumerator WildPart(PlayerControllerB me, Vector3 spot)
         {
             var sor = StartOfRound.Instance;
-            Check("wild: the chances are 3% on D, 15% on S+++, and in between for the rest", () => Near(Wild.Chance("1 Test", "D", "", 3f, 15f), 3f, 0.001f, "D") ?? Near(Wild.Chance("1 Test", "S+++", "", 3f, 15f), 15f, 0.001f, "S+++")
-                ?? Near(Wild.Chance("1 Test", "B", "", 3f, 15f), 3f + 12f * 2f / 7f, 0.001f, "B") ?? Near(Wild.Chance("1 Test", "Unknown", "", 3f, 15f), 9f, 0.001f, "an unknown one"));
-            Check("wild: MoonChances replaces them", () => Near(Wild.Chance("41 Experimentation", "B", "March: 0, experimentation:10", 3f, 15f), 10f, 0.001f, "Experimentation") ?? Near(Wild.Chance("61 March", "B", "March: 0%, experimentation:10", 3f, 15f), 0f, 0.001f, "March")
-                ?? Near(Wild.Chance("8 Titan", "D", "March: 0, nonsense, :5", 3f, 15f), 3f, 0.001f, "one that isn't listed"));
+            // her pick (5du, 2026-12-05): 1 on D to A, 2 on S and S+, 3 on S++ and S+++; a risk level of the moon's own counts as D to A
+            string Counts() { var got = new[] { "D", "A", "S", "S+", "S++", "S+++", "Unknown" }.Select(r => Wild.Count("1 Test", r, "", 1, 2, 3)).ToArray();
+                return got.SequenceEqual(new[] { 1, 1, 2, 2, 3, 3, 1 }) ? null : string.Join(",", got); }
+            Check("wild: 1 on D to A, 2 on S and S+, 3 on S++ and S+++, 1 on any other", Counts);
+            Check("wild: MoonCounts replaces them", () => Wild.Count("41 Experimentation", "B", "March: 0, experimentation:2", 1, 2, 3) != 2 ? "Experimentation"
+                : Wild.Count("61 March", "S", "March: 0, experimentation:2", 1, 2, 3) != 0 ? "March"
+                : Wild.Count("8 Titan", "S++", "March: 0, nonsense, :5", 1, 2, 3) != 3 ? "one that isn't listed" : null);
             int before = Pegasus.All.Count;
             Wild.Landed();
             yield return Wait(0.5f);
-            Check("wild: none turns up if the chance is 0%", () => Pegasus.All.Count == before ? null : "one did");
-            Plugin.C.WildSafest.Value = Plugin.C.WildRiskiest.Value = 100f;
+            Check("wild: none turns up if the number is 0", () => Pegasus.All.Count == before ? null : "one did");
+            Plugin.C.WildSafe.Value = Plugin.C.WildRisky.Value = Plugin.C.WildRiskiest.Value = 3;
             Wild.Landed();
             yield return Wait(1.5f);
-            Wild.Landed(); // a second one can't turn up
+            Wild.Landed(); // tops up only: the three already there count
             yield return Wait(0.5f);
-            Plugin.C.WildSafest.Value = Plugin.C.WildRiskiest.Value = 0f;
-            var w = Pegasus.All.FirstOrDefault(x => x.Data.Wild);
-            Check("wild: one turns up if the chance is 100%, and only one", () => w == null ? "none did" : Pegasus.All.Count != before + 1 ? $"{Pegasus.All.Count - before} did" : null);
+            Plugin.C.WildSafe.Value = Plugin.C.WildRisky.Value = Plugin.C.WildRiskiest.Value = 0;
+            var wilds = Pegasus.All.Where(x => x.Data.Wild).ToList();
+            Check("wild: three turn up if the number is 3, no more on a second landing check, and apart", () =>
+                wilds.Count != 3 ? $"{wilds.Count} did" : wilds.SelectMany(a => wilds.Where(b => b != a), (a, b) => Vector3.Distance(a.transform.position, b.transform.position)).Min() < 20f ? "two stand close together" : null);
+            foreach (var extra in wilds.Skip(1)) extra.Net_.Despawn(true);
+            var w = wilds.FirstOrDefault();
+            yield return Wait(0.5f);
             if (w == null) yield break;
             Note($"wild: it's {Vector3.Distance(w.transform.position, Area.Ship):0} m from the ship");
             Check("wild: it's standing on the ground, with a coat, and at its own home", () => w.Air ? "it's in the air" : w.Data.Coat <= 0 ? "no coat" : Vector3.Distance(w.Home, w.transform.position) > 5f ? "its home is somewhere else" : null);

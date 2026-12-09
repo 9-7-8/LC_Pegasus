@@ -2,26 +2,21 @@
 
 > **Spoilers:** this page explains how everything works.
 
-**You might see a wild pegasus outdoors.** Tame it, and it's yours.
+**Wild pegasi wait outdoors on every moon.** Tame one, and it's yours.
 
 ## Where they are
-There's **never more than one a day**, and never any at the Company. They can turn up on any other moon that has outdoor monster points, including modded ones. **Riskier moons are more likely to have one:**
+**Every time you land, wild pegasi are waiting,** except at the Company. They turn up on any moon that has outdoor monster points, including modded ones. **Riskier moons have more:**
 
-| Risk level | Chance each day |
+| Risk level | Wild pegasi |
 |---|---|
-| D | 3% |
-| C | 4.7% |
-| B | 6.4% |
-| A | 8.1% |
-| S | 9.9% |
-| S+ | 11.6% |
-| S++ | 13.3% |
-| S+++ | 15% |
-| Anything else | 9% |
+| D, C, B, A | 1 |
+| S, S+ | 2 |
+| S++, S+++ | 3 |
+| Anything else | 1 |
 
-The host can change these, and choose the chance for each moon with `MoonChances`. See [Settings](Settings.md).
+The host can change these, and choose the number for each moon with `MoonCounts`. See [Settings](Settings.md).
 
-It starts at one of the moon's outdoor monster points with enough room, away from [hazards](Wandering-and-Scanning.md), and at least 50 m from the ship if there is one. It wanders like a tame one, and goes back to where it started. **Scanning doesn't show wild ones,** so you have to spot it yourself. They don't get hungry, and hits on their riders don't hurt them. If you don't tame it, it's gone when the ship leaves.
+Each starts at one of the moon's outdoor monster points with enough room, away from [hazards](Wandering-and-Scanning.md), at least 50 m from the ship if there is one, and away from the other pegasi. It wanders like a tame one, and goes back to where it started. **Scanning doesn't show wild ones,** so you have to spot it yourself. They don't get hungry, and hits on their riders don't hurt them. If you don't tame it, it's gone when the ship leaves.
 
 ## Taming one
 **The safe way:** use a [carrot](Item-Carrot.md) close to it. It always works.

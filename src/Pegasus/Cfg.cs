@@ -10,12 +10,12 @@ namespace PegasusMod
     /// carry over from Pegasus in a Jar). LethalConfig shows them too.</summary>
     internal class Cfg
     {
-        public readonly ConfigEntry<int> BagPrice, CarrotPrice, HayPrice;
+        public readonly ConfigEntry<int> BagPrice, CarrotPrice, HayPrice, WildSafe, WildRisky, WildRiskiest;
         public readonly ConfigEntry<bool> Figurines, CrewCanHurt;
         public readonly ConfigEntry<Key> BagKey, UnloadKey, WhistleKey;
-        public readonly ConfigEntry<string> MoonChances;
+        public readonly ConfigEntry<string> MoonCounts;
         public readonly ConfigEntry<float> RidingHunger, IdleHunger, Grazing, CarrotFood, Healing, LightningDamage, Volume;
-        public readonly ConfigEntry<float> WildSafest, WildRiskiest, TameChance, TameBonus, ThrowMin, ThrowMax, ThrowDeath;
+        public readonly ConfigEntry<float> TameChance, TameBonus, ThrowMin, ThrowMax, ThrowDeath;
         public readonly ConfigEntry<float> Speed, WeightEffect, StartTime, GroundStop, AirStop, GroundTurn, AirTurn, Climb, Stamina, Rest, MaxHeight;
         public readonly ConfigEntry<float> Wander, ReturnMin, ReturnMax, WhistleRange;
         readonly ConfigFile file;
@@ -60,9 +60,10 @@ namespace PegasusMod
             CrewCanHurt = c.Bind(H, "CrewCanHurtIt", false, "Hits from other players on its rider hurt it too.");
 
             const string T = "Wild pegasi";
-            WildSafest = F(T, "ChanceOnSafestMoons", 3f, 0f, 100f, "The chance each day that there's a wild pegasus on a moon with the safest risk level, D (%). Moons in between get a chance in between. There's never more than one a day, and never any at the Company.");
-            WildRiskiest = F(T, "ChanceOnRiskiestMoons", 15f, 0f, 100f, "The same, for a moon with the riskiest level, S+++ (%).");
-            MoonChances = c.Bind(T, "MoonChances", "", "Your own chances for some moons, which replace the ones above. For example: Experimentation:10, March:0");
+            WildSafe = c.Bind(T, "OnSafeMoons", 1, new ConfigDescription("How many wild pegasi wait on a moon with risk level D, C, B or A, every time you land (never at the Company). Moons with a risk level of their own count as these.", new AcceptableValueRange<int>(0, 10)));
+            WildRisky = c.Bind(T, "OnRiskyMoons", 2, new ConfigDescription("How many wait on a moon with risk level S or S+.", new AcceptableValueRange<int>(0, 10)));
+            WildRiskiest = c.Bind(T, "OnRiskiestMoons", 3, new ConfigDescription("How many wait on a moon with risk level S++ or S+++.", new AcceptableValueRange<int>(0, 10)));
+            MoonCounts = c.Bind(T, "MoonCounts", "", "Your own numbers for some moons, which replace the ones above. For example: Experimentation:2, March:0");
             TameChance = F(T, "TameChance", 25f, 0f, 100f, "The chance that jumping on a wild one tames it the first time (%).");
             TameBonus = F(T, "TameChanceAfterEachThrow", 15f, 0f, 100f, "How much that chance goes up each time it throws someone off (%). Jumping off early doesn't change it.");
             ThrowMin = F(T, "ThrowHeightAtLeast", 18f, 0f, 100f, "The lowest it climbs before it throws its rider off (m). The fall always hurts, from any height, but only ThrowDeathChance decides whether it kills.");
@@ -88,16 +89,17 @@ namespace PegasusMod
             }
         }
 
-        static readonly string[][] gone = { new[] { "Jar", "Price" }, new[] { "Jar", "NewJarsHaveAPegasus" }, new[] { "Jar", "PutAwayWhenLeaving" }, new[] { "Wandering", "WaitAtJar" } };
+        static readonly string[][] gone = { new[] { "Jar", "Price" }, new[] { "Jar", "NewJarsHaveAPegasus" }, new[] { "Jar", "PutAwayWhenLeaving" }, new[] { "Wandering", "WaitAtJar" },
+            new[] { "Wild pegasi", "ChanceOnSafestMoons" }, new[] { "Wild pegasi", "ChanceOnRiskiestMoons" }, new[] { "Wild pegasi", "MoonChances" } };
 
-        /// <summary>Takes the jar's old settings out of the file (they do nothing now). BepInEx keeps settings it doesn't know as
+        /// <summary>Takes old settings out of the file (the jar's, and the wild pegasi's chances before 0.3.2: they do nothing now). BepInEx keeps settings it doesn't know as
         /// "orphans" and writes them back, so they're removed from that list.</summary>
         internal void ForgetOldSettings()
         {
             var orphans = Orphans();
             int n = 0;
             foreach (var g in gone) if (orphans.Remove(new ConfigDefinition(g[0], g[1]))) n++;
-            if (n > 0) { file.Save(); Plugin.Log.LogInfo($"Took {n} of the jar's old settings out of the settings file"); }
+            if (n > 0) { file.Save(); Plugin.Log.LogInfo($"Took {n} old settings out of the settings file"); }
         }
 
         Dictionary<ConfigDefinition, string> Orphans()

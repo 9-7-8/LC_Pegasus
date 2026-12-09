@@ -119,7 +119,8 @@ def facts(code):
         ("Staying-at-the-Company.md", f"at {f('CompanyStay.cs', FED):.0%} food"),
         (HP, f"at most {f('Throw.cs', r'Most = ([0-9]+);'):g} health"),
         ("Item-Pegasus-Figurine.md", f"({f('Figurine.cs', r'Size = ([0-9.]+)f'):.0%} of the real one)"),
-        (WILD, f"| D | {n('ChanceOnSafestMoons')}% |"), (WILD, f"| S+++ | {n('ChanceOnRiskiestMoons')}% |"),
+        (WILD, f"| D, C, B, A | {s['OnSafeMoons']} |"), (WILD, f"| S, S+ | {s['OnRiskyMoons']} |"), (WILD, f"| S++, S+++ | {s['OnRiskiestMoons']} |"),
+        (WILD, f"| Anything else | {s['OnSafeMoons']} |"),
         (WILD, f"climbs {n('ThrowHeightAtLeast')} to {n('ThrowHeightAtMost')} m"), (WILD, f"first try has a {n('TameChance')}% chance"), (WILD, f"goes up by {n('TameChanceAfterEachThrow')}%"),
         (WILD, f"bucks for about {f('Wild.cs', r'BuckSeconds = ([0-9.]+)f'):g} seconds"), (WILD, f"less than about {f('Wild.cs', r'BailHeight = ([0-9.]+)f'):g} m up"),
         (WILD, f"it needs {f('Wild.cs', r'Rest = ([0-9.]+)f'):g} seconds"),
@@ -128,10 +129,6 @@ def facts(code):
     out += [(WS, f"about {f('Hazard.cs', r'Margin = ([0-9.]+)f'):g} m away from hazards when it chooses"), (WS, f"no more than about {f('Hazard.cs', r'Drop = ([0-9.]+)f'):g} m up or down"),
             (WS, f"hovers about {f('Hazard.cs', r'Above = ([0-9.]+)f'):g} m above that hazard")]
     out.append((RF, f"Your head turns up to {f('Riding.cs', r'MostTwist = ([0-9.]+)f'):g} degrees"))
-    low, high = float(s["ChanceOnSafestMoons"]), float(s["ChanceOnRiskiestMoons"])
-    for i, risk in enumerate(("C", "B", "A", "S", "S+", "S++"), 1):
-        out.append((WILD, f"| {risk} | {low + (high - low) * i / 7:.1f}% |"))
-    out.append((WILD, f"| Anything else | {(low + high) / 2:g}% |"))
     for lb in (0, 105, 200, 300):
         out.append(("Riding-and-Flying.md", f"| {lb} lb | {100 / (1 + per * lb / 105):.0f}% | {100 / (1 + lb / 105):.0f}% |"))
     names = re.search(r"static readonly string\[\] names = \{([^}]+)\}", code["Store.cs"]).group(1)
