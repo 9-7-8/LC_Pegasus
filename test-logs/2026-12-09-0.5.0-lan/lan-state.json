@@ -1,0 +1,19 @@
+{
+ "guard": "%USERPROFILE%\\AppData\\Local\\Temp\\lc-save-guard\\42812-20261209-092527",
+ "profile": "MP-Pegasus050",
+ "host_dir": "%USERPROFILE%\\AppData\\Roaming\\Thunderstore Mod Manager\\DataFolder\\LethalCompany\\profiles\\MP-Pegasus050",
+ "client_dir": "%USERPROFILE%\\AppData\\Roaming\\Thunderstore Mod Manager\\DataFolder\\LethalCompany\\profiles\\MP-Pegasus050-Client",
+ "results": {
+  "host": "%USERPROFILE%\\AppData\\Roaming\\Thunderstore Mod Manager\\DataFolder\\LethalCompany\\profiles\\MP-Pegasus050\\BepInEx\\mb-smoke.txt",
+  "client": "%USERPROFILE%\\AppData\\Roaming\\Thunderstore Mod Manager\\DataFolder\\LethalCompany\\profiles\\MP-Pegasus050-Client\\BepInEx\\mb-smoke.txt"
+ },
+ "extra": [],
+ "late": false,
+ "pids": {
+  "host": 40416,
+  "client": 4860
+ },
+ "t0": 1796837127.4283671,
+ "host_end": null,
+ "frozen": {}
+}

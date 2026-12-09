@@ -46,7 +46,7 @@ If any of these sound like your runs, this mod is for you:
 3. **Ride it outdoors (E).** It walks and flies with momentum like a real horse. Hold Jump to rise, and Crouch to sink. Flying uses stamina. When that runs out, it glides down safely.
 4. **Get off, and it stays put.** It waits right where you left it (on the ground below, if you got off in the air). **Press K to whistle** outdoors or in the ship, and every tame pegasus within 150 m comes to you.
 5. **Give it saddlebags** (60 credits each, up to 8). Each one holds an item of any size, except bodies. Press **B** to put an item in or take one out, and **U** by the ship to unload everything.
-6. **Keep it fed.** Riding makes it hungry, and heavy loads make it hungrier. It slowly grazes outdoors when nobody is riding it. For a quick meal, land and type `hay` at the terminal (50 credits) to fill the haynet inside the ship, by the file cabinet. A starving pegasus walks to the hay, or out to the grass, by itself.
+6. **Keep it fed.** Riding makes it hungry, and heavy loads make it hungrier. It slowly grazes outdoors when nobody is riding it. For a quick meal, land and type `hay` at the terminal (50 credits) to fill the haynet inside the ship, by the file cabinet. A starving pegasus walks to the hay, or out to the grass, by itself. Hay in the net also calls the wild pegasi on the moon: each one comes once for a meal, which makes it easier to tame, and then waits just outside the ship.
 7. **Just leave.** As the ship takes off, every tame pegasus becomes a little figurine on the ship's floor, and it's itself again once you land. The host can turn that off, and then any left outdoors are gone for good.
 
 ## Screenshots
@@ -219,5 +219,8 @@ Not tested yet: how riding feels and sounds, monsters attacking riders, most oth
 | 2026-12-08 | 0.4.0 code | v81 | 1 | Same | The basics (test-logs/2026-12-09-0.4.0-core/plain) | 55/55 |
 | 2026-12-08 | 0.4.0 code | v81 | 1 | Same | Leaving: figurines when leaving, being fired (test-logs/2026-12-09-0.4.0-core/depart) | 36/36 |
 | 2026-12-08 | 0.4.0 (release zip) | v81 | 2 (two copies on one PC, LAN, automated) | Core essentials, Modpack Harmonizer 0.1.24, Blame Finder 0.2.2 | Two-client LAN smoke test on Experimentation, one wild pegasus waiting (test-logs/2026-12-09-0.4.0-lan) | PASS, 0 differences, 0 reparent errors, no errors from this mod |
+| 2026-12-09 | 0.5.0 code | v81 | 1 | Core essentials, Blame Finder | Features with the new haynet-call checks (off: none comes; it comes from 71 m and eats, a quarter of the net gone; one more taming try; still wild, new spot just outside the ship; walks back and waits; not called again) (test-logs/2026-12-09-0.5.0-features) | 197/197 |
+| 2026-12-09 | 0.5.0 code | v81 | 1 | Same | The basics (test-logs/2026-12-09-0.5.0-plain) | 55/55 |
+| 2026-12-09 | 0.5.0 (release zip) | v81 | 2 (two copies on one PC, LAN, automated) | Core essentials, Blame Finder | Two-client LAN smoke test on Experimentation, one wild pegasus (test-logs/2026-12-09-0.5.0-lan) | PASS, 0 differences, no errors from this mod |
 
 </details>

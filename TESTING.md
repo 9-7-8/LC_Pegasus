@@ -20,6 +20,7 @@ These are our own automated checks in the game (a self-test driver that only exi
 | 2026-12-05 | Unreleased (after 0.1.3) | None, or Company R&D | Leaving 33/33 to 39/39 after fixes (figurine waking, carrying, the put-away order), features 159/159, basics 54/55 (an old check, fixed), hazards 40/40, with Company R&D 91/91, two-client LAN pass |
 | 2026-12-06 | 0.2.0 | Core essentials (15 mods incl. Modpack Harmonizer), Blame Finder; Company R&D 0.6.0 for one test | Basics 55/55, leaving 39/39, hazards 40/40, with Company R&D 91/91 (after a test fix), features 159/159 (after fixing the bag key's name), two-client LAN with the release zip: pass, 0 differences |
 | 2026-12-06 | 0.2.0 | A large friends' modpack (two people, first human two-player play) | The players confirmed the taming cycle and the figurine work. A pegasus got stuck outside the map on Crystallum (a cave moon); fixed after 0.2.0, not tested yet |
+| 2026-12-09 | 0.5.0 | Core essentials, Blame Finder | Features 197/197 (with the haynet-call checks), plain 55/55, two-client LAN smoke test 0 differences |
 
 ## Every test run (67)
 
