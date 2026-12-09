@@ -11,7 +11,7 @@ namespace PegasusMod
     internal class Cfg
     {
         public readonly ConfigEntry<int> BagPrice, CarrotPrice, HayPrice, WildSafe, WildRisky, WildRiskiest;
-        public readonly ConfigEntry<bool> Figurines, CrewCanHurt;
+        public readonly ConfigEntry<bool> Figurines, CrewCanHurt, HaynetCallsWild;
         public readonly ConfigEntry<Key> BagKey, UnloadKey, WhistleKey;
         public readonly ConfigEntry<string> MoonCounts;
         public readonly ConfigEntry<float> RidingHunger, IdleHunger, Grazing, CarrotFood, Healing, LightningDamage, Volume;
@@ -68,6 +68,7 @@ namespace PegasusMod
             TameBonus = F(T, "TameChanceAfterEachThrow", 15f, 0f, 100f, "How much that chance goes up each time it throws someone off (%). Jumping off early doesn't change it.");
             ThrowMin = F(T, "ThrowHeightAtLeast", 18f, 0f, 100f, "The lowest it climbs before it throws its rider off (m). The fall always hurts, from any height, but only ThrowDeathChance decides whether it kills.");
             ThrowMax = F(T, "ThrowHeightAtMost", 34f, 0f, 100f, "The highest it climbs before it throws its rider off (m).");
+            HaynetCallsWild = c.Bind(T, "HaynetCallsWildOnes", true, "While the ship is landed and the haynet has hay, wild pegasi anywhere outdoors on the moon come to it once for a meal (a quarter of a full net). The meal counts as one more try for taming (TameChanceAfterEachThrow), and afterwards it stays near the ship.");
             ThrowDeath = F(T, "ThrowDeathChance", 10f, 0f, 100f, "The chance that being thrown off kills the rider (%). The host rolls it once for each throw, so it's the same for everyone. Otherwise the landing hurts like a bad fall (30 to 80 health), but always leaves them alive. 0 = a throw never kills, 100 = it always does.");
 
             const string O = "Sounds";

@@ -18,6 +18,14 @@ The host can change these, and choose the number for each moon with `MoonCounts`
 
 Each starts at one of the moon's outdoor monster points with enough room, away from [hazards](Wandering-and-Scanning.md), at least 50 m from the ship if there is one, and away from the other pegasi. It wanders like a tame one, and goes back to where it started. **Scanning doesn't show wild ones,** so you have to spot it yourself. They don't get hungry, and hits on their riders don't hurt them. If you don't tame it, it's gone when the ship leaves.
 
+## Calling them with the haynet
+**Once the ship's [haynet](Food-and-Haynet.md) has hay in it, wild pegasi come to it from anywhere outdoors on the moon** while the ship is landed (not at the Company). Each one:
+- walks or flies to the ship, into the ship, and eats a meal: **a quarter of a full net**;
+- is then **easier to tame**: the meal counts as one more try, so the next chance goes up by 15% (25% becomes 40%);
+- then goes back out and **waits just outside the ship's door**, wandering around there instead of where it was found.
+
+Each wild one comes for one meal only. Nobody can be riding it at the time. The host can turn this off with `HaynetCallsWildOnes`. See [Settings](Settings.md).
+
 ## Taming one
 **The safe way:** use a [carrot](Item-Carrot.md) close to it. It always works.
 

@@ -15,7 +15,7 @@ A tame pegasus gets hungry. **At 0% food, nobody can ride it.** You can see its 
 | Flying by itself, standing in the ship, or outdoors at the Company | Loses 2% a minute |
 | A figurine, while the ship is away | Nothing changes |
 | Left at the Company with Company R&D | It's fed while you're away: back at full food when you return. See [Staying at the Company](Staying-at-the-Company.md) |
-| Wild | Nothing changes |
+| Wild | Nothing changes. A wild one still comes to the haynet once for a meal: see [Wild pegasi](Wild-Pegasi.md) ("Calling them with the haynet") |
 
 It grazes all the time it's on the ground by itself outdoors, even if its head isn't down. It can't graze at the Company or in the ship.
 

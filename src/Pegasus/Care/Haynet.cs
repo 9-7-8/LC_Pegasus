@@ -14,7 +14,7 @@ namespace PegasusMod
     /// makes its own net, because it never moves.</summary>
     internal static class Haynet
     {
-        internal const float Tall = 1.15f, Near = 30f, EatSeconds = 1f;
+        internal const float Tall = 1.15f, Near = 30f, EatSeconds = 1f, WildMeal = 0.25f; // a wild one's meal: a quarter of a full net
         /// <summary>The top of the net, and which way is away from the wall, from the ship's own point of view. It hangs on the
         /// wall of the ship's wide room, between the light switch and the file cabinet, where a pegasus eating there stands
         /// clear of the way in from the door (measured in the game, 2026-12-07: that wall is at z = -3.32, from x = 2.06 to 5.26).</summary>
@@ -105,9 +105,40 @@ namespace PegasusMod
                 && Stand(out spot) && Vector3.Distance(p.transform.position, spot) <= Near && !Hazard.Body(spot, 0.3f);
         }
 
+        /// <summary>On the ground just outside the ship's door (or the net's spot if there isn't ground there).</summary>
+        internal static Vector3 Outside()
+        {
+            var door = StartOfRound.Instance.elevatorTransform.TransformPoint(OutsideDoor);
+            if (UnityEngine.AI.NavMesh.SamplePosition(door, out var hit, 10f, UnityEngine.AI.NavMesh.AllAreas) && !Pegasus.InShip(hit.position)) return hit.position;
+            return Stand(out var spot) ? spot : door;
+        }
+
+        /// <summary>Host: whether the net calls this wild pegasus (5ek, her ask 2026-12-05: "can we also have a full haynet attract
+        /// wild pegasi from anywhere on the moon? To make taming easier"). Anywhere on the moon, while nobody is on it.</summary>
+        internal static bool Calls(Pegasus p, out Vector3 spot)
+        {
+            spot = Vector3.zero;
+            var sor = StartOfRound.Instance;
+            return Plugin.C.HaynetCallsWild.Value && Up && Hay > 0.004f && p.Data != null && p.Data.Wild && !p.Dying && !p.Dead && p.Rider < 0
+                && p.Break == Breaking.No && !p.Mind.AteHay && sor.shipHasLanded && !sor.shipIsLeaving && !Care.AtCompany
+                && Stand(out spot) && !Hazard.Body(spot, 0.3f);
+        }
+
         /// <summary>Host: it eats as much as it needs, if there's that much.</summary>
         internal static void Eat(Pegasus p)
         {
+            if (p.Data.Wild)
+            {
+                // a wild one is never hungry, but it eats a meal of hay once (5ek)
+                if (p.Mind.AteHay || Hay <= 0.004f) return;
+                p.Mind.AteHay = true;
+                Set(Hay - Mathf.Min(Hay, WildMeal));
+                p.Data.Tries++; // easier to tame, as if it had thrown someone off once more
+                p.Home = Outside(); // its new spot: just outside the ship's door, where the crew can find it
+                Net.SendHay(); Net.SendInfo(p);
+                Plugin.Log.LogInfo($"A wild pegasus ate from the haynet: taming chance now {Wild.TameChance(p.Data.Tries) * 100f:0}%");
+                return;
+            }
             float eaten = Mathf.Min(Hay, 1f - p.Data.Food);
             if (eaten <= 0f) return;
             p.Data.Food += eaten; Set(Hay - eaten);

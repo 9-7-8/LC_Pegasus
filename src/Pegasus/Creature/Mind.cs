@@ -18,6 +18,7 @@ namespace PegasusMod
         internal bool Grazing { get; private set; }
         internal float ReturnAt;         // wild: when it next goes back
         internal bool AtHome;            // waiting exactly at its spot
+        internal bool AteHay;            // wild: it has had its meal at the haynet, so the net doesn't call it again
 #if DEBUG
         internal int Returns;            // how many times it has got there (for the test)
         internal int FoodTrips;          // how many times it set off to find food because it was starving (for the test)
@@ -156,7 +157,13 @@ namespace PegasusMod
             var pos = p.transform.position;
             if (p.Home == Vector3.zero) p.Home = pos;
             bool tame = Tame(p);
-            if (!tame && Now != Doing.Return && Time.time >= ReturnAt) Begin(p, Doing.Return, p.Home);
+            if (!tame && Now != Doing.Return && Now != Doing.GoEat && Now != Doing.Eat && Time.time >= ReturnAt) Begin(p, Doing.Return, p.Home);
+            // a haynet with hay calls wild ones from anywhere on the moon (5ek)
+            if (!tame && (Now == Doing.Wait || Now == Doing.Go) && Time.time >= hungryAt)
+            {
+                hungryAt = Time.time + 2f;
+                if (Haynet.Calls(p, out var hay)) { if (Begin(p, Doing.GoEat, hay, false, true)) { centre = hay; Plugin.Log.LogInfo($"A wild pegasus is coming to the haynet, {Vector3.Distance(pos, hay):0} m away"); } else hungryAt = Time.time + 10f; }
+            }
             StayOut(p, pos);
             if (tame && (Now == Doing.Wait || Now == Doing.Graze) && Time.time >= hungryAt)
             {
@@ -173,7 +180,7 @@ namespace PegasusMod
                     var face = Flat(Haynet.Net_.transform.position - pos);
                     if (face.sqrMagnitude > 0.05f) p.Yaw = Mathf.MoveTowardsAngle(p.Yaw, Quaternion.LookRotation(face).eulerAngles.y, 180f * dt);
                 }
-                if (Time.time >= until) { Haynet.Eat(p); Now = Doing.Wait; waitFrom = Time.time; until = Time.time + 2f; }
+                if (Time.time >= until) { Haynet.Eat(p); Now = Doing.Wait; waitFrom = Time.time; until = Time.time + 2f; if (!Tame(p)) GoHome(p); } // a wild one goes out to its new spot
                 return;
             }
             if (Now == Doing.Graze)
@@ -287,7 +294,7 @@ namespace PegasusMod
                 // Up and over, then down when it's close. A wild one never leaves the sphere around its centre.
                 float cruise = Mathf.Max(pos.y, target.y) + (far > 12f ? 3f : 0f);
                 cruise = Mathf.Min(cruise, target.y + 14f);
-                if (!tame && Now != Doing.Return)
+                if (!tame && Now != Doing.Return && Now != Doing.GoEat)
                 {
                     float r = Plugin.C.Wander.Value * 0.95f, across = Flat(pos - centre).magnitude;
                     cruise = Mathf.Min(cruise, centre.y + Mathf.Sqrt(Mathf.Max(0f, r * r - across * across)));
@@ -434,14 +441,14 @@ namespace PegasusMod
             var from = p.transform.position;
             bool tame = Tame(p);
             // A tame one going somewhere on purpose takes any way on foot; wild ones only short ones
-            anyLength = tame;
+            anyLength = tame || what == Doing.GoEat;
             // It walks if there's a short and safe enough way. Otherwise it flies.
             if (!mustFly && !p.Air && UnityEngine.AI.NavMesh.SamplePosition(from, out var a, 2f, UnityEngine.AI.NavMesh.AllAreas) && UnityEngine.AI.NavMesh.SamplePosition(to, out var b, 2f, UnityEngine.AI.NavMesh.AllAreas)
                 && UnityEngine.AI.NavMesh.CalculatePath(a.position, b.position, UnityEngine.AI.NavMesh.AllAreas, path) && path.status == UnityEngine.AI.NavMeshPathStatus.PathComplete && path.corners.Length > 1)
             {
                 float length = 0f;
                 for (int i = 1; i < path.corners.Length; i++) length += Vector3.Distance(path.corners[i - 1], path.corners[i]);
-                bool staysNear = tame || what == Doing.Return || path.corners.All(c => Vector3.Distance(c, centre) < Plugin.C.Wander.Value * 0.95f);
+                bool staysNear = tame || what == Doing.Return || what == Doing.GoEat || path.corners.All(c => Vector3.Distance(c, centre) < Plugin.C.Wander.Value * 0.95f);
                 if (staysNear && (anyLength || length < Vector3.Distance(from, to) * 1.6f + 3f) && Hazard.SafeWalk(path.corners)) { fly = false; corners = path.corners; }
             }
             // Inside the ship it only ever walks, straight there, and passes through things if it gets stuck

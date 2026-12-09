@@ -62,6 +62,7 @@ They're in `BepInEx/config/nine78.pegasusinajar.cfg`. The file kept its old name
 | `TameChanceAfterEachThrow` | 15 | How much that chance goes up each time it throws someone off (%). Jumping off early doesn't change it. |
 | `ThrowHeightAtLeast` | 18 | The lowest it climbs before it throws its rider off (m). The fall always hurts, from any height, but only ThrowDeathChance decides whether it kills. |
 | `ThrowHeightAtMost` | 34 | The highest it climbs before it throws its rider off (m). |
+| `HaynetCallsWildOnes` | true | While the ship is landed and the haynet has hay, wild pegasi anywhere outdoors on the moon come to it once for a meal (a quarter of a full net). The meal counts as one more try for taming (TameChanceAfterEachThrow), and afterwards it stays near the ship. |
 | `ThrowDeathChance` | 10 | The chance that being thrown off kills the rider (%). The host rolls it once for each throw, so it's the same for everyone. Otherwise the landing hurts like a bad fall (30 to 80 health), but always leaves them alive. 0 = a throw never kills, 100 = it always does. |
 
 ## Sounds

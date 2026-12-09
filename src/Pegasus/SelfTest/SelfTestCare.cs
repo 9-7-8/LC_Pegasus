@@ -544,6 +544,47 @@ namespace PegasusMod
             second.Net_.Despawn(true);
             Riding.Pretend = null;
             yield return Wait(0.5f);
+            yield return HaynetCallsPart(me);
+        }
+
+        /// <summary>5ek (her ask, 2026-12-05): "can we also have a full haynet attract wild pegasi from anywhere on the moon? To
+        /// make taming easier". A wild one comes to the net from far away, eats, is easier to tame, and stays outside the ship.</summary>
+        static IEnumerator HaynetCallsPart(PlayerControllerB me)
+        {
+            var w = Wild.Appear();
+            yield return Wait(1f);
+            if (w == null) { Note("haynet call: no wild pegasus could appear here, not checked"); yield break; }
+            GoOutdoors(me, Area.Ship + Vector3.right * 3f);
+            w.Mind.ReturnAt = Time.time + 5000f;
+            float far = Vector3.Distance(w.transform.position, Area.Ship);
+            // with the setting off, it doesn't come
+            Plugin.C.HaynetCallsWild.Value = false;
+            Haynet.Set(1f, true);
+            yield return Wait(6f);
+            Check("haynet call: with HaynetCallsWildOnes off, a wild one doesn't come", () => w.Mind.Now == Mind.Doing.GoEat || w.Mind.Now == Mind.Doing.Eat ? "it set off" : null);
+            Plugin.C.HaynetCallsWild.Value = true;
+            int tries = w.Data.Tries;
+            float chance = Wild.TameChance(tries);
+            float began = Time.time;
+            bool setOff = false;
+            for (float end = Time.time + 150f; Time.time < end && !w.Mind.AteHay && !w.Dead;)
+            {
+                setOff |= w.Mind.Now == Mind.Doing.GoEat;
+                yield return null;
+            }
+            Note($"haynet call: it started {far:0} m from the ship, set off {setOff}, had eaten after {Time.time - began:0} s; hay left {Haynet.Hay:0.00}; it's {w.Mind.Now}");
+            Check("haynet call: a wild one comes from far away and eats from the net", () => !w.Mind.AteHay ? $"it didn't, {w.Mind.Now}, {Vector3.Distance(w.transform.position, Area.Ship):0} m from the ship" : Near(Haynet.Hay, 1f - Haynet.WildMeal, 0.02f, "hay left"));
+            Check("haynet call: eating makes it easier to tame (one more try)", () => w.Data.Tries == tries + 1 && Wild.TameChance(w.Data.Tries) > chance ? null : $"tries {tries} -> {w.Data.Tries}");
+            Check("haynet call: it's still wild, and its new spot is just outside the ship", () => !w.Data.Wild ? "it got tamed" : Pegasus.InShip(w.Home) ? "its spot is in the ship" : Vector3.Distance(w.Home, Area.Ship) > 30f ? $"its spot is {Vector3.Distance(w.Home, Area.Ship):0} m from the ship" : null);
+            w.Mind.ReturnAt = Time.time;
+            yield return Until(() => w.Mind.AtHome, 60f);
+            Check("haynet call: afterwards it goes back out to its new spot and waits there", () => w.Mind.AtHome && !Pegasus.InShip(w.transform.position) ? null : $"{w.Mind.Now}, in the ship {Pegasus.InShip(w.transform.position)}");
+            // once fed, the net doesn't call it again (it would never leave)
+            yield return Wait(6f);
+            Check("haynet call: once it has eaten, the net doesn't call it again", () => w.Mind.Now == Mind.Doing.GoEat || w.Mind.Now == Mind.Doing.Eat || w.Mind.AtHome == false && Pegasus.InShip(w.transform.position) ? $"it's {w.Mind.Now}" : Near(Haynet.Hay, 1f - Haynet.WildMeal, 0.02f, "hay left"));
+            Haynet.Set(0f);
+            w.Net_.Despawn(true);
+            yield return Wait(0.5f);
         }
 
         // ---------------- lightning and dying ----------------
