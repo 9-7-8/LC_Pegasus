@@ -165,7 +165,7 @@ namespace PegasusMod
             }
         }
 
-        /// <summary>5hs: with Company R&amp;D, taming and saddlebags are research (both settings at their default, CompanyRnD).</summary>
+        /// <summary>5hs: with Company R&amp;D, taming and saddlebags are research (0.6.1: off by default; then both switched on as the CompanyRnD settings would).</summary>
         static IEnumerator ResearchPart(Pegasus p)
         {
             const BindingFlags any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
@@ -178,6 +178,21 @@ namespace PegasusMod
                 return s.GetType().GetMethod("Progress", any).Invoke(s, new object[] { id });
             }
             void SetResearched(string id, bool v) { var pr = Progress(id); pr.GetType().GetField("Unlocked", any).SetValue(pr, v); }
+            void TurnOff(string id, bool off) => api.GetMethod("TurnOff", any).Invoke(null, new object[] { id, off });
+            var startAt = p.transform.position;
+            // 5ia (0.6.1): by default taming is free and saddlebags are in the game's store; both projects exist but are off
+            Check("research: by default Pegasus taming and Saddlebag are off (free, in the store)", () =>
+                !IsOn(CrdResearch.TamingId) && !IsOn(CrdResearch.BagId) ? null : $"taming {IsOn(CrdResearch.TamingId)}, saddlebag {IsOn(CrdResearch.BagId)}");
+            SetResearched(CrdResearch.TamingId, false);
+            Check("research: by default taming isn't locked, even unresearched", () => CrdResearch.TamingLocked ? "it is" : null);
+            Check("research: by default saddlebags don't come from Company R&D", () => CrdResearch.BagFromCrd ? "they do" : null);
+            yield return Wait(2.5f);
+            var term0 = UnityEngine.Object.FindObjectOfType<Terminal>();
+            var node0 = term0.terminalNodes.allKeywords.FirstOrDefault(k => k.word == "store")?.specialKeywordResult;
+            string page0 = node0 == null ? null : term0.TextPostProcess(node0.displayText, node0);
+            Check("research: by default the game's store page lists saddlebags", () => page0 == null ? "no store page" : page0.Contains("Saddlebag") ? null : "not listed");
+            // the opt-in settings (CompanyRnD) do what the host's settings would do: switch both projects on
+            TurnOff(CrdResearch.TamingId, false); TurnOff(CrdResearch.BagId, false);
             Check("research: Pegasus taming and Saddlebag are Company R&D projects, both on", () =>
                 IsOn(CrdResearch.TamingId) && IsOn(CrdResearch.BagId) ? null : $"taming {IsOn(CrdResearch.TamingId)}, saddlebag {IsOn(CrdResearch.BagId)}");
             var me = StartOfRound.Instance.localPlayerController;
@@ -205,6 +220,9 @@ namespace PegasusMod
             string page = storeNode == null ? null : term.TextPostProcess(storeNode.displayText, storeNode);
             Check("research: the game's store page doesn't list saddlebags", () => page == null ? "no store page" : page.Contains("* Saddlebag  //") ? "still listed" : null);
             Check("research: the carrot is still in the game's store", () => page != null && page.Contains("Carrot") ? null : "it's gone");
+            TurnOff(CrdResearch.TamingId, true); TurnOff(CrdResearch.BagId, true); // back to the defaults
+            Stand(p, startAt); // the waits above let it wander off, and the next check rides it
+            yield return Wait(0.5f);
         }
 
         static IEnumerator Leave()

@@ -11,10 +11,10 @@ namespace PegasusMod
 
     /// <summary>Company R&amp;D research for Pegasus (queue 5hs; her Q59 answer, 2026-12-09: "All five, but make sure they can
     /// be controlled through a config so anyone can turn them off later"). Two settings in [Company R&amp;D]:
-    /// - TamingUnlockedBy: CompanyRnD (default) = nobody can tame a wild pegasus (ride it or feed it a carrot) until the crew
-    ///   has researched Pegasus taming; Free = as before.
-    /// - SaddlebagSoldBy: CompanyRnD (default) = saddlebags are a research project (after taming) and then sold in CRD STORE,
-    ///   not in the game's store; Store = the game's store, as before.
+    /// - TamingUnlockedBy: CompanyRnD = nobody can tame a wild pegasus (ride it or feed it a carrot) until the crew
+    ///   has researched Pegasus taming; Free (default since 0.6.1, her 5ia) = anyone can tame.
+    /// - SaddlebagSoldBy: CompanyRnD = saddlebags are a research project (after taming) and then sold in CRD STORE,
+    ///   not in the game's store; Store (default since 0.6.1) = the game's store.
     /// Both projects are always added when Company R&amp;D is installed and switched off through its API when a setting says
     /// so; the host's call is the one that counts, and Company R&amp;D sends it to everyone, so the checks below read the same
     /// on every player's game. Without Company R&amp;D: Free and Store, with one warning in the log.</summary>

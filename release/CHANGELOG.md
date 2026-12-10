@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.1
+- **Change: Pegasus is no longer locked behind Company R&D by default.** `TamingUnlockedBy` now defaults to Free and `SaddlebagSoldBy` to Store, so anyone can tame a wild pegasus from the start and saddlebags are in the game's store, with or without Company R&D. The research is still there for crews who want it: set either to CompanyRnD. If you ran 0.6.0, your settings file still says CompanyRnD; change it to Free and Store (or delete those two lines) to get the new defaults.
+
 ## 0.6.0
 - **New with Company R&D: taming and saddlebags are research.** With Company R&D installed, nobody can tame a wild pegasus (ride it or win it over with a carrot) until the crew has researched Pegasus taming, and saddlebags are a research project (after taming) that each player then buys in CRD STORE; the game's store stops selling them. Settings in `[Company R&D]`: `TamingUnlockedBy` (CompanyRnD or Free) and `SaddlebagSoldBy` (CompanyRnD or Store). Without Company R&D nothing changes (one note in the log).
 

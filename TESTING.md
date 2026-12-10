@@ -22,6 +22,7 @@ These are our own automated checks in the game (a self-test driver that only exi
 | 2026-12-06 | 0.2.0 | A large friends' modpack (two people, first human two-player play) | The players confirmed the taming cycle and the figurine work. A pegasus got stuck outside the map on Crystallum (a cave moon); fixed after 0.2.0, not tested yet |
 | 2026-12-09 | 0.5.0 | Core essentials, Blame Finder | Features 197/197 (with the haynet-call checks), plain 55/55, two-client LAN smoke test 0 differences |
 | 2026-12-09 | 0.6.0 | Core essentials, Blame Finder, Company R&D 0.15.0 | With Company R&D 95/95 (taming and saddlebag research checks), plain 55/55 |
+| 2026-12-10 | 0.6.1 | Core essentials, Blame Finder, Company R&D 0.17.0 | With Company R&D 99/99 after a test fix (default: free taming, saddlebags in the store; research when switched on), plain 55/55 |
 
 ## Every test run (67)
 

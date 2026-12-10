@@ -98,7 +98,7 @@ If any of these sound like your runs, this mod is for you:
 - **Nearly everything has a setting:** speed, flying time, prices, hunger, how often wild ones appear on each moon, how far your whistle carries, whether pegasi come along as figurines, and your own whistle and bag keys.
 - **[LethalConfig](https://thunderstore.io/c/lethal-company/p/AinaVT/LethalConfig/):** every setting is in its in-game menu, with sliders and dropdowns.
 - **[Coroner](https://thunderstore.io/c/lethal-company/p/EliteMasterEric/Coroner/):** deaths a pegasus causes (thrown off while taming, falling off, lightning) get their own lines on the performance report.
-- **[Company R&D](https://thunderstore.io/c/lethal-company/p/9_7_8/CompanyRnD/):** a pegasus you leave at the Company is still there when you come back, and has been fed. Taming and saddlebags become research your crew works toward (each can be switched back to free or the store).
+- **[Company R&D](https://thunderstore.io/c/lethal-company/p/9_7_8/CompanyRnD/):** a pegasus you leave at the Company is still there when you come back, and has been fed. If you like, taming and saddlebags can become research your crew works toward (two settings; off by default).
 - **Make your own add-ons:** Pegasus has a public API for other mods: new coats (wild ones can wear them too), saddles and other tack, names, and events. See the [GitHub page](https://github.com/9-7-8/LC_Pegasus#public-api-for-other-mods).
 
 ## Good to know
@@ -224,5 +224,7 @@ Not tested yet: how riding feels and sounds, monsters attacking riders, most oth
 | 2026-12-09 | 0.5.0 (release zip) | v81 | 2 (two copies on one PC, LAN, automated) | Core essentials, Blame Finder | Two-client LAN smoke test on Experimentation, one wild pegasus (test-logs/2026-12-09-0.5.0-lan) | PASS, 0 differences, no errors from this mod |
 | 2026-12-09 | 0.6.0 code | v81 | 1 | Core essentials, Blame Finder, Company R&D 0.15.0 | With Company R&D: taming and saddlebags as research | 95/95 |
 | 2026-12-09 | 0.6.0 code | v81 | 1 | Same, without Company R&D | The basics | 55/55 |
+| 2026-12-10 | 0.6.1 code | v81 | 1 | Core essentials, Blame Finder, Company R&D 0.17.0 | With Company R&D: free by default, research when switched on | 99/99 (after a test fix) |
+| 2026-12-10 | 0.6.1 code | v81 | 1 | Same, without Company R&D | The basics | 55/55 |
 
 </details>
