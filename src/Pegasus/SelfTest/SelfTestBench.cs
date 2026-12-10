@@ -137,6 +137,7 @@ namespace PegasusMod
             Net.LetOut(Store.New(), me.transform.position + me.transform.forward * 3f, 0f);
             yield return Wait(2f);
             var p = Pegasus.All.FirstOrDefault();
+            if (p != null) yield return ResearchPart(p);
             Check("with both mods, a pegasus at the Company can be ridden", () =>
             {
                 if (p == null) return "no pegasus";
@@ -162,6 +163,48 @@ namespace PegasusMod
                 Check("saving during a visit doesn't change the saved pegasi", () => Store.OnDisk() == saved ? null : "it changed");
                 yield return StayPart(p, company);
             }
+        }
+
+        /// <summary>5hs: with Company R&amp;D, taming and saddlebags are research (both settings at their default, CompanyRnD).</summary>
+        static IEnumerator ResearchPart(Pegasus p)
+        {
+            const BindingFlags any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+            var api = Rnd("Api");
+            bool IsOn(string id) => (bool)api.GetMethod("IsOn", any).Invoke(null, new object[] { id });
+            object Progress(string id)
+            {
+                var store = Rnd("Store");
+                var s = store.GetField("S", any)?.GetValue(null) ?? store.GetProperty("S", any)?.GetValue(null);
+                return s.GetType().GetMethod("Progress", any).Invoke(s, new object[] { id });
+            }
+            void SetResearched(string id, bool v) { var pr = Progress(id); pr.GetType().GetField("Unlocked", any).SetValue(pr, v); }
+            Check("research: Pegasus taming and Saddlebag are Company R&D projects, both on", () =>
+                IsOn(CrdResearch.TamingId) && IsOn(CrdResearch.BagId) ? null : $"taming {IsOn(CrdResearch.TamingId)}, saddlebag {IsOn(CrdResearch.BagId)}");
+            var me = StartOfRound.Instance.localPlayerController;
+            SetResearched(CrdResearch.TamingId, false);
+            Check("research: before it's researched, taming is locked", () => CrdResearch.TamingLocked ? null : "it isn't");
+            bool wasWild = p.Data.Wild;
+            p.Data.Wild = true;
+            Net.Act("ride", p.Id);
+            yield return Wait(1f);
+            Check("research: a wild pegasus can't be ridden before taming is researched", () => p.Rider < 0 ? null : "someone got on");
+            SetResearched(CrdResearch.TamingId, true);
+            Check("research: once researched, taming isn't locked", () => CrdResearch.TamingLocked ? "still locked" : null);
+            p.Data.Wild = wasWild;
+            SetResearched(CrdResearch.TamingId, false);
+            Check("research: saddlebags come from Company R&D", () => CrdResearch.BagFromCrd ? null : "they don't");
+            yield return Wait(2.5f); // the watcher takes them off the store within 2 s
+            var term = UnityEngine.Object.FindObjectOfType<Terminal>();
+            Check("research: the game's BUY no longer orders a saddlebag", () =>
+            {
+                var buy = term.terminalNodes.allKeywords.First(k => k.word == "buy");
+                var hit = buy.compatibleNouns.FirstOrDefault(n => n.noun != null && n.result != null && n.result.buyItemIndex >= 0 && term.buyableItemsList[n.result.buyItemIndex]?.itemName == "Saddlebag");
+                return hit == null ? null : $"BUY {hit.noun.word} still orders it";
+            });
+            var storeNode = term.terminalNodes.allKeywords.FirstOrDefault(k => k.word == "store")?.specialKeywordResult;
+            string page = storeNode == null ? null : term.TextPostProcess(storeNode.displayText, storeNode);
+            Check("research: the game's store page doesn't list saddlebags", () => page == null ? "no store page" : page.Contains("* Saddlebag  //") ? "still listed" : null);
+            Check("research: the carrot is still in the game's store", () => page != null && page.Contains("Carrot") ? null : "it's gone");
         }
 
         static IEnumerator Leave()

@@ -317,6 +317,7 @@ namespace PegasusMod
                     else if (x.Rider < 0 && Time.time < x.RestUntil) Hud.Say("Give it a moment to calm down");
                     return true;
                 }
+                if (x.Data != null && x.Data.Wild && CrdResearch.TamingLocked) { Hud.Say("Research Pegasus taming with Company R&D first"); return false; }
                 Net.Act("ride", x.Id);
                 return false;
             }

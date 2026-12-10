@@ -47,6 +47,9 @@ These are in `BepInEx/LogOutput.log`.
 | "Couldn't load whether the haynet is up" or "Couldn't save whether the haynet is up" | The haynet may be missing until hay is bought again. Nothing else is lost |
 | "There's nowhere in the ship to unload the saddlebags" | The mod couldn't find a clear place on the ship's floor, so nothing was unloaded. Move some items, or take them out of the bags with the other key. A mod that changes the ship could cause this |
 | "Couldn't read a message" | Players' versions may not match |
+| "Company R&D isn't installed, so taming is free and saddlebags are sold in the store. Set [Company R&D] TamingUnlockedBy to Free and SaddlebagSoldBy to Store to stop this message." | The two Company R&D settings are on, but Company R&D isn't there, so they do nothing |
+| "Couldn't add taming and saddlebags to Company R&D's research (taming is free, saddlebags are in the store)" | Company R&D is installed but didn't accept the projects (maybe a very old version) |
+| "Couldn't take saddlebags off the game's store" | Saddlebags come from Company R&D, but the game's store may still sell them too |
 | "A Pegasus API hook failed" or "A WildCount hook failed" | Another mod that builds on Pegasus had an error when it was told something. Pegasus carries on; that mod may not do its part. Report it to that mod |
 | "Couldn't build tack" | Another mod's tack couldn't be made, so it isn't shown. Riding still works. Report it to the mod that adds that tack |
 | "Couldn't take the old jar out of the store" | The old jar may show in the store. Don't buy it: it's paid back and taken away as soon as it arrives. LethalLib may have changed |

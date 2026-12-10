@@ -38,6 +38,12 @@ They're in `BepInEx/config/nine78.pegasusinajar.cfg`. The file kept its old name
 | `BagKey` | B | The key that puts what you're holding in a saddlebag. With empty hands, it takes the last item out. Each player can choose their own. |
 | `UnloadKey` | U | The key that unloads every saddlebag into the ship, when the pegasus is close to it. Each player can choose their own. |
 
+## Company R&D
+| Setting | Default | What it does |
+|---|---|---|
+| `TamingUnlockedBy` | TamingUnlock.CompanyRnD | With Company R&D installed: CompanyRnD = nobody can tame a wild pegasus (ride it or feed it a carrot) until the crew has researched Pegasus taming; Free = anyone can tame from the start. Without Company R&D it's always free. The host's setting applies to everyone. |
+| `SaddlebagSoldBy` | PegasusMod.BagSale.CompanyRnD | With Company R&D installed: CompanyRnD = saddlebags are a research project (after Pegasus taming), then each player buys them in CRD STORE and the game's store doesn't sell them; Store = the game's store sells them. Without Company R&D they're always in the store. The host's setting applies to everyone. |
+
 ## Food and health
 | Setting | Default | What it does |
 |---|---|---|

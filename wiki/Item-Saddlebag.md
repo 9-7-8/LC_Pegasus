@@ -15,7 +15,7 @@
 | | |
 |---|---|
 | Price | 60 credits each, so 480 for all 8 |
-| Where to get it | The ship's store |
+| Where to get it | The ship's store. With Company R&D: research it at the Company (after Pegasus taming), then buy it in CRD STORE (setting `SaddlebagSoldBy`) |
 | Weight | 3 lb while you're carrying it. Once it's on a pegasus, only what's inside counts |
 | Is it scrap? | No. It isn't worth anything to the Company |
 | Upgrades | None |

@@ -39,7 +39,9 @@
     "ThrowDeathChance": "Settings.md",
     "FigurinesWhenLeaving": "Settings.md",
     "WhistleKey": "Settings.md",
-    "WhistleRange": "Settings.md"
+    "WhistleRange": "Settings.md",
+    "TamingUnlockedBy": "Settings.md",
+    "SaddlebagSoldBy": "Settings.md"
   },
   "messages": {
     "Land first": "Problems-and-Fixes.md",
@@ -62,7 +64,8 @@
     "It'll stay here. Whistle for it : [K]": "Wandering-and-Scanning.md",
     "Your pegasus can't hear you in here": "Wandering-and-Scanning.md",
     "Your pegasus is a figurine in the ship until it lands": "Item-Pegasus-Figurine.md",
-    "Your pegasi are figurines in the ship until it lands": "Item-Pegasus-Figurine.md"
+    "Your pegasi are figurines in the ship until it lands": "Item-Pegasus-Figurine.md",
+    "Research Pegasus taming with Company R&D first": "Wild-Pegasi.md"
   },
   "prompts": {
     "Ride : [E]": "Problems-and-Fixes.md",
@@ -94,7 +97,10 @@
     "Couldn't save whether the haynet is up: *": "Problems-and-Fixes.md",
     "Coroner already has a death line with this name (another copy of this mod?), so its deaths won't get ours: *": "Problems-and-Fixes.md",
     "* is already somewhere else, so its figurine goes": "Problems-and-Fixes.md",
-    "Couldn't take the old jar out of the store: *": "Problems-and-Fixes.md"
+    "Couldn't take the old jar out of the store: *": "Problems-and-Fixes.md",
+    "Company R&D isn't installed, so taming is free and saddlebags are sold in the store. Set [Company R&D] TamingUnlockedBy to Free and SaddlebagSoldBy to Store to stop this message.": "Problems-and-Fixes.md",
+    "Couldn't add taming and saddlebags to Company R&D's research (taming is free, saddlebags are in the store): ": "Problems-and-Fixes.md",
+    "Couldn't take saddlebags off the game's store: ": "Problems-and-Fixes.md"
   },
   "items": {
     "Carrot": "Item-Carrot.md",

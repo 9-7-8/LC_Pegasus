@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.0
+- **New with Company R&D: taming and saddlebags are research.** With Company R&D installed, nobody can tame a wild pegasus (ride it or win it over with a carrot) until the crew has researched Pegasus taming, and saddlebags are a research project (after taming) that each player then buys in CRD STORE; the game's store stops selling them. Settings in `[Company R&D]`: `TamingUnlockedBy` (CompanyRnD or Free) and `SaddlebagSoldBy` (CompanyRnD or Store). Without Company R&D nothing changes (one note in the log).
+
 ## 0.5.0
 - **New: a haynet with hay calls wild pegasi.** While the ship is landed, every wild pegasus on the moon comes to the haynet once and eats a quarter of a net. The meal makes it easier to tame (it counts as one more try: +15%), and afterwards it waits just outside the ship's door instead of far away. Setting `HaynetCallsWildOnes` (on).
 

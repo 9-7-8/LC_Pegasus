@@ -138,6 +138,7 @@ namespace PegasusMod
             if (!buttonDown || !IsOwner || me == null || me != Pegasus.Local) return;
             var p = Nearest(me);
             if (p == null) Hud.Say("There's no pegasus close enough");
+            else if (p.Data.Wild && CrdResearch.TamingLocked) Hud.Say("Research Pegasus taming with Company R&D first");
             else if (!p.Data.Wild && p.Data.Food >= 0.995f) Hud.Say("It isn't hungry");
             else Use("feed", p);
         }

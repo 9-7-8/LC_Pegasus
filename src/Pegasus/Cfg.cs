@@ -11,6 +11,8 @@ namespace PegasusMod
     internal class Cfg
     {
         public readonly ConfigEntry<int> BagPrice, CarrotPrice, HayPrice, WildSafe, WildRisky, WildRiskiest;
+        public readonly ConfigEntry<TamingUnlock> Taming;
+        public readonly ConfigEntry<BagSale> BagSale;
         public readonly ConfigEntry<bool> Figurines, CrewCanHurt, HaynetCallsWild;
         public readonly ConfigEntry<Key> BagKey, UnloadKey, WhistleKey;
         public readonly ConfigEntry<string> MoonCounts;
@@ -47,6 +49,10 @@ namespace PegasusMod
             BagPrice = c.Bind(S, "SaddlebagPrice", 60, new ConfigDescription("What a saddlebag costs in the store. Restart the game after changing it.", new AcceptableValueRange<int>(0, 10000)));
             BagKey = c.Bind(S, "BagKey", Key.B, "The key that puts what you're holding in a saddlebag. With empty hands, it takes the last item out. Each player can choose their own.");
             UnloadKey = c.Bind(S, "UnloadKey", Key.U, "The key that unloads every saddlebag into the ship, when the pegasus is close to it. Each player can choose their own.");
+
+            const string D = "Company R&D";
+            Taming = c.Bind(D, "TamingUnlockedBy", TamingUnlock.CompanyRnD, "With Company R&D installed: CompanyRnD = nobody can tame a wild pegasus (ride it or feed it a carrot) until the crew has researched Pegasus taming; Free = anyone can tame from the start. Without Company R&D it's always free. The host's setting applies to everyone.");
+            BagSale = c.Bind(D, "SaddlebagSoldBy", PegasusMod.BagSale.CompanyRnD, "With Company R&D installed: CompanyRnD = saddlebags are a research project (after Pegasus taming), then each player buys them in CRD STORE and the game's store doesn't sell them; Store = the game's store sells them. Without Company R&D they're always in the store. The host's setting applies to everyone.");
 
             const string H = "Food and health";
             RidingHunger = F(H, "RidingHunger", 12f, 0f, 100f, "How much of its food it uses each minute while it's being ridden with no weight (%). It's twice as much at 200 lb, and keeps going up after that.");

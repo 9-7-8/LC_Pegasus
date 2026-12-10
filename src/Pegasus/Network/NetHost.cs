@@ -24,6 +24,7 @@ namespace PegasusMod
                 case "askhay": SendHay(who); break; // a player who has just joined: is the haynet up?
                 case "ride":
                     if (p == null || player == null || !Riding.CanMount(player, p) || Vector3.Distance(player.transform.position, p.transform.position) > 8f) break;
+                    if (p.Data.Wild && CrdResearch.TamingLocked) break; // 5hs: taming needs Company R&D research first
                     if (p.Data.Wild) { Wild.JumpedOn(p, player, UnityEngine.Random.value); break; }
                     p.SetRider((int)player.playerClientId); SendInfo(p);
                     break;
@@ -48,6 +49,7 @@ namespace PegasusMod
                 case "feed":
                     Goods.Spend(Find<Carrot>(m.Other), p, player, () =>
                     {
+                        if (p.Data.Wild && CrdResearch.TamingLocked) return false;
                         if (p.Data.Wild) { Wild.Tame(p); if (p.Rider < 0) p.Mind.Settle(p); return true; }
                         if (p.Data.Food >= 0.995f) return false;
                         p.Data.Food = Mathf.Clamp01(p.Data.Food + Plugin.C.CarrotFood.Value / 100f); return true;

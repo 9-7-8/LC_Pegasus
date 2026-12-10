@@ -27,6 +27,8 @@ Each starts at one of the moon's outdoor monster points with enough room, away f
 Each wild one comes for one meal only. Nobody can be riding it at the time. The host can turn this off with `HaynetCallsWildOnes`. See [Settings](Settings.md).
 
 ## Taming one
+**With Company R&D, the crew has to research Pegasus taming first** (the host's setting `TamingUnlockedBy`, CompanyRnD by default; Free turns this off). Until then, nobody can jump on a wild pegasus or tame one with a carrot: you see "Research Pegasus taming with Company R&D first". Without Company R&D, taming is always open.
+
 **The safe way:** use a [carrot](Item-Carrot.md) close to it. It always works.
 
 **The risky way:** look at it from close by and press E ("Jump on : [E]").
@@ -57,3 +59,4 @@ Once it's tame, it has a [name](Creature-Pegasus.md), and it's yours. It stays w
 | "It's too high to jump off now" | It's more than about 5 m up |
 | "Give it a moment to calm down" | Someone has just come off it |
 | "You need to tame it first" | You tried to give a wild one a saddlebag |
+| "Research Pegasus taming with Company R&D first" | Company R&D is installed and the crew hasn't researched Pegasus taming yet |

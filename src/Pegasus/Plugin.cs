@@ -15,7 +15,7 @@ namespace PegasusMod
     [BepInDependency("nine78.companyrnd", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
-        public const string Guid = "nine78.pegasusinajar", Name = "Pegasus", Version = "0.5.0";
+        public const string Guid = "nine78.pegasusinajar", Name = "Pegasus", Version = "0.6.0";
         internal static ManualLogSource Log;
         internal static Cfg C;
 
@@ -33,11 +33,13 @@ namespace PegasusMod
             Figurine.Register();
             Saddlebag.Register();
             Carrot.Register();
+            CrdResearch.Register(); // after the saddlebag exists: CRD STORE sells it by name
             new Harmony(Guid).PatchAll(typeof(Plugin).Assembly);
             var runner = new GameObject("Pegasus.Runner");
             DontDestroyOnLoad(runner);
             runner.hideFlags = HideFlags.HideAndDontSave;
             var hud = runner.AddComponent<Hud>();
+            runner.AddComponent<CrdWatch>();
 #if DEBUG // the self-test is only in Debug builds (tools/selftest.sh); release builds have no test code
             SelfTest.Start(hud); // only with --pegasus-selftest
             MpItemsTest.Start(hud); // only with --pegasus-mp-items (a client carries our items into the ship, 5gj)
