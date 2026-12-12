@@ -294,7 +294,8 @@ namespace PegasusMod
             yield return Leave();
 
             yield return Land(company);
-            yield return Until(() => Pegasus.All.Any(x => x.Data?.Id == id), 10f);
+            Note("Company storage: " + (CompanyStay.UsesApi ? "Company R&D's API (StorageRestored)" : "the copied rules (Company R&D before 0.18.0)"));
+            yield return Until(() => Pegasus.All.Any(x => x.Data?.Id == id), 12f);
             var again = Pegasus.All.FirstOrDefault(x => x.Data?.Id == id);
             Check("back at the Company: it's still there, where it was left, and it's the same one", () =>
                 !sor.shipHasLanded || sor.currentLevelID != company ? "didn't land" : again == null ? "it isn't" : again.Data.Coat != coat || again.Data.Name != name ? $"it's {again.Data.Name}" : Flat(again.transform.position - home) > 1f ? $"{Flat(again.transform.position - home):0.0} m away" : null);

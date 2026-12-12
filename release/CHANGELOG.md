@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.2
+- **With Company R&D 0.18.0 or newer, pegasi left at the Company follow Company R&D's own storage**: they're put back as soon as Company R&D has put its items back (no more fixed 3.5 s wait), and getting fired follows its "keep what's stored at the Company" setting through its API. With an older Company R&D nothing changes.
+
 ## 0.6.1
 - **Change: Pegasus is no longer locked behind Company R&D by default.** `TamingUnlockedBy` now defaults to Free and `SaddlebagSoldBy` to Store, so anyone can tame a wild pegasus from the start and saddlebags are in the game's store, with or without Company R&D. The research is still there for crews who want it: set either to CompanyRnD. If you ran 0.6.0, your settings file still says CompanyRnD; change it to Free and Store (or delete those two lines) to get the new defaults.
 
