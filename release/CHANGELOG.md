@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.6
+- With Store Sections, the Pegasus jar (and the figurine, if a store lists it) is in the PEGASUS section too; the jar was in OTHER.
+
 ## 0.6.5
 - With Store Sections, the PEGASUS section now always comes right after FUN and before Silver Bars' section (it had the same place number as Silver Bars, so their order depended on load order).
 
