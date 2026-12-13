@@ -226,5 +226,6 @@ Not tested yet: how riding feels and sounds, monsters attacking riders, most oth
 | 2026-12-09 | 0.6.0 code | v81 | 1 | Same, without Company R&D | The basics | 55/55 |
 | 2026-12-10 | 0.6.1 code | v81 | 1 | Core essentials, Blame Finder, Company R&D 0.17.0 | With Company R&D: free by default, research when switched on | 99/99 (after a test fix) |
 | 2026-12-10 | 0.6.1 code | v81 | 1 | Same, without Company R&D | The basics | 55/55 |
+| 2026-12-12 | 0.6.2 code | v81 | 1 | Core essentials, Blame Finder, Company R&D 0.18.1 | With Company R&D: pegasi left at the Company put back on its StorageRestored event | 99/99 (after a test fix: a fed pegasus heals a little while it waits, so the health check allows +0.04) |
 
 </details>

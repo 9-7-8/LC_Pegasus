@@ -491,6 +491,7 @@ Copied from [TESTING.md](TESTING.md), which also has a summary by version. Every
 | 2026-12-09 | 0.6.0 code | v81 | 1 | Same, without Company R&D | The basics (test-logs/selftest-060-plain.txt) | 55/55 |
 | 2026-12-10 | 0.6.1 code | v81 | 1 | Core essentials (incl. Reserved Item Slots), Blame Finder, Company R&D 0.17.0 | With Company R&D (`rnd`; test-logs/selftest-061-rnd.txt) | 97/99: the test's fault (its new waits let the pegasus wander off before the riding check); after the test fix 99/99, with the new default checks: both projects off, taming open, saddlebags in the game's store; then both switched on: the 0.6.0 research checks |
 | 2026-12-10 | 0.6.1 code | v81 | 1 | Same, without Company R&D | The basics (test-logs/selftest-061-plain.txt) | 55/55 |
+| 2026-12-12 | 0.6.2 code | v81 | 1 | Core essentials, Blame Finder, Company R&D 0.18.1 | With Company R&D: pegasi left at the Company put back on its StorageRestored event | 99/99 (after a test fix: a fed pegasus heals a little while it waits, so the health check allows +0.04) |
 
 </details>
 

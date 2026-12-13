@@ -301,7 +301,10 @@ namespace PegasusMod
                 !sor.shipHasLanded || sor.currentLevelID != company ? "didn't land" : again == null ? "it isn't" : again.Data.Coat != coat || again.Data.Name != name ? $"it's {again.Data.Name}" : Flat(again.transform.position - home) > 1f ? $"{Flat(again.transform.position - home):0.0} m away" : null);
             Note($"stay: health {healthLeft:0.000} when the ship left; food {again?.Data.Food:0.000} and health {again?.Data.Health:0.000} soon after landing again");
             Check("its saddlebags are still on, and it has been fed while you were away", () => again == null ? "no pegasus" : again.Data.Bags != 3 || again.Anim.Bags.Count != 3 ? Bags(again)
-                : Near(again.Data.Food, 1f, 0.01f, "food") ?? Near(again.Data.Health, healthLeft, 0.02f, "health"));
+                : Near(again.Data.Food, 1f, 0.01f, "food")
+                // fed, it heals (HealingPerMinute, 5 % a minute by default) from landing until this check, a second or two more
+                // when the put-back waits for Company R&D's StorageRestored: so health may be a little above what it left with
+                ?? (again.Data.Health < healthLeft - 0.02f || again.Data.Health > healthLeft + 0.04f ? $"health {again.Data.Health:0.00}, left with {healthLeft:0.00} (-0.02 to +0.04)" : null));
             var kept = Object.FindObjectsOfType<GrabbableObject>().Where(g => g.itemProperties.itemName == packedName && g.scrapValue == 47).ToList();
             Check("Company R&D kept what was in its bags, on the ground by it, and only once", () => kept.Count != 1 ? $"{kept.Count} of them" : !kept[0].grabbable || kept[0].isInShipRoom ? "it can't be picked up there"
                 : Vector3.Distance(kept[0].transform.position, home) > 60f ? $"{Vector3.Distance(kept[0].transform.position, home):0} m away" : null);
