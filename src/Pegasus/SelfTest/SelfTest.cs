@@ -255,6 +255,20 @@ namespace PegasusMod
                 bool word = t.terminalNodes.allKeywords.Any(k => k != null && k.word != null && k.word.ToLowerInvariant().Contains("jar") && k.word.ToLowerInvariant().Contains("pegasus"));
                 return word ? "the terminal still knows the word for it" : jar < 0 ? "it isn't in the item list" : !(jar < bag && jar < fig) ? $"it moved: jar {jar}, bag {bag}, figurine {fig}" : null;
             });
+            Check("\"buy pegasus jar\" can't buy the old jar", () =>
+            {
+                var t = Object.FindObjectOfType<Terminal>();
+                int at = Array.IndexOf(t.buyableItemsList, Jar.Item);
+                var buy = t.terminalNodes.allKeywords.FirstOrDefault(k => k != null && k.word == "buy");
+                var hit = buy?.compatibleNouns?.FirstOrDefault(c => c?.result != null && at >= 0 && c.result.buyItemIndex == at);
+                if (hit != null) return $"BUY still has a word for it: \"{hit.noun?.word}\"";
+                // and typed, as a player would: whatever page comes back must not be an order for it
+                string before = t.screenText.text;
+                t.screenText.text = before + "buy pegasus jar"; t.textAdded = "buy pegasus jar".Length;
+                var node = HarmonyLib.AccessTools.Method(typeof(Terminal), "ParsePlayerSentence").Invoke(t, null) as TerminalNode;
+                t.screenText.text = before; t.textAdded = 0;
+                return node != null && at >= 0 && node.buyItemIndex == at ? "typing it gives the order page" : null;
+            });
             Check("the store's list doesn't mention a jar", () =>
             {
                 var n = ScriptableObject.CreateInstance<TerminalNode>(); n.displayPlanetInfo = -1;

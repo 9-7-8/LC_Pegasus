@@ -22,7 +22,8 @@ namespace PegasusMod
                 var set = AccessTools.Method(api, "SetSection", new[] { typeof(string), typeof(string) });
                 if (add == null || set == null) { Plugin.Log.LogInfo("Store Sections is older than 0.2.0: Pegasus's goods stay in its usual sections"); return; }
                 add.Invoke(null, new object[] { Section, Section, 610 }); // after FUN, before Silver Bars (620)
-                foreach (var name in new[] { "Saddlebag", "Carrot", HayLine, "Pegasus jar", "Pegasus figurine" }) set.Invoke(null, new object[] { name, Section });
+                // 0.6.7: not the old jar (never for sale) or the figurine (not sold)
+                foreach (var name in new[] { "Saddlebag", "Carrot", HayLine }) set.Invoke(null, new object[] { name, Section });
             }
             catch (Exception e) { Plugin.Log.LogWarning("Couldn't give Pegasus its Store Sections section: " + e.Message); }
         }

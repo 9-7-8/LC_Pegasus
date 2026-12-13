@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.7
+- With Store Sections, the old Pegasus jar and the figurine are no longer given the PEGASUS section (neither is sold; the jar never showed on the store page). The debug self-test also checks that "buy pegasus jar" can't buy it.
+
 ## 0.6.6
 - With Store Sections, the Pegasus jar (and the figurine, if a store lists it) is in the PEGASUS section too; the jar was in OTHER.
 
