@@ -98,6 +98,7 @@ If any of these sound like your runs, this mod is for you:
 - **Nearly everything has a setting:** speed, flying time, prices, hunger, how often wild ones appear on each moon, how far your whistle carries, whether pegasi come along as figurines, your own whistle and bag keys, and whether you see its idle moves.
 - **[LethalConfig](https://thunderstore.io/c/lethal-company/p/AinaVT/LethalConfig/):** every setting is in its in-game menu, with sliders and dropdowns.
 - **[Coroner](https://thunderstore.io/c/lethal-company/p/EliteMasterEric/Coroner/):** deaths a pegasus causes (thrown off while taming, falling off, lightning) get their own lines on the performance report.
+- **[Store Sections](https://github.com/9-7-8/LC_StoreSections):** the saddlebag, carrots and hay get their own PEGASUS section in the store.
 - **[Company R&D](https://thunderstore.io/c/lethal-company/p/9_7_8/CompanyRnD/):** a pegasus you leave at the Company is still there when you come back, and has been fed. If you like, taming and saddlebags can become research your crew works toward (two settings; off by default).
 - **Make your own add-ons:** Pegasus has a public API for other mods: new coats (wild ones can wear them too), saddles and other tack, names, and events. See the [GitHub page](https://github.com/9-7-8/LC_Pegasus#public-api-for-other-mods).
 

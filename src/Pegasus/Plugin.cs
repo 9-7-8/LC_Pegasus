@@ -13,9 +13,10 @@ namespace PegasusMod
     [BepInDependency("com.elitemastereric.coroner", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("evaisa.lethallib")]
     [BepInDependency("nine78.companyrnd", BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency(StoreSectionsSupport.Guid, BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
-        public const string Guid = "nine78.pegasusinajar", Name = "Pegasus", Version = "0.6.3";
+        public const string Guid = "nine78.pegasusinajar", Name = "Pegasus", Version = "0.6.4";
         internal static ManualLogSource Log;
         internal static Cfg C;
 
@@ -34,6 +35,7 @@ namespace PegasusMod
             Saddlebag.Register();
             Carrot.Register();
             CrdResearch.Register(); // after the saddlebag exists: CRD STORE sells it by name
+            StoreSectionsSupport.Register(); // its own PEGASUS store section, with Store Sections installed
             new Harmony(Guid).PatchAll(typeof(Plugin).Assembly);
             var runner = new GameObject("Pegasus.Runner");
             DontDestroyOnLoad(runner);

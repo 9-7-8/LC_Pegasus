@@ -15,7 +15,7 @@ This README is for developers, modders and reviewers: what the mod does, how it 
 | GUID | `nine78.pegasusinajar` |
 | Assembly | `PegasusInAJar.dll` (namespace `PegasusMod`), netstandard2.1 |
 | Hard dependencies | BepInEx 5 (BepInExPack 5.4.2305), [LethalLib](https://thunderstore.io/c/lethal-company/p/Evaisa/LethalLib/) 1.2.0 (`evaisa.lethallib`) |
-| Soft dependencies | LethalConfig (`ainavt.lc.lethalconfig`), Coroner (`com.elitemastereric.coroner`), Company R&D (`nine78.companyrnd`) |
+| Soft dependencies | LethalConfig (`ainavt.lc.lethalconfig`), Coroner (`com.elitemastereric.coroner`), Company R&D (`nine78.companyrnd`), Store Sections (`nine78.storesections`, 0.2.0+) |
 | Public API | `PegasusMod.Api` since 0.4.0: coats, tack, names, wild pegasi, events (see [Public API](#public-api-for-other-mods)) |
 | Must every player have it? | Yes. It adds network prefabs (registered through LethalLib) and named messages |
 | Asset bundles | None. Models are custom binary files embedded in the DLL; sounds are generated in code |
@@ -185,6 +185,7 @@ Everything is in one namespace, `PegasusMod`; the folders group the files by fea
 | **`Compat/`** | **Other mods** |
 | [`CompanyStay.cs`](src/Pegasus/Compat/CompanyStay.cs) | Company R&D integration (pegasi kept at the Company, fed while you're away) |
 | [`CoronerSupport.cs`](src/Pegasus/Compat/CoronerSupport.cs), [`LethalConfigSupport.cs`](src/Pegasus/Compat/LethalConfigSupport.cs) | Soft integrations |
+| [`StoreSectionsSupport.cs`](src/Pegasus/Compat/StoreSectionsSupport.cs) | Store Sections (0.6.4, soft): `Api.AddSection("PEGASUS", "PEGASUS", 600)` (after FUN) and `Api.SetSection` for the Saddlebag, the Carrot and the hay line (`Hay (fills the haynet)`, which Store Sections 0.2.0 sorts too), by reflection in `Awake`. Older Store Sections: nothing changes |
 | **`SelfTest/`** | The in-game test driver. **Compiled only in Debug** (see [Building it](#building-it)). `SelfTest.cs` (driver and the basics), `SelfTestBench`, `SelfTestCare`, `SelfTestDepart` (leaving, figurines, being fired), `SelfTestFeatures`, `SelfTestHazard`, `SelfTestReload`, `SelfTestUi`, and new in 0.3.0: `SelfTestTame` (the whistle, falls that can't kill, the scan only outdoors), `SelfTestIdle` (0.6.3, part of features: the idle moves on, head higher, blended out on mount and back after), `SelfTestMigrate` (loading old jars: refund and figurine) and `SelfTestProbe` (`--pegasus-probe`: measures the inside of the ship). `SelfTestPegIdle` (`--peg-idle-test`, log prefix `PEGIDLE`): on a moon someone else's harness has landed on, puts a tame pegasus outdoors with no rider, watches it 60 s through its own small camera and logs each idle move as it starts; passes with 3+ kinds, the head up most of the time, no exceptions, and the moves gone within 0.5 s of getting on (if the local player is alive) and of walking off; then takes the pegasus away. Results also in `BepInEx/Pegasus-idle-test.txt`. `SelfTestDrop` (jars landing on items) was removed with the jar |
 
 ### Flow

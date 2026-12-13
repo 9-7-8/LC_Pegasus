@@ -1,0 +1,30 @@
+using System;
+using BepInEx.Bootstrap;
+using HarmonyLib;
+
+namespace PegasusMod
+{
+    /// <summary>Store Sections (soft dependency, 0.2.0 or later): everything Pegasus sells is in its own PEGASUS section of the
+    /// store page, after the built-in ones (the owner, 2026-12-13: "anything to do with the Pegasus also goes into its own store
+    /// section"). The saddlebag, the carrot and the hay line. Without Store Sections nothing changes.</summary>
+    internal static class StoreSectionsSupport
+    {
+        internal const string Guid = "nine78.storesections", Section = "PEGASUS";
+        internal const string HayLine = "Hay (fills the haynet)";
+
+        internal static void Register()
+        {
+            if (!Chainloader.PluginInfos.ContainsKey(Guid)) return;
+            try
+            {
+                var api = AccessTools.TypeByName("StoreSectionsMod.Api");
+                var add = AccessTools.Method(api, "AddSection", new[] { typeof(string), typeof(string), typeof(int) });
+                var set = AccessTools.Method(api, "SetSection", new[] { typeof(string), typeof(string) });
+                if (add == null || set == null) { Plugin.Log.LogInfo("Store Sections is older than 0.2.0: Pegasus's goods stay in its usual sections"); return; }
+                add.Invoke(null, new object[] { Section, Section, 600 });
+                foreach (var name in new[] { "Saddlebag", "Carrot", HayLine }) set.Invoke(null, new object[] { name, Section });
+            }
+            catch (Exception e) { Plugin.Log.LogWarning("Couldn't give Pegasus its Store Sections section: " + e.Message); }
+        }
+    }
+}
