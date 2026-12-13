@@ -2,10 +2,10 @@
 
 > **Spoilers:** this page explains how everything works.
 
-They're in `BepInEx/config/nine78.pegasusinajar.cfg`. The file kept its old name from when the mod was called Pegasus in a Jar, so your settings carry over. With [LethalConfig](https://thunderstore.io/c/lethal-company/p/AinaVT/LethalConfig/) installed (from 0.1.1), they're all in its in-game menu too, with sliders and dropdowns.
+They're in `BepInEx/config/nine78.pegasusinajar.cfg`. The file kept its old name from when the mod was called Pegasus in a Jar, so your settings carry over. With [LethalConfig](https://thunderstore.io/c/lethal-company/p/AinaVT/LethalConfig/) installed (from 0.1.1), they're all in its in-game menu too, with sliders and dropdowns. `IdleAnimations` works as soon as you change it; the rest need a restart.
 
 - **The host's count for** everything in Wandering, Wild pegasi, and Food and health (except prices and `CrewCanHurtIt`), and for `FigurinesWhenLeaving` and `WhistleRange`.
-- **Each player has their own** `WhistleKey`, `BagKey`, `UnloadKey`, `Volume` and `CrewCanHurtIt`. For the keys, use Unity's names, such as `K`, `B`, `U` or `LeftAlt`. `None` turns one off.
+- **Each player has their own** `WhistleKey`, `BagKey`, `UnloadKey`, `Volume`, `IdleAnimations` and `CrewCanHurtIt`. For the keys, use Unity's names, such as `K`, `B`, `U` or `LeftAlt`. `None` turns one off.
 - **The rider's count for** their own speed, turning, flying time, rest and height. While nobody is riding, the host's count for rest and height. **Settings aren't shared between players yet**, so it's best if everyone's match.
 - **For the prices of saddlebags, carrots and hay,** everyone's should match.
 - **Old settings:** 0.3.0 took the jar out, so it deletes the old `Jar` settings (`Price`, `NewJarsHaveAPegasus`, `PutAwayWhenLeaving`) and `WaitAtJar` from the file the first time it starts. See [Old jars](Old-Jars.md).
@@ -75,6 +75,11 @@ They're in `BepInEx/config/nine78.pegasusinajar.cfg`. The file kept its old name
 | Setting | Default | What it does |
 |---|---|---|
 | `Volume` | 0.6 | How loud its sounds are. 0 turns them off. Each player can choose their own, and monsters can't hear them. |
+
+## Looks
+| Setting | Default | What it does |
+|---|---|---|
+| `IdleAnimations` | true | While it stands still with nobody on it, it holds its head up and looks around, flicks its ears and tail, breathes, rests a hind leg, and now and then grazes, shakes its head or settles its wings. Off = it just stands. Each player can choose their own; the occasional moves are timed the same way on every game, so everyone who has it on sees the same ones. |
 
 ## Wandering
 | Setting | Default | What it does |

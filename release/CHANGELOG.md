@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.3
+- **Idle moves: a pegasus standing still with nobody on it no longer just stands there with its head down.** It holds its head up and looks around now and then, flicks its ears and tail, breathes, rests one hind leg and then the other, and every so often has a short graze (6 to 10 seconds; more often when it's hungry, never in the ship or at the Company), shakes its head, or lifts and shivers its wings and folds them again. Before, it put its head down to graze after 3 seconds and kept it there.
+- The moves fade out in a quarter of a second when someone gets on or it starts to move, so they don't touch riding. Looking around, head shakes, resting a leg, grazing and the wings are timed from the game's shared clock, so everyone sees the same ones at about the same time, with nothing extra sent; breathing and the ear and tail flicks are each player's own.
+- New setting `Looks / IdleAnimations` (on by default), each player's own; it takes effect at once, also from LethalConfig. Grazing still feeds it the same as before, whether its head is down or not.
+- The numbers are a first guess, to be tuned once they've been seen in the game.
+
 ## 0.6.2
 - **With Company R&D 0.18.0 or newer, pegasi left at the Company follow Company R&D's own storage**: they're put back as soon as Company R&D has put its items back (no more fixed 3.5 s wait), and getting fired follows its "keep what's stored at the Company" setting through its API. With an older Company R&D nothing changes.
 

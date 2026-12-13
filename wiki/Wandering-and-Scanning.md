@@ -11,7 +11,7 @@ When nobody is riding it, your pegasus looks after itself.
 ## A tame one stays where you leave it
 - **Get off, and it stays right there.** If you got off in the air, it lands on the ground below and stays there. You see "It'll stay here. Whistle for it : [K]" (with your own whistle key).
 - **Its spot** is where you last got off it, where it woke up from a [figurine](Item-Pegasus-Figurine.md), or where it came to when you whistled. If that spot is in water or another hazard, it picks the nearest safe place instead. If it's somewhere players can't reach, it picks the nearest place they can.
-- **It doesn't wander off.** It stands at its spot. When it stops on the ground for more than about 3 seconds, it puts its head down to graze. It [gets food](Food-and-Haynet.md) all the time it's on the ground by itself, except at the Company and in the ship.
+- **It doesn't wander off.** It stands at its spot. Standing there, it holds its head up and looks around, and every so often has a short graze (6 to 10 seconds) with its head down (see [Pegasus](Creature-Pegasus.md)). It [gets food](Food-and-Haynet.md) all the time it's on the ground by itself, except at the Company and in the ship.
 - **It only leaves its spot to eat,** and then goes back:
   - **If it's hungry and there's hay,** it goes to the [haynet](Food-and-Haynet.md) if the net is close to it and to its spot.
   - **If it's starving,** it goes to find food wherever it is: the haynet if there's hay, otherwise grass outdoors. From the ship, it walks out of the door first. See [Food and the haynet](Food-and-Haynet.md).

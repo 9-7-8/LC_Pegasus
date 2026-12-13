@@ -80,6 +80,8 @@ namespace PegasusMod
         void Update() { if (Look != null && !Look.Ready) Look.Finish(); }
         void OnDestroy() { Look = Model.Wear(Look, 0); }
         Model.Clip now, before;
+        /// <summary>The idle moves on top of the clips (only a live pegasus has them, not a figurine).</summary>
+        internal PegIdle Idle;
         float t, tBefore, rate = 1f, rateBefore, fade = 1f, fadeTime;
 
         /// <summary>Plays this clip (or changes how fast it plays, if it's already playing).</summary>
@@ -119,7 +121,7 @@ namespace PegasusMod
                 fade = Mathf.Min(1f, fade + dt / fadeTime);
                 tBefore = Step(before, tBefore, dt * rateBefore);
             }
-            if (Skin != null && !Skin.isVisible && fade >= 1f) return; // nobody can see it
+            if (Skin != null && !Skin.isVisible && fade >= 1f) { Idle?.Apply(this, dt, false); return; } // nobody can see it
             float mix = Mathf.SmoothStep(0f, 1f, fade);
             for (int i = 0; i < Bones.Length; i++)
             {
@@ -131,6 +133,7 @@ namespace PegasusMod
                 }
                 Bones[i].localPosition = p; Bones[i].localRotation = q; Bones[i].localScale = new Vector3(s, s, s);
             }
+            Idle?.Apply(this, dt, true);
         }
     }
 }

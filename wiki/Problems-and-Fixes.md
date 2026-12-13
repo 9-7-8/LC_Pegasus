@@ -50,6 +50,7 @@ These are in `BepInEx/LogOutput.log`.
 | "Company R&D isn't installed, so taming is free and saddlebags are sold in the store. Set [Company R&D] TamingUnlockedBy to Free and SaddlebagSoldBy to Store to stop this message." | The two Company R&D settings are on, but Company R&D isn't there, so they do nothing |
 | "Couldn't add taming and saddlebags to Company R&D's research (taming is free, saddlebags are in the store)" | Company R&D is installed but didn't accept the projects (maybe a very old version) |
 | "Couldn't take saddlebags off the game's store" | Saddlebags come from Company R&D, but the game's store may still sell them too |
+| "Couldn't use Company R&D's storage API, so pegasi left at the Company follow a copy of its rules" | Company R&D 0.18.0 or newer is installed but its storage API didn't answer as expected. Pegasi left at the Company still stay there, using the rules from before 0.6.2 |
 | "A Pegasus API hook failed" or "A WildCount hook failed" | Another mod that builds on Pegasus had an error when it was told something. Pegasus carries on; that mod may not do its part. Report it to that mod |
 | "Couldn't build tack" | Another mod's tack couldn't be made, so it isn't shown. Riding still works. Report it to the mod that adds that tack |
 | "Couldn't take the old jar out of the store" | The old jar may show in the store. Don't buy it: it's paid back and taken away as soon as it arrives. LethalLib may have changed |

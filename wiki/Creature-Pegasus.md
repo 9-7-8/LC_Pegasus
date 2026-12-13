@@ -30,8 +30,8 @@ That shape is the middle of its body, which is what it stands on. **Its head and
 ## What it's doing
 | What you see | What it means |
 |---|---|
-| Standing | It isn't moving |
-| Head down, grazing | Nobody is riding it, and it has stopped for a few seconds, or it's eating hay. It also gets food from grazing while it's walking or standing |
+| Standing, head up, looking around | Nobody is riding it and it isn't moving. See "Standing still" below |
+| Head down, grazing | Nobody is riding it and it's having a short graze (more often when it's hungry), or it's eating hay. It gets food from grazing outdoors whether its head is down or not |
 | Walking | It's moving slower than 3.5 m a second on the ground |
 | Galloping | It's moving faster than that on the ground |
 | Flapping, with its legs hanging down | It's hovering, or moving slowly in the air |
@@ -39,6 +39,11 @@ That shape is the middle of its body, which is what it stands on. **Its head and
 | Wings held open | It's sinking quickly, or gliding down because it's out of stamina, out of food or dying |
 | Bucking | It's wild, and someone has jumped on |
 | Lying down | It's dead |
+
+## Standing still
+From 0.6.3, a pegasus standing still with nobody on it doesn't just stand there. It holds its head up and looks around now and then, flicks its ears and its tail, breathes, and rests one hind leg and then the other. Every so often it has a short graze (6 to 10 seconds, more often when it's below 30% food), shakes its head, or lifts its wings a little, shivers them and folds them again. It never grazes in the ship or at the Company, where there's no grass.
+
+The moves fade out in 0.25 seconds when someone gets on, or when it starts to move, so they never get in the way of riding. Looking around, head shakes, resting a leg, grazing and the wings are timed from the game's shared clock, so everyone sees the same ones at about the same time; ear and tail flicks and breathing are each player's own. Each player can turn it all off with `IdleAnimations` (on by default). Before 0.6.3 it grazed with its head down the whole time it stood still.
 
 ## Sounds
 You can hear its wings, its hooves, and when it eats. It neighs when it's hurt, or when someone jumps on a wild one, and it snorts when it's tamed. They're all made with code. Monsters can't hear them, and each player can change their own `Volume`.

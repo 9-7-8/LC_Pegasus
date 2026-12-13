@@ -76,7 +76,8 @@ def facts(code):
     s = {r[1]: r[2] for r in settings(code)}
     n = lambda k: f"{float(s[k]):g}"
     num = {k: one(code, f, p) for k, (f, p) in {
-        "edge": ("Area.cs", r"Edge = ([\d.]+)f"), "graze": ("Mind.cs", r"Grazing = !p\.Air && Time\.time > waitFrom \+ ([\d.]+)f"), "scan": ("Hud.cs", r"ScanUntil = Time\.time \+ ([\d.]+)f"),
+        "edge": ("Area.cs", r"Edge = ([\d.]+)f"), "graze": ("PegIdle.cs", r"GrazeAtLeast = ([\d.]+)f"), "grazeMost": ("PegIdle.cs", r"GrazeAtMost = ([\d.]+)f"),
+        "fed": ("Mind.cs", r"FedEnough = ([\d.]+)f"), "fadeOut": ("PegIdle.cs", r"FadeOut = ([\d.]+)f"), "scan": ("Hud.cs", r"ScanUntil = Time\.time \+ ([\d.]+)f"),
         "takeoff": ("Riding.cs", r"k\.Up && !down && p\.Stamina > ([\d.]+)f"), "sink": ("Riding.cs", r"want\.y = -([\d.]+)f"),
         "off": ("Riding.cs", r"Ground\(p\.transform\.position, 0\.5f, ([\d.]+)f"), "radius": ("Pegasus.cs", r"Radius = ([\d.]+)f"),
         "tall": ("Pegasus.cs", r"float Radius = [\d.]+f, Tall = ([\d.]+)f"), "ridden": ("Pegasus.cs", r"TallRidden = ([\d.]+)f"), "step": ("Pegasus.cs", r"StepUp = ([\d.]+)f"),
@@ -92,7 +93,8 @@ def facts(code):
         (RF, f"{num['edge']:g} m past the moon's outermost outdoor monster points"), (RF, f"{n('MaxHeight')} m above the highest of them"),
         (WS, f"up to {n('Distance')} m from where it was found"), (WS, f"every {n('ReturnAfterAtLeast')} to {n('ReturnAfterAtMost')} seconds"),
         (WS, f"stays about {one(code, 'Mind.cs', r'WaitAtHome = ([0-9.]+)f'):g} seconds"),
-        (WS, f"more than about {num['graze']:g} seconds"), (WS, f"for {num['scan']:g} seconds"), (WS, f"for {one(code, 'Area.cs', r'RescueAfter = ([0-9.]+)f'):g} seconds"),
+        (WS, f"a short graze ({num['graze']:g} to {num['grazeMost']:g} seconds)"), (PEG, f"a short graze ({num['graze']:g} to {num['grazeMost']:g} seconds, more often when it's below {num['fed']:.0%} food)"),
+        (PEG, f"fade out in {num['fadeOut']:g} seconds when someone gets on"), (WS, f"for {num['scan']:g} seconds"), (WS, f"for {one(code, 'Area.cs', r'RescueAfter = ([0-9.]+)f'):g} seconds"),
         (PEG, f"| Collision shape | {2 * num['radius']:g} m wide and {num['tall']:g} m tall ({num['ridden']:g} m with a rider) |"),
         (PEG, f"| Steps it can walk up | Up to about {num['step']:g} m |"),
     ]

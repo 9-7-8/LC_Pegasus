@@ -20,6 +20,7 @@
     "CrewCanHurtIt": "Settings.md",
     "HaynetCallsWildOnes": "Wild-Pegasi.md",
     "GrazingPerTrip": "Settings.md",
+    "IdleAnimations": "Settings.md",
     "HayPrice": "Settings.md",
     "HealingPerMinute": "Settings.md",
     "IdleHunger": "Settings.md",
@@ -100,7 +101,8 @@
     "Couldn't take the old jar out of the store: *": "Problems-and-Fixes.md",
     "Company R&D isn't installed, so taming is free and saddlebags are sold in the store. Set [Company R&D] TamingUnlockedBy to Free and SaddlebagSoldBy to Store to stop this message.": "Problems-and-Fixes.md",
     "Couldn't add taming and saddlebags to Company R&D's research (taming is free, saddlebags are in the store): ": "Problems-and-Fixes.md",
-    "Couldn't take saddlebags off the game's store: ": "Problems-and-Fixes.md"
+    "Couldn't take saddlebags off the game's store: ": "Problems-and-Fixes.md",
+    "Couldn't use Company R&D's storage API, so pegasi left at the Company follow a copy of its rules: ": "Problems-and-Fixes.md"
   },
   "items": {
     "Carrot": "Item-Carrot.md",

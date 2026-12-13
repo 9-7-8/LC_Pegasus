@@ -198,8 +198,9 @@ namespace PegasusMod
 
             if (Now == Doing.Wait)
             {
-                // Waiting in the air is hovering; on the ground it stands or grazes
-                Grazing = !p.Air && Time.time > waitFrom + 3f;
+                // Waiting in the air is hovering; on the ground it stands with its head up (until 0.6.2 it grazed all the time,
+                // head down: the owner's play night, 2026-12-12). It grazes now and then (PegIdle.Grazes): it still eats grass either way (Care).
+                Grazing = false;
                 if (AtHome)
                 {
                     p.Vel = Vector3.zero; p.Place(Vector3.MoveTowards(pos, HomeSpot(), 3f * dt)); p.Air = HoverHome; // exactly there, even if it's close to a wall

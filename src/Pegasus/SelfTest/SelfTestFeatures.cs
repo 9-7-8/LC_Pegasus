@@ -52,6 +52,7 @@ namespace PegasusMod
             yield return ApiPart(p, me);
             yield return UiPart(p, me);
             yield return SitPart(p, me);
+            yield return IdlePart(p, me);
             yield return WallPart(p, me, spot);
             yield return BagPart(p, me, spot, light);
             p = Pegasus.All.FirstOrDefault(x => x.Data?.Id == id);
@@ -69,7 +70,7 @@ namespace PegasusMod
             Check("the new settings are off or at their planned numbers by default", () =>
             {
                 var c = Plugin.C;
-                return (bool)c.CrewCanHurt.DefaultValue ? "something is on" : !(bool)c.Figurines.DefaultValue ? "FigurinesWhenLeaving is off (her ask: on by default)" : (Key)c.WhistleKey.DefaultValue != Key.K ? "the whistle isn't K" : null;
+                return (bool)c.CrewCanHurt.DefaultValue ? "something is on" : !(bool)c.Figurines.DefaultValue ? "FigurinesWhenLeaving is off (her ask: on by default)" : (Key)c.WhistleKey.DefaultValue != Key.K ? "the whistle isn't K" : !(bool)c.IdleAnimations.DefaultValue ? "IdleAnimations is off (planned: on)" : null;
             });
             Check("no Pegasus errors in the log", () => errors.Count == 0 ? null : string.Join(" || ", errors));
         }

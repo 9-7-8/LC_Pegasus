@@ -13,7 +13,7 @@ namespace PegasusMod
         public readonly ConfigEntry<int> BagPrice, CarrotPrice, HayPrice, WildSafe, WildRisky, WildRiskiest;
         public readonly ConfigEntry<TamingUnlock> Taming;
         public readonly ConfigEntry<BagSale> BagSale;
-        public readonly ConfigEntry<bool> Figurines, CrewCanHurt, HaynetCallsWild;
+        public readonly ConfigEntry<bool> Figurines, CrewCanHurt, HaynetCallsWild, IdleAnimations;
         public readonly ConfigEntry<Key> BagKey, UnloadKey, WhistleKey;
         public readonly ConfigEntry<string> MoonCounts;
         public readonly ConfigEntry<float> RidingHunger, IdleHunger, Grazing, CarrotFood, Healing, LightningDamage, Volume;
@@ -79,6 +79,9 @@ namespace PegasusMod
 
             const string O = "Sounds";
             Volume = F(O, "Volume", 0.6f, 0f, 1f, "How loud its sounds are. 0 turns them off. Each player can choose their own, and monsters can't hear them.");
+
+            const string L = "Looks";
+            IdleAnimations = c.Bind(L, "IdleAnimations", true, "While it stands still with nobody on it, it holds its head up and looks around, flicks its ears and tail, breathes, rests a hind leg, and now and then grazes, shakes its head or settles its wings. Off = it just stands. Each player can choose their own; the occasional moves are timed the same way on every game, so everyone who has it on sees the same ones.");
 
             const string W = "Wandering";
             Wander = F(W, "Distance", 40f, 2f, 200f, "How far a wild pegasus wanders from where it was found, in any direction (m). Tame ones don't wander: they stay where you got off.");

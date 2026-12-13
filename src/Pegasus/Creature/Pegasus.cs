@@ -47,6 +47,7 @@ namespace PegasusMod
         /// <summary>The way its body leans.</summary>
         internal Transform Back => look;
         internal PegAnim Anim;
+        internal PegIdle Idle;              // what it does standing still with nobody on it (0.6.3)
         float bank, pitch, sendAt, sinceTakeOff, askAt, checkAt;
         Vector3 netPos; float netAt; bool heard;
         /// <summary>Where it really is: our own place for it if we're moving it, otherwise the last place we heard.</summary>
@@ -99,6 +100,7 @@ namespace PegasusMod
             look = new GameObject("Look").transform;
             look.SetParent(transform, false);
             Anim = Model.Build(look, Model.Scale, 0, Data?.Coat ?? 0);
+            Anim.Idle = Idle = new PegIdle(this);
             speaker = Sounds.Speaker(gameObject);
             if (Data != null) { lastFood = Data.Food; lastHealth = Data.Health; lastWild = Data.Wild; }
             if (Net.IsHost) { Known = true; Net.SendInfo(this); }
@@ -258,7 +260,8 @@ namespace PegasusMod
                 else if (speed < 2.5f) Anim.Play("hover", 1.1f + Mathf.Clamp(Vel.y, 0f, 5f) * 0.08f);
                 else Anim.Play("fly", Mathf.Lerp(1f, 1.5f, speed / full));
             }
-            else if (speed < 0.25f) Anim.Play(Rider < 0 && Mind.Grazing ? "graze" : "idle", 1f, 0.5f);
+            // standing still it holds its head up, and grazes only now and then (PegIdle), or while it eats (Mind)
+            else if (speed < 0.25f) Anim.Play(Rider < 0 && (Mind.Grazing || Idle.Grazes) ? "graze" : "idle", 1f, 0.5f);
             else if (speed < 3.5f) Anim.Play("walk", speed / (Model.WalkSpeed * Model.Scale), 0.25f);
             else Anim.Play("gallop", Mathf.Lerp(1.2f, 2.3f, speed / full), 0.25f);
 
