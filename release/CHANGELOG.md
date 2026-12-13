@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.8
+- With Coroner 2.4.2 (and other versions), deaths a pegasus causes get their own line on the performance report again. Before, the call to Coroner didn't match 2.4.2 and only logged a warning.
+
 ## 0.6.7
 - With Store Sections, the old Pegasus jar and the figurine are no longer given the PEGASUS section (neither is sold; the jar never showed on the store page). The debug self-test also checks that "buy pegasus jar" can't buy it.
 

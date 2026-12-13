@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Runtime.CompilerServices;
 using BepInEx.Bootstrap;
 using GameNetcodeStuff;
@@ -60,10 +61,26 @@ namespace PegasusMod
                 else causes[key] = Coroner.API.Register(key);
         }
 
-        [MethodImpl(MethodImplOptions.NoInlining)]
+        static System.Reflection.MethodInfo setCause;
+
+        /// <summary>0.6.8: Coroner's SetCauseOfDeath(player, cause) takes the cause as AdvancedCauseOfDeath in 2.4.2 (the pack's)
+        /// and as AdvancedCauseOfDeath? in some other versions; calling the one we were built against failed on the other
+        /// ("method not found", caught, so only a warning and no death line). The (PlayerControllerB, cause) overload is found
+        /// at run time instead, whichever it is, and the cause passed boxed, which fits both.</summary>
         static void Tell(PlayerControllerB player, string key)
         {
-            if (causes.TryGetValue(key, out var cause)) Coroner.API.SetCauseOfDeath(player, (Coroner.AdvancedCauseOfDeath)cause);
+            if (!causes.TryGetValue(key, out var cause)) return;
+            if (setCause == null)
+            {
+                var api = AccessTools.TypeByName("Coroner.API");
+                setCause = api?.GetMethods(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static).FirstOrDefault(m =>
+                {
+                    var ps = m.GetParameters();
+                    return m.Name == "SetCauseOfDeath" && ps.Length == 2 && ps[0].ParameterType == typeof(PlayerControllerB);
+                });
+                if (setCause == null) throw new System.MissingMethodException("Coroner.API", "SetCauseOfDeath(PlayerControllerB, cause)");
+            }
+            setCause.Invoke(null, new[] { (object)player, cause });
         }
 
         [HarmonyPatch(typeof(PlayerControllerB))]
