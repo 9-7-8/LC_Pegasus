@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.5
+- With Store Sections, the PEGASUS section now always comes right after FUN and before Silver Bars' section (it had the same place number as Silver Bars, so their order depended on load order).
+
 ## 0.6.4
 - With Store Sections (0.2.0 or later) installed, everything Pegasus sells (the saddlebag, carrots and hay) is in its own PEGASUS section of the terminal store, after the usual ones. Without it nothing changes.
 
