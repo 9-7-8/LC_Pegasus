@@ -43,6 +43,7 @@ namespace PegasusMod
 #if DEBUG // the self-test is only in Debug builds (tools/selftest.sh); release builds have no test code
             SelfTest.Start(hud); // only with --pegasus-selftest
             MpItemsTest.Start(hud); // only with --pegasus-mp-items (a client carries our items into the ship, 5gj)
+            PegIdleTest.Start(hud); // only with --peg-idle-test (the idle moves on a moon the harness landed on)
 #endif
             Log.LogInfo($"{Name} {Version} loaded");
         }

@@ -10,7 +10,7 @@ src = at("src", "Pegasus")
 # Test code that must never ship (Thunderstore's rule): the self-test and everything only it uses, all compiled only in
 # Debug builds. Searched for in the whole decompiled DLL, not just its class list.
 TEST_CODE = [r"\bSelfTest", r"selftest", r"--pegasus-", r"\bPretend\b", r"\bReturns\b", r"\bHurry\b", r"\bOnDisk\b",
-             r"\bPlayed\b", r"\bDescribe\b", r"\bclass Expected\b"]
+             r"\bPlayed\b", r"\bDescribe\b", r"\bclass Expected\b", r"--peg-idle-test", r"PEGIDLE", r"\bPegIdleTest\b"]
 
 def test_code_in(dll):
     """Every test-code pattern found in the decompiled DLL."""
