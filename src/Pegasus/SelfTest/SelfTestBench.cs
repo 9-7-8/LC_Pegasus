@@ -278,13 +278,14 @@ namespace PegasusMod
 
             yield return Leave();
             float healthLeft = Store.Get(id).Health;
-            Check("hay left in the haynet disappears when the ship leaves", () => Near(Haynet.Hay, 0f, 0.0001f, "hay"));
+            Check("hay left in the haynet stays when the ship leaves (0.6.10)", () => Near(Haynet.Hay, 0.7f, 0.0001f, "hay"));
             Check("after leaving the Company, the one outdoors isn't a figurine but stays there, remembered", () =>
                 !sor.inShipPhase ? "the ship didn't leave" : Pegasus.All.Count > 0 ? "one is still outdoors" : Object.FindObjectsOfType<Figurine>().Any(f => f.Peg == id) ? "it's a figurine"
                 : !Store.All.TryGetValue(id, out var d) ? "it's been forgotten" : !d.Stays ? "it isn't marked as staying" : null);
             Check("the one in the ship is a figurine", () => Object.FindObjectsOfType<Figurine>().Count(f => f.Peg == id2 && f.isInShipRoom) == 1 ? null : "it isn't");
             GameNetworkManager.Instance.SaveGame();
             Check("saving in orbit keeps both of them", () => !Store.All.ContainsKey(id) ? "lost the one outdoors" : !Store.All.ContainsKey(id2) ? "lost the figurine" : null);
+            Check("saving in orbit keeps the haynet's hay (0.6.10)", () => Near(ES3.Load(Haynet.HaySaveKey, GameNetworkManager.Instance.currentSaveFileName, -1f), 0.7f, 0.0001f, "saved hay"));
             Store.Load();
             Check("both are still there, unchanged, after loading the save again", () =>
                 Store.All.TryGetValue(id, out var a) && a.Stays && a.Coat == coat && a.Name == name && Store.All.TryGetValue(id2, out var b) && b.Coat == coat2 && b.Name == name2 ? null : "something changed");

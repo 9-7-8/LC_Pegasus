@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.10
+- Hay in the haynet now stays there when the ship leaves, and is saved with the ship. Being fired empties it. Hay can now also be bought in orbit.
+
 ## 0.6.9
 - On the ground, the back key now makes your pegasus walk backwards instead of turning round. Looking behind you and pressing back still walks it the way it already faces, and in the air nothing changes.
 

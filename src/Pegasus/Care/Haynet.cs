@@ -9,8 +9,9 @@ namespace PegasusMod
     /// <summary>The haynet inside the ship (her ask, 2026-12-06: "just put the hay inside the ship instead, so the horse is always
     /// near it"; before 0.3.0 it hung on the outside). It's free, but it's only there once hay has been bought for this ship (her
     /// ask, 2026-12-04), and then it stays for good, saved with the ship, even after
-    /// the crew is fired (her answer, 2026-12-05). You buy its hay at the terminal, and any
-    /// hay left in it disappears when the ship leaves. The host decides how much hay there is and whether the net is up. Every game
+    /// the crew is fired (her answer, 2026-12-05). You buy its hay at the terminal. Hay left in it stays through take-off and is
+    /// saved with the ship (her ask, 2026-12-18: "hay, now that it's inside, should no longer disappear when the ship leaves");
+    /// being fired empties it. The host decides how much hay there is and whether the net is up. Every game
     /// makes its own net, because it never moves.</summary>
     internal static class Haynet
     {
@@ -27,16 +28,23 @@ namespace PegasusMod
         internal static bool Up;   // hay has been bought for this ship, so the net is there
         internal static bool Heard; // a player who isn't the host: the host has told us about the net since this game started
         internal static GameObject Net_;
-        internal const string SaveKey = "Pegasus_HaynetUp";
+        internal const string SaveKey = "Pegasus_HaynetUp", HaySaveKey = "Pegasus_HaynetHay";
         static Transform hay;
 
         internal static void Make()
         {
             Hay = 0f;
             Up = Heard = false;
+            float saved = 0f;
             if (Net.IsHost)
-                try { Up = ES3.Load(SaveKey, GameNetworkManager.Instance.currentSaveFileName, false); }
-                catch (Exception e) { Plugin.Log.LogWarning($"Couldn't load whether the haynet is up: {e.Message}"); }
+                try
+                {
+                    string file = GameNetworkManager.Instance.currentSaveFileName;
+                    Up = ES3.Load(SaveKey, file, false);
+                    saved = Up ? Mathf.Clamp01(ES3.Load(HaySaveKey, file, 0f)) : 0f;
+                    if (Up) Plugin.Log.LogInfo($"Haynet loaded from the save: {saved * 100f:0}% full");
+                }
+                catch (Exception e) { Plugin.Log.LogWarning($"Couldn't load the haynet: {e.Message}"); }
             var ship = StartOfRound.Instance.elevatorTransform;
             Net_ = new GameObject("PegasusHaynet");
             Net_.transform.SetParent(ship, false);
@@ -48,15 +56,28 @@ namespace PegasusMod
             float far = Mathf.Abs(At.z - Hull);
             Bar(new Vector3(0f, Tall, -far / 2f), new Vector3(0.05f, 0.05f, far + 0.06f));
             Bar(new Vector3(0f, Tall, -far + 0.02f), new Vector3(0.22f, 0.30f, 0.04f));
-            Set(0f, Up);
-            if (!Net.IsHost) Net.Act("askhay", 0); // the host says whether it's up
+            Set(saved, Up);
+            if (!Net.IsHost) Net.Act("askhay", 0); // the host says whether it's up, and how much hay is in it
         }
 
-        /// <summary>Host, while saving in orbit: whether the net is up.</summary>
+        /// <summary>Host, while saving in orbit: whether the net is up, and how much hay is in it.</summary>
         internal static void Save()
         {
-            try { ES3.Save(SaveKey, Up, GameNetworkManager.Instance.currentSaveFileName); }
-            catch (Exception e) { Plugin.Log.LogWarning($"Couldn't save whether the haynet is up: {e.Message}"); }
+            try
+            {
+                string file = GameNetworkManager.Instance.currentSaveFileName;
+                ES3.Save(SaveKey, Up, file);
+                ES3.Save(HaySaveKey, Hay, file);
+            }
+            catch (Exception e) { Plugin.Log.LogWarning($"Couldn't save the haynet: {e.Message}"); }
+        }
+
+        /// <summary>Everyone, when the crew is fired: the net stays up, but its hay goes with the rest of the ship's things.</summary>
+        internal static void Fired()
+        {
+            if (Hay > 0.004f) Plugin.Log.LogInfo("Fired: the haynet was emptied");
+            Set(0f);
+            if (Net.IsHost) { Net.SendHay(); Save(); }
         }
 
         static void Bar(Vector3 at, Vector3 size)
@@ -151,7 +172,7 @@ namespace PegasusMod
             var term = Object.FindObjectOfType<Terminal>();
             var sor = StartOfRound.Instance;
             int price = Plugin.C.HayPrice.Value;
-            if (term == null || !sor.shipHasLanded || sor.shipIsLeaving || Hay > 0.995f || term.groupCredits < price) return;
+            if (term == null || Hay > 0.995f || term.groupCredits < price) return;
             term.groupCredits -= price;
             term.SyncGroupCreditsClientRpc(term.groupCredits, term.numberOfItemsInDropship);
             if (!Up) Plugin.Log.LogInfo("The first hay was bought, so the haynet is up now");
@@ -162,16 +183,14 @@ namespace PegasusMod
         static TerminalNode node;
         internal static TerminalNode Answer(Terminal term)
         {
-            var sor = StartOfRound.Instance;
             int price = Plugin.C.HayPrice.Value;
             string text;
-            if (!sor.shipHasLanded || sor.shipIsLeaving) text = "You can only buy hay after landing. Any hay left in the haynet disappears when the ship leaves.";
-            else if (Hay > 0.995f) text = "The haynet is already full.";
+            if (Hay > 0.995f) text = "The haynet is already full.";
             else if (term.groupCredits < price) text = $"You don't have enough credits. Hay costs ${price}, and you have ${term.groupCredits}.";
             else
             {
                 text = (Up ? "The haynet in the ship is now full." : "A haynet has been hung up inside the ship, by the file cabinet, and it's now full.")
-                    + $" It cost ${price}.\n\nAny hay left in it disappears when the ship leaves.";
+                    + $" It cost ${price}.\n\nHay left in it stays there, even when the ship leaves.";
                 Net.Act("hay", 0);
             }
             if (node == null) { node = ScriptableObject.CreateInstance<TerminalNode>(); node.name = "PegasusHay"; node.hideFlags = HideFlags.HideAndDontSave; }
