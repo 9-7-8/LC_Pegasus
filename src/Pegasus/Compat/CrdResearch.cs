@@ -36,7 +36,7 @@ namespace PegasusMod
             }
             try
             {
-                var api = AccessTools.TypeByName("CompanyRnD.Api");
+                var api = TypeFinder.Find("CompanyRnD.Api");
                 AccessTools.Method(api, "AddUnlock").Invoke(null, new object[] { TamingId, "Pegasus taming",
                     "The crew learns to tame wild pegasi: ride one until it calms down, or win it over with a carrot.", new[] { "soft" }, null });
                 AccessTools.Method(api, "AddItemGear", new[] { typeof(string), typeof(string), typeof(string), typeof(string[]), typeof(string[]), typeof(string), typeof(int), typeof(string) })

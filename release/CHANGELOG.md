@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.11
+- Loads faster in big packs. Looking up other mods' types no longer searches every type of every loaded mod each time.
+
 ## 0.6.10
 - Hay in the haynet now stays there when the ship leaves, and is saved with the ship. Being fired empties it. Hay can now also be bought in orbit.
 

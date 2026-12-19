@@ -72,7 +72,7 @@ namespace PegasusMod
             if (!causes.TryGetValue(key, out var cause)) return;
             if (setCause == null)
             {
-                var api = AccessTools.TypeByName("Coroner.API");
+                var api = TypeFinder.Find("Coroner.API");
                 setCause = api?.GetMethods(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static).FirstOrDefault(m =>
                 {
                     var ps = m.GetParameters();

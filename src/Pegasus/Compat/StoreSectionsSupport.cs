@@ -17,7 +17,7 @@ namespace PegasusMod
             if (!Chainloader.PluginInfos.ContainsKey(Guid)) return;
             try
             {
-                var api = AccessTools.TypeByName("StoreSectionsMod.Api");
+                var api = TypeFinder.Find("StoreSectionsMod.Api");
                 var add = AccessTools.Method(api, "AddSection", new[] { typeof(string), typeof(string), typeof(int) });
                 var set = AccessTools.Method(api, "SetSection", new[] { typeof(string), typeof(string) });
                 if (add == null || set == null) { Plugin.Log.LogInfo("Store Sections is older than 0.2.0: Pegasus's goods stay in its usual sections"); return; }
