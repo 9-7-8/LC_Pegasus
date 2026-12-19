@@ -40,6 +40,8 @@ namespace PegasusMod
             return k;
         }
 
+        internal const float BackSpeed = 2.5f; // walking backwards, at most (m/s)
+
         internal static void Steer(Pegasus p, float dt)
         {
             var player = p.RiderPlayer;
@@ -54,10 +56,13 @@ namespace PegasusMod
             {
                 // It turns its body towards where you're pushing, then goes the way it's facing. Its momentum takes a while to follow.
                 float way = k.Look + Mathf.Atan2(k.Move.x, k.Move.y) * Mathf.Rad2Deg;
-                bool turned = p.Turn(Mathf.MoveTowardsAngle(p.Yaw, way, (p.Air ? c.AirTurn.Value : c.GroundTurn.Value) * dt));
-                float off = Mathf.Abs(Mathf.DeltaAngle(p.Yaw, way));
+                // On the ground, the back key walks it backwards, unless it already faces that way (the rider is looking behind them)
+                bool back = !p.Air && k.Move.y < -0.1f && Mathf.Abs(Mathf.DeltaAngle(p.Yaw, way)) > 90f;
+                float face = back ? way + 180f : way;
+                bool turned = p.Turn(Mathf.MoveTowardsAngle(p.Yaw, face, (p.Air ? c.AirTurn.Value : c.GroundTurn.Value) * dt));
+                float off = Mathf.Abs(Mathf.DeltaAngle(p.Yaw, face));
                 float go = off < 60f ? 1f : Mathf.Lerp(1f, 0.25f, (off - 60f) / 120f); // slower while turning right round
-                want = Quaternion.Euler(0f, p.Yaw, 0f) * Vector3.forward * (top * go * Mathf.Clamp01(k.Move.magnitude));
+                want = Quaternion.Euler(0f, p.Yaw, 0f) * (back ? Vector3.back * Mathf.Min(BackSpeed, top) : Vector3.forward * top) * (go * Mathf.Clamp01(k.Move.magnitude));
                 // No room to turn: it steps sideways or backwards out of there instead
                 if (!turned && off > 30f) want = Quaternion.Euler(0f, way, 0f) * Vector3.forward * Mathf.Min(1.5f, top);
             }

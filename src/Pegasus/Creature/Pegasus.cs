@@ -249,6 +249,7 @@ namespace PegasusMod
         }
 
         float lastYaw;
+        bool backing; // the walk is playing backwards
         void Animate(float dt)
         {
             var flat = new Vector3(Vel.x, 0f, Vel.z);
@@ -262,7 +263,12 @@ namespace PegasusMod
             }
             // standing still it holds its head up, and grazes only now and then (PegIdle), or while it eats (Mind)
             else if (speed < 0.25f) Anim.Play(Rider < 0 && (Mind.Grazing || Idle.Grazes) ? "graze" : "idle", 1f, 0.5f);
-            else if (speed < 3.5f) Anim.Play("walk", speed / (Model.WalkSpeed * Model.Scale), 0.25f);
+            else if (speed < 3.5f)
+            {
+                // walking backwards, its steps play backwards
+                backing = Vector3.Dot(flat, transform.forward) < -0.5f * speed;
+                Anim.Play("walk", (backing ? -speed : speed) / (Model.WalkSpeed * Model.Scale), 0.25f);
+            }
             else Anim.Play("gallop", Mathf.Lerp(1.2f, 2.3f, speed / full), 0.25f);
 
             Beats();
@@ -281,7 +287,9 @@ namespace PegasusMod
         {
             float now = Anim.Phase; string clip = Anim.Current;
             if (clip != lastClip) { lastClip = clip; lastPhase = now; return; }
-            bool At(float beat) => lastPhase <= now ? beat > lastPhase && beat <= now : beat > lastPhase || beat <= now;
+            float from = lastPhase, to = now;
+            if (clip == "walk" && backing) { from = now; to = lastPhase; }
+            bool At(float beat) => from <= to ? beat > from && beat <= to : beat > from || beat <= to;
             if (clip == "fly" || clip == "hover") { if (At(0.15f)) Sounds.Play(speaker, "flap", 0.7f); }
             else if (clip == "gallop") { foreach (var b in gallop) if (At(b)) Sounds.Play(speaker, "hoof", 0.55f, 0.12f); }
             else if (clip == "walk") { foreach (var b in walk) if (At(b)) Sounds.Play(speaker, "hoof", 0.25f, 0.12f); }

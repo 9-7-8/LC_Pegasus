@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.9
+- On the ground, the back key now makes your pegasus walk backwards instead of turning round. Looking behind you and pressing back still walks it the way it already faces, and in the air nothing changes.
+
 ## 0.6.8
 - With Coroner 2.4.2 (and other versions), deaths a pegasus causes get their own line on the performance report again. Before, the call to Coroner didn't match 2.4.2 and only logged a warning.
 

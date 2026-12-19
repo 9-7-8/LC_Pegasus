@@ -338,6 +338,16 @@ namespace PegasusMod
             Check("the rider isn't marked as seated, can use items, and can't walk", () => me.inSpecialInteractAnimation ? "marked as seated" : me.inVehicleAnimation ? "marked as in a vehicle" : !me.disableMoveInput ? "can walk" : null);
             yield return Picture("04-mounted", () => p.transform.position + Vector3.up * 1.6f, p.Yaw + 70f, 5.5f, 0.8f);
 
+            // the back key on the ground (0.6.9): it backs away and keeps facing where the rider looks
+            var backFrom = p.transform.position; float backYaw = p.Yaw;
+            keys = new Riding.Keys { Look = backYaw, Move = new Vector2(0f, -1f) };
+            yield return Wait(1.5f);
+            float went = Vector3.Dot(p.transform.position - backFrom, Quaternion.Euler(0f, backYaw, 0f) * Vector3.forward);
+            Check("the back key walks it backwards", () => went > -1f ? $"went {went:0.0} m along its facing" : Mathf.Abs(Mathf.DeltaAngle(p.Yaw, backYaw)) > 15f ? $"turned {Mathf.DeltaAngle(p.Yaw, backYaw):0}" : p.Anim.Current != "walk" ? $"plays {p.Anim.Current}" : null);
+            keys = new Riding.Keys { Look = backYaw };
+            yield return Wait(1f);
+            p.Vel = Vector3.zero; p.Place(backFrom);
+
             float run = me.movementSpeed * 2.25f;
             Note($"movementSpeed {me.movementSpeed:0.00}, so a running player goes {run:0.00} m/s; carryWeight {me.carryWeight:0.00}");
             Check("with nothing carried, its top speed is a player's running speed", () => { float w = me.carryWeight; me.carryWeight = 1f; try { return Near(Riding.TopSpeed(me, 0f), run, 0.01f, "speed"); } finally { me.carryWeight = w; } });
