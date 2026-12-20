@@ -19,7 +19,7 @@ namespace PegasusMod
         /// <summary>The ship starts to take off (every game runs this; ShipLeaveAutomatically goes through it too): tame pegasi
         /// become figurines in the ship before it moves (see Figurine.TakeOff).</summary>
         [HarmonyPatch(typeof(StartOfRound), "ShipLeave"), HarmonyPostfix]
-        static void TakingOff() => Figurine.TakeOff();
+        static void TakingOff() { try { Figurine.TakeOff(); } catch (System.Exception e) { Plugin.Log.LogError("Take-off figurines failed: " + e); } } // never break the game's ShipLeave
 
         // The last moon's limits are forgotten when the ship leaves: at the Company, a pegasus staying there is put back before
         // the ship has landed, and the 0.3.0 test found it judged by the moon before's limits, "outside the map" and moved 16 m.

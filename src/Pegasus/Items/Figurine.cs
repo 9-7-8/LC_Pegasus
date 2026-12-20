@@ -180,8 +180,10 @@ namespace PegasusMod
                 if (p == null || p.Data == null || p.Data.Wild || p.Dead || p.Dying || p.Net_ == null || !p.Net_.IsSpawned) continue;
                 bool inShip = p.InShipNow;
                 if (!inShip && (!Plugin.C.Figurines.Value || CompanyStay.Here)) continue;
-                if (p.Rider >= 0) { p.SetRider(-1); Net.SendInfo(p); }
-                Cargo.IntoShip(p);
+                // Nothing before Make may stop it: an error unloading the bags (a message too big to send, 2026-12-20) once ended this
+                // loop, and every pegasus not yet a figurine was then "left behind" and deleted at ShipHasLeft
+                try { if (p.Rider >= 0) { p.SetRider(-1); Net.SendInfo(p); } Cargo.IntoShip(p); }
+                catch (System.Exception e) { Plugin.Log.LogError($"{p.Data.Name}: couldn't unload its bags at take-off ({e.Message}); it still becomes a figurine"); }
                 p.Data.Stamina = p.Stamina; p.Data.Stays = p.Data.Kept = false;
                 Vector3 at;
                 if (inShip) at = p.transform.position + Vector3.up * 0.05f;
