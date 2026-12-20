@@ -2,6 +2,7 @@
 
 ## 0.6.12
 - Getting off while holding an item no longer leaves the saddlebag key tips ("Put in saddlebag") in the control tips at the top right.
+- Big updates reach the other players: when the ship took off with full saddlebags, the message about everything unloaded into the ship was too large to send (an error in the log), so other players didn't hear about it. Large messages are now sent in pieces.
 
 ## 0.6.11
 - Loads faster in big packs. Looking up other mods' types no longer searches every type of every loaded mod each time.

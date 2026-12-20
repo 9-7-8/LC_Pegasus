@@ -119,7 +119,9 @@ namespace PegasusMod
             using (var w = new FastBufferWriter(s.Length * 2 + 16, Allocator.Temp))
             {
                 w.WriteValueSafe(s);
-                NM.CustomMessagingManager.SendNamedMessage(name, to, w, NetworkDelivery.ReliableSequenced);
+                // Over ~1.2 KB a message has to be fragmented: unloading full saddlebags into the ship at take-off made a 2 KB info
+                // message, and ReliableSequenced refused it (OverflowException in Net.Send, 2026-12-20 play night), so the guest never heard
+                NM.CustomMessagingManager.SendNamedMessage(name, to, w, w.Length > 1100 ? NetworkDelivery.ReliableFragmentedSequenced : NetworkDelivery.ReliableSequenced);
             }
         }
 
