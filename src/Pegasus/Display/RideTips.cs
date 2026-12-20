@@ -96,7 +96,10 @@ namespace PegasusMod
         {
             ours = false; shown = onScreen = null; heldWhen = null;
             var held = me.currentlyHeldObjectServer;
-            if (held != null && !me.isPlayerDead) held.SetControlTipsForItem(); else hud.ClearControlTips();
+            // The game's ChangeControlTipMultiple only writes the item's own lines, so our longer list (the saddlebag keys at
+            // the bottom) stayed under them after getting off with an item in hand (her report, 2026-12-20 play night)
+            hud.ClearControlTips();
+            if (held != null && !me.isPlayerDead) held.SetControlTipsForItem();
         }
 
 #if DEBUG

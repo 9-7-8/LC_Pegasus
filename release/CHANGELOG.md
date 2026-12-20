@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.12
+- Getting off while holding an item no longer leaves the saddlebag key tips ("Put in saddlebag") in the control tips at the top right.
+
 ## 0.6.11
 - Loads faster in big packs. Looking up other mods' types no longer searches every type of every loaded mod each time.
 
