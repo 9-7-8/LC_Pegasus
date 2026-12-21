@@ -42,7 +42,8 @@
     "WhistleKey": "Settings.md",
     "WhistleRange": "Settings.md",
     "TamingUnlockedBy": "Settings.md",
-    "SaddlebagSoldBy": "Settings.md"
+    "SaddlebagSoldBy": "Settings.md",
+    "FlyBackKey": "Settings.md"
   },
   "messages": {
     "Land first": "Problems-and-Fixes.md",
@@ -66,7 +67,15 @@
     "Your pegasus can't hear you in here": "Wandering-and-Scanning.md",
     "Your pegasus is a figurine in the ship until it lands": "Item-Pegasus-Figurine.md",
     "Your pegasi are figurines in the ship until it lands": "Item-Pegasus-Figurine.md",
-    "Research Pegasus taming with Company R&D first": "Wild-Pegasi.md"
+    "Research Pegasus taming with Company R&D first": "Wild-Pegasi.md",
+    "Can't find the ship's door": "Riding-and-Flying.md",
+    "Flying back to the ship": "Riding-and-Flying.md",
+    "Home: you're in the ship": "Riding-and-Flying.md",
+    "Not from in here": "Riding-and-Flying.md",
+    "The ship isn't down": "Riding-and-Flying.md",
+    "You take the reins again": "Riding-and-Flying.md",
+    "You're already in the ship": "Riding-and-Flying.md",
+    "Your pegasus can't find a way back from here": "Riding-and-Flying.md"
   },
   "prompts": {
     "Ride : [E]": "Problems-and-Fixes.md",
@@ -79,7 +88,8 @@
     "Take off / rise : [Space]": "Riding-and-Flying.md",
     "Sink / land : [Control]": "Riding-and-Flying.md",
     "Get off : [E]": "Riding-and-Flying.md",
-    "Jump off while it's low : [E]": "Wild-Pegasi.md"
+    "Jump off while it's low : [E]": "Wild-Pegasi.md",
+    "Fly back to the ship : [H]": "Riding-and-Flying.md"
   },
   "warnings": {
     "Couldn't load the saved pegasi: *": "Problems-and-Fixes.md",
@@ -94,15 +104,17 @@
     "Couldn't add the settings to LethalConfig: ": "Problems-and-Fixes.md",
     "Couldn't set up Coroner's death lines: ": "Problems-and-Fixes.md",
     "Couldn't tell Coroner how a player died: ": "Problems-and-Fixes.md",
-    "Couldn't load whether the haynet is up: *": "Problems-and-Fixes.md",
-    "Couldn't save whether the haynet is up: *": "Problems-and-Fixes.md",
     "Coroner already has a death line with this name (another copy of this mod?), so its deaths won't get ours: *": "Problems-and-Fixes.md",
     "* is already somewhere else, so its figurine goes": "Problems-and-Fixes.md",
     "Couldn't take the old jar out of the store: *": "Problems-and-Fixes.md",
     "Company R&D isn't installed, so taming is free and saddlebags are sold in the store. Set [Company R&D] TamingUnlockedBy to Free and SaddlebagSoldBy to Store to stop this message.": "Problems-and-Fixes.md",
     "Couldn't add taming and saddlebags to Company R&D's research (taming is free, saddlebags are in the store): ": "Problems-and-Fixes.md",
     "Couldn't take saddlebags off the game's store: ": "Problems-and-Fixes.md",
-    "Couldn't use Company R&D's storage API, so pegasi left at the Company follow a copy of its rules: ": "Problems-and-Fixes.md"
+    "Couldn't use Company R&D's storage API, so pegasi left at the Company follow a copy of its rules: ": "Problems-and-Fixes.md",
+    "Couldn't load the haynet: *": "Problems-and-Fixes.md",
+    "Couldn't save the haynet: *": "Problems-and-Fixes.md",
+    "Couldn't give Pegasus its Store Sections section: ": "Problems-and-Fixes.md",
+    "Fly back: no shipDoorNode or lever": "Problems-and-Fixes.md"
   },
   "items": {
     "Carrot": "Item-Carrot.md",

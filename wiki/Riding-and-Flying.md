@@ -18,13 +18,19 @@
 | Jump (hold) | Take off, then rise |
 | Crouch (hold) | Sink, and land |
 | B and U | Use its [saddlebags](Item-Saddlebag.md) |
+| H, while riding outdoors | Fly back to the ship (see "Flying back to the ship" below) |
 | K, when you're not riding | Whistle: your tame pegasi come to you. See [Wandering and scanning](Wandering-and-Scanning.md) |
 
-**The whole time you ride, the game's own control tips (top right of the screen) show the keys:** "Take off / rise : [Space]", "Sink / land : [Control]" and "Get off : [E]", then the [saddlebag](Item-Saddlebag.md) keys when they'd do something. Whatever you're holding keeps its tips under those, as far as there's room, and gets them all back when you get off.
+**The whole time you ride, the game's own control tips (top right of the screen) show the keys:** "Take off / rise : [Space]", "Sink / land : [Control]" and "Get off : [E]" and "Fly back to the ship : [H]", then the [saddlebag](Item-Saddlebag.md) keys when they'd do something. Whatever you're holding keeps its tips under those, as far as there's room, and gets them all back when you get off.
 
 Jump, Crouch, moving and getting on and off use your game's own keys (Interact for getting on and off), and the tips and prompts show the keys you've set, or your controller's buttons. The ones above are the game's defaults. You can get off within about 3 m of the ground. It puts you beside the pegasus, on ground that's gentle enough to stand on if there is any. If it's all steep there, you get the gentlest side, so you might slide. If there's no space beside it, you get off where it's standing. When you get off a tame one, it stays right there. Your crewmates can ride your pegasus too, one at a time.
 
 **How you look to others:** you sit facing the same way as the pegasus, with a leg on each side. Your chest and head turn towards where you're looking. Your head turns up to 75 degrees, and your chest turns a bit less. Your own view can still go all the way round.
+
+## Flying back to the ship
+While you ride outdoors with the ship down, press H (`FlyBackKey`) and the pegasus takes you home by itself. It shows "Flying back to the ship", rises to about 10 m above the ground ahead, flies to just outside the ship's door, lands, and walks in to beside the lever. There it shows "Home: you're in the ship" and stops, and you're back at the reins. If it's too tired to take off, it walks that way until it can.
+
+Press a movement key, Jump, Crouch or H again to take the reins back ("You take the reins again"). It won't start from inside the facility ("Not from in here"), while the ship isn't down ("The ship isn't down"), or once you're in the ship ("You're already in the ship"). If it makes no headway for about 6 seconds, it gives up with "Your pegasus can't find a way back from here". If a mod has changed the ship so much that the door can't be found, you see "Can't find the ship's door".
 
 ## Speed and weight
 It goes as fast as **a running player who isn't carrying anything**, on the ground and in the air. Everything the rider carries, and everything in its [saddlebags](Item-Saddlebag.md), slows it, but only a quarter as much as it would slow the player:

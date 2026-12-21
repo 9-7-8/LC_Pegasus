@@ -31,7 +31,7 @@ namespace PegasusMod
 
         void Update()
         {
-            CompanyStay.Tick(); Figurine.Tick(); Cargo.Keys(); WhistleKey.Tick(); RideTips.Tick();
+            CompanyStay.Tick(); Figurine.Tick(); Cargo.Keys(); WhistleKey.Tick(); ReturnHome.Tick(); RideTips.Tick();
             Draw();
         }
 

@@ -14,7 +14,7 @@ namespace PegasusMod
         public readonly ConfigEntry<TamingUnlock> Taming;
         public readonly ConfigEntry<BagSale> BagSale;
         public readonly ConfigEntry<bool> Figurines, CrewCanHurt, HaynetCallsWild, IdleAnimations;
-        public readonly ConfigEntry<Key> BagKey, UnloadKey, WhistleKey;
+        public readonly ConfigEntry<Key> BagKey, UnloadKey, WhistleKey, FlyBackKey;
         public readonly ConfigEntry<string> MoonCounts;
         public readonly ConfigEntry<float> RidingHunger, IdleHunger, Grazing, CarrotFood, Healing, LightningDamage, Volume;
         public readonly ConfigEntry<float> TameChance, TameBonus, ThrowMin, ThrowMax, ThrowDeath;
@@ -30,6 +30,7 @@ namespace PegasusMod
             const string P = "Tame pegasi";
             Figurines = c.Bind(P, "FigurinesWhenLeaving", true, "When the ship takes off, every tame pegasus that isn't on board becomes a little figurine on the ship's floor, and wakes up again once the ship has landed. One inside the ship always does, with this on or off. With it off, any left outdoors are left behind for good. At the Company with Company R&D installed, one left outdoors stays there instead, and is fed while you're away.");
             WhistleKey = c.Bind(P, "WhistleKey", Key.K, "The key that whistles for your tame pegasi: every one that can hear you comes to you, and then stays there. Only outdoors or in the ship, not inside the facility. Each player can choose their own.");
+            FlyBackKey = c.Bind(P, "FlyBackKey", Key.H, "While riding outdoors: the pegasus flies you back to the ship on its own, lands outside the door and walks in to beside the lever. Press a move, rise or sink key (or this key again) to take the reins back. Each player can choose their own. None: no key.");
             WhistleRange = F(P, "WhistleRange", 150f, 10f, 1000f, "How far away a tame pegasus can hear your whistle (m).");
 
             const string R = "Riding";

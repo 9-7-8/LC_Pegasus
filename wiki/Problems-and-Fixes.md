@@ -44,7 +44,9 @@ These are in `BepInEx/LogOutput.log`.
 | "Riders' bodies will face where they're looking, because this player's hips can't be turned by themselves" | That player's body model isn't built like the game's own, so their whole body turns to where they're looking. They can look like they're riding backwards. Riding still works. A mod that replaces player models could cause this |
 | "Couldn't load the saved pegasi" | The host couldn't read some or all of the saved details. Pegasi that are figurines may get new names and coats. **Stop playing and restore your backup** |
 | "Couldn't save the pegasi" | Changes to your pegasi may not be in the save |
-| "Couldn't load whether the haynet is up" or "Couldn't save whether the haynet is up" | The haynet may be missing until hay is bought again. Nothing else is lost |
+| "Couldn't load the haynet" or "Couldn't save the haynet" | The haynet may be missing, or lose its hay, until hay is bought again. Nothing else is lost |
+| "Couldn't give Pegasus its Store Sections section" | With Store Sections installed, Pegasus's goods may show in the store's general list instead of their own section. They can still be bought |
+| "Fly back: no shipDoorNode or lever" | A mod has changed the ship so the fly-back key can't find its door or lever. Fly back by hand |
 | "There's nowhere in the ship to unload the saddlebags" | The mod couldn't find a clear place on the ship's floor, so nothing was unloaded. Move some items, or take them out of the bags with the other key. A mod that changes the ship could cause this |
 | "Couldn't read a message" | Players' versions may not match |
 | "Company R&D isn't installed, so taming is free and saddlebags are sold in the store. Set [Company R&D] TamingUnlockedBy to Free and SaddlebagSoldBy to Store to stop this message." | The two Company R&D settings are on, but Company R&D isn't there, so they do nothing |

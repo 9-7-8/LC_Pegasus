@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.6.12
+- New: fly back to the ship. While riding outdoors, press H (`FlyBackKey`) and your pegasus flies you home by itself: up over the ground, across to the ship's door, down, and in to beside the lever. Any movement key, Jump, Crouch or H again takes the reins back.
 - Getting off while holding an item no longer leaves the saddlebag key tips ("Put in saddlebag") in the control tips at the top right.
 - Big updates reach the other players: when the ship took off with full saddlebags, the message about everything unloaded into the ship was too large to send (an error in the log), so other players didn't hear about it. Large messages are now sent in pieces.
 - An error while unloading saddlebags at take-off can no longer cost you pegasi. That error stopped the take-off step part-way, and every tame pegasus not yet turned into a figurine was treated as left behind and lost. Now each one still becomes a figurine, and the error is logged.

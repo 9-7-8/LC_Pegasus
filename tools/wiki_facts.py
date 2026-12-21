@@ -56,7 +56,7 @@ def found(code):
     say = {keyed_say(x) for x in plain} | {x for pair in choice for x in pair}
     assert len(re.findall(r"Hud\.Say\(", text)) == len(plain) + len(choice), "a message isn't plain text, so this script can't read it"
     # tips that show the player's own key are written with Key("Action", "default key"): the wiki shows the default key
-    keyed = set(re.sub(r'\{(?:RideTips\.)?Key\("\w+", "([^"]+)"\)\}', r'[\1]', x) for x in re.findall(r'\b\w*Tip => \$"(.*)";', text))
+    keyed = set(re.sub(r"\{Cargo\.KeyName\(Plugin\.C\.(\w+)\.Value\)\}", lambda k: keys[k.group(1)], re.sub(r'\{(?:RideTips\.)?Key\("\w+", "([^"]+)"\)\}', r'[\1]', x)) for x in re.findall(r'\b\w*Tip => \$"(.*)";', text))
     assert all("{" not in x for x in keyed), keyed
     prompts = keyed | set(re.findall(r'\b\w*Tip = "([^"]+)"', text)) | set(x for g in re.findall(r"toolTips = new\[\] \{([^}]+)\}", text) for x in re.findall(r'"([^"]+)"', g)) | set(re.findall(r'"(Jump: [^"]+)"', text))
     warnings = set(re.sub(r"\{[^{}]*\}", "*", w) for w in re.findall(r'LogWarning\(\$?"([^"]+)"', text))

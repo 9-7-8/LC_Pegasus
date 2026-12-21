@@ -54,6 +54,7 @@ namespace PegasusMod
         {
             // While a wild one is bucking, only jumping off does anything
             var lines = p.Break != Breaking.No ? new List<string> { BailTip } : new List<string> { RiseTip, SinkTip, OffTip };
+            if (p.Break == Breaking.No && Plugin.C.FlyBackKey.Value != UnityEngine.InputSystem.Key.None && !p.InShipNow) lines.Add(ReturnHome.Tip);
             lines.AddRange(Cargo.Tips(me, p).Split('\n').Where(t => t.Length > 0));
             return lines;
         }
