@@ -158,7 +158,7 @@ namespace PegasusMod
                     Texture = custom.Body; ownTexture = false;
                     return;
                 }
-                var coat = new Coat(number < 0 ? Missing(number) : number);
+                var coat = new Coat(number < 0 && !Coat.IsPure(number) ? Missing(number) : number);
                 coat.Plain(out var r, out var g, out var b); coat.Wings(out var wr, out var wg, out var wb);
                 Materials = new[]
                 {

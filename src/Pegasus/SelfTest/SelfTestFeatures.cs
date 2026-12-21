@@ -127,7 +127,7 @@ namespace PegasusMod
             yield return Mount(p, me); // so it stays still
             me.transform.rotation = Quaternion.Euler(0f, p.Yaw, 0f);
             var known = new List<int> { own };
-            foreach (int n in new[] { 33, 46, 59, 28, 15, 2, 32, 60, 25, 31, 64, 42, 17, 71 })
+            foreach (int n in new[] { 33, 46, 59, 28, 15, 2, 32, 60, 25, 31, 64, 42, 17, 71, Coat.PureBlack, Coat.PureWhite })
             {
                 p.Data.Coat = n; known.Add(n);
                 yield return Until(() => p.Anim.Look.Number == n && p.Anim.Look.Ready, 10f);

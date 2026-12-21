@@ -19,7 +19,7 @@ namespace PegasusMod
             if (id <= 0) { while (All.ContainsKey(next)) next++; id = next++; }
             var free = names.Where(n => All.Values.All(d => d.Name != n)).ToArray();
             var pick = free.Length > 0 ? free : names.ToArray();
-            return All[id] = new PegData { Id = id, Name = pick[UnityEngine.Random.Range(0, pick.Length)], Coat = UnityEngine.Random.Range(1, int.MaxValue) };
+            return All[id] = new PegData { Id = id, Name = pick[UnityEngine.Random.Range(0, pick.Length)], Coat = PegasusMod.Coat.Pick(UnityEngine.Random.value, UnityEngine.Random.Range(1, int.MaxValue)) };
         }
 
         internal static void AddNames(IEnumerable<string> more)

@@ -426,7 +426,7 @@ namespace PegasusMod
             yield return Wait(0.5f);
             if (w == null) yield break;
             Note($"wild: it's {Vector3.Distance(w.transform.position, Area.Ship):0} m from the ship");
-            Check("wild: it's standing on the ground, with a coat, and at its own home", () => w.Air ? "it's in the air" : w.Data.Coat <= 0 ? "no coat" : Vector3.Distance(w.Home, w.transform.position) > 5f ? "its home is somewhere else" : null);
+            Check("wild: it's standing on the ground, with a coat, and at its own home", () => w.Air ? "it's in the air" : w.Data.Coat == 0 ? "no coat" : Vector3.Distance(w.Home, w.transform.position) > 5f ? "its home is somewhere else" : null);
 
             // a wild one can't be caught or given bags
             Stand(w, spot); GoOutdoors(me, Beside(w, 2f));

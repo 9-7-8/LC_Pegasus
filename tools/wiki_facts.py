@@ -151,7 +151,8 @@ def facts(code):
     out += [("Coats.md", f"**Grey:** a {pc(r'Grey = g < ([0-9.]+)')} chance"), ("Coats.md", f"**Magical:** a {pc(r'Magic = r.Next.. < ([0-9.]+)')} chance"),
             ("Coats.md", f"a star ({pc(r'Star = face < ([0-9.]+)')}), a stripe ({pc(r'Stripe = r.Next.. < ([0-9.]+)')}) and a white nose ({pc(r'Snip = r.Next.. < ([0-9.]+)')})"),
             ("Coats.md", f"a {pc(r'Sock.i. = a < ([0-9.]+)')} chance for each leg"), ("Coats.md", f"On {pc(r'lighter = shade < ([0-9.]+)')} of coats"),
-            ("Coats.md", f"{pc(r'Flaxen = r.Next.. < ([0-9.]+)')} of these have a pale")]
+            ("Coats.md", f"{pc(r'Flaxen = r.Next.. < ([0-9.]+)')} of these have a pale"),
+            ("Coats.md", f"a {pc(r'PureChance = ([0-9.]+)')} chance of being pure black and a {pc(r'PureChance = ([0-9.]+)')} chance of being pure white")]
     return out
 
 

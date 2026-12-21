@@ -57,6 +57,13 @@ static class Program
         Must("different numbers give different coats", !Same(one, new Coat(12346).Paint(map)));
         Must("the biggest number works", new Coat(int.MaxValue).Paint(map).Length == one.Length);
         Must("the locked coats are what they've always been, down to every pixel", Locked(map) is string first && (Known == "" || first == Known) && Show(first));
+        // pure black and pure white (0.6.13): numbers of their own, one colour all over
+        double Light(byte[] px) { double s = 0; int k = 0; for (int i = 0; i < map.Part.Length; i++) if (map.Part[i] != Region.None) { s += px[i * 3] + px[i * 3 + 1] + px[i * 3 + 2]; k++; } return s / (3 * 255.0 * k); }
+        double dark = Light(new Coat(Coat.PureBlack).Paint(map)), pale = Light(new Coat(Coat.PureWhite).Paint(map));
+        Console.WriteLine($"pure black {dark:0.000}, pure white {pale:0.000} (how light, 0 to 1)");
+        Must("pure black is black all over, and pure white is white all over", dark < 0.08 && pale > 0.85);
+        Must("pure black and pure white are lower than any hand-made coat's number", Coat.PureBlack < -2000000000 && Coat.PureWhite < -2000000000 && Coat.PureBlack != Coat.PureWhite);
+        Must("a new pegasus is pure black or pure white only now and then", Coat.Pick(0.01, 7) == Coat.PureBlack && Coat.Pick(0.05, 7) == Coat.PureWhite && Coat.Pick(0.5, 7) == 7);
         var many = Enumerable.Range(1, 20000).Select(i => new Coat(i * 7919)).ToList();
         string Share<T>(Func<Coat, T> f) => string.Join(", ", many.GroupBy(f).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count() * 100.0 / many.Count:0.0}%"));
         Console.WriteLine("colours: " + Share(c => c.Colour)); Console.WriteLine("dilutions: " + Share(c => c.Dilute)); Console.WriteLine("patterns: " + Share(c => c.Pattern));

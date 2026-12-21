@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.13
+- New coats: pure black and pure white. Each new pegasus (from a jar or in the wild) has a 3% chance of each: one colour all over, mane, tail and wings included, with no markings. Every pegasus you already have keeps its coat.
+
 ## 0.6.12
 - New: fly back to the ship. While riding outdoors, press H (`FlyBackKey`) and your pegasus flies you home by itself: up over the ground, across to the ship's door, down, and in to beside the lever. Any movement key, Jump, Crouch or H again takes the reins back.
 - Getting off while holding an item no longer leaves the saddlebag key tips ("Put in saddlebag") in the control tips at the top right.

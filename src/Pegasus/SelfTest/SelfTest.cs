@@ -308,7 +308,7 @@ namespace PegasusMod
             int id = first.Id;
             var p = Net.LetOut(first, me.transform.position + me.transform.forward * 3f, me.transform.eulerAngles.y + 90f);
             yield return Wait(2f);
-            Check("a new pegasus has a name and a coat number", () => id > 0 && !string.IsNullOrEmpty(Store.Get(id).Name) && Store.Get(id).Coat > 0 ? null : $"id {id}");
+            Check("a new pegasus has a name and a coat number", () => id > 0 && !string.IsNullOrEmpty(Store.Get(id).Name) && Store.Get(id).Coat != 0 ? null : $"id {id}");
             Check("it's outdoors, and the game's searches find it", () => p == null ? "no pegasus" : Pegasus.All.Count != 1 ? $"{Pegasus.All.Count} pegasi" : p.Data.Id != id ? "a different pegasus" : null);
             if (p == null) yield break;
             Check("it stands on the ground", () => Pegasus.Ground(p.transform.position, 1f, 1f, out var h) ? p.Air ? "it's in the air" : Near(p.transform.position.y, h.point.y, 0.12f, "height") : "no ground");

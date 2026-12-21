@@ -88,7 +88,7 @@ If any of these sound like your runs, this mod is for you:
 
 </details>
 
-- **Its own name and coat:** bay, dapple grey, spotted, pinto, magical and many more. The coats are painted with code adapted from [Procedural Horse Coats](https://github.com/9-7-8/Procedural-Horse-Coats).
+- **Its own name and coat:** bay, dapple grey, spotted, pinto, magical, rare pure black and pure white, and many more. The coats are painted with code adapted from [Procedural Horse Coats](https://github.com/9-7-8/Procedural-Horse-Coats).
 - **Easy to find again.** A tame one stays where you got off, and comes when you whistle. By itself, it stays out of water and quicksand, away from deadly places, and off the edge of the map. Scanning outdoors or in the ship shows where your tame ones are, anywhere on the map.
 - **Real danger.** Monsters go after the rider, not the pegasus, but hits on the rider hurt it too. It can die for good, but it lands you safely first, and everything it was carrying drops there.
 - **Watch the weather:** in a storm, lightning can strike it if you or its bags have metal scrap.

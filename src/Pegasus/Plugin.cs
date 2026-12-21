@@ -16,7 +16,7 @@ namespace PegasusMod
     [BepInDependency(StoreSectionsSupport.Guid, BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
-        public const string Guid = "nine78.pegasusinajar", Name = "Pegasus", Version = "0.6.12";
+        public const string Guid = "nine78.pegasusinajar", Name = "Pegasus", Version = "0.6.13";
         internal static ManualLogSource Log;
         internal static Cfg C;
 

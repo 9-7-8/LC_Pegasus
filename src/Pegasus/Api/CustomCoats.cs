@@ -6,7 +6,8 @@ using UnityEngine;
 namespace PegasusMod
 {
     /// <summary>Hand-made coats other mods add through the Api. Their numbers are below 0 (made-up coats are above), worked
-    /// out from the id, so they're the same in every game. A saved number whose mod is missing wears a made-up coat instead.</summary>
+    /// out from the id, so they're the same in every game. A saved number whose mod is missing wears a made-up coat instead.
+    /// Coat.PureBlack and Coat.PureWhite are below 0 too, but lower than any number worked out here.</summary>
     internal static class CustomCoats
     {
         internal class Custom { public string Id; public int Number; public Texture2D Body; public Color Plain, Wings; public float Weight; }

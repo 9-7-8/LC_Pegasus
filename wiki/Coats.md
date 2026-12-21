@@ -14,7 +14,9 @@
 **Every pegasus has its own coat number, and all its colours come from that number.** The number never changes, so it looks the same outdoors, as a figurine and for everyone in the lobby. You can't choose or change it. Until the coat has been painted, which usually takes a moment, its body is one plain colour.
 
 ## What can turn up
-The mod chooses each of these separately, so they can be combined. These are the chances for each new pegasus.
+**Pure black and pure white** (since 0.6.13): each new pegasus has a 3% chance of being pure black and a 3% chance of being pure white. These are one colour all over, mane, tail and wings included, with no markings. Pure black pegasi have dark hooves; pure white ones have pale hooves and a pink nose.
+
+Every other pegasus has a coat made of the parts below. The mod chooses each of them separately, so they can be combined. These are the chances for each of those pegasi.
 
 | Base colour | Chance |
 |---|---|

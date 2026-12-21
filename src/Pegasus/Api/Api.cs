@@ -28,6 +28,9 @@ namespace PegasusMod
         /// </summary>
         public static int AddCoat(string id, Texture2D body, Color wings, float wildWeight = 0.1f) => CustomCoats.Add(id, body, wings, wildWeight);
 
+        /// <summary>The coat numbers of pure black and pure white (since 0.6.13), for <see cref="SetCoat"/> or <see cref="SpawnWild"/>.</summary>
+        public const int PureBlackCoat = Coat.PureBlack, PureWhiteCoat = Coat.PureWhite;
+
         /// <summary>The number a coat id is saved as (whether or not it's registered right now).</summary>
         public static int CoatNumber(string id) => CustomCoats.NumberOf(id);
 

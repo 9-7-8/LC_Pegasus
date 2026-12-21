@@ -13,6 +13,18 @@ namespace PegasusMod
         internal enum Base { Chestnut, Bay, Black }
         internal enum Dilution { None, Cream, DoubleCream, Champagne, Dun, Silver }
         internal enum White { None, Tobiano, Splash, Sabino, Leopard, Roan }
+        internal enum Solid { None, Black, White }
+
+        /// <summary>Pure black and pure white (0.6.13): one colour all over, no markings. They have numbers of their own, below
+        /// every number a hand-made coat can have (CustomCoats.NumberOf gives -1 to -2,000,000,000) and never given to a
+        /// made-up coat (those are above 0), so no coat that already existed looks any different.</summary>
+        internal const int PureBlack = -2100000001, PureWhite = -2100000002;
+        /// <summary>How often a new pegasus gets each of them [Claude].</summary>
+        internal const double PureChance = 0.03;
+        internal static bool IsPure(int number) => number == PureBlack || number == PureWhite;
+
+        /// <summary>A new pegasus's coat number from a roll between 0 and 1: now and then pure black or pure white, otherwise the made-up coat it was given.</summary>
+        internal static int Pick(double roll, int madeUp) => roll < PureChance ? PureBlack : roll < 2 * PureChance ? PureWhite : madeUp;
 
         internal readonly int Number;
         internal readonly Base Colour;
@@ -24,6 +36,7 @@ namespace PegasusMod
         internal readonly double[] Sock = new double[4];   // how far up each leg the white goes, 0 to 1
         internal readonly double[] LegJitter = new double[4];
         internal readonly int Palette;
+        internal readonly Solid Pure;
         readonly long seed;
         readonly double dappleSize, dappleDepth, patternAmount, shade;
 
@@ -69,6 +82,14 @@ namespace PegasusMod
             for (int i = 0; i < 4; i++) LegJitter[i] = 0.86 + 0.28 * r.Next();
             Magic = r.Next() < 0.12;
             Palette = (int)(r.Next() * Palettes.GetLength(0)) % Palettes.GetLength(0);
+            if (IsPure(number))
+            {
+                // only these two numbers: everything above has been rolled as before, then the colours are set
+                Pure = number == PureBlack ? Solid.Black : Solid.White;
+                Colour = Base.Black; Dilute = Dilution.None; Pattern = White.None; Flaxen = false; Magic = false; Grey = 0;
+                Star = Stripe = Snip = 0;
+                for (int i = 0; i < 4; i++) Sock[i] = 0;
+            }
         }
 
         // Magical coats: the body's two colours, then the mane, tail and wings (sRGB)
@@ -115,6 +136,7 @@ namespace PegasusMod
         /// <summary>A light, plain version of the body colour, for the wings and for before the texture is ready.</summary>
         internal void Plain(out double r, out double g, out double b)
         {
+            if (Pure != Solid.None) { PureColour(out r, out g, out b); return; }
             if (Magic) { r = Palettes[Palette, 1, 0]; g = Palettes[Palette, 1, 1]; b = Palettes[Palette, 1, 2]; return; }
             BodyPigment(out var red, out var black);
             Dilutes(Region.Body, 1, ref red, ref black);
@@ -126,6 +148,8 @@ namespace PegasusMod
         /// <summary>The wings' colour. They're lighter than the body, and some are white.</summary>
         internal void Wings(out double r, out double g, out double b)
         {
+            if (Pure == Solid.Black) { r = .11; g = .10; b = .10; return; }   // black wings: only a little lighter, so the feathers still show
+            if (Pure == Solid.White) { r = 1; g = 1; b = .98; return; }
             if (Magic) { r = Lerp(Palettes[Palette, 2, 0], 1, .25); g = Lerp(Palettes[Palette, 2, 1], 1, .25); b = Lerp(Palettes[Palette, 2, 2], 1, .25); return; }
             Plain(out r, out g, out b);
             double lighter = shade < 0.4 ? 1 : 0.15 + 0.5 * shade;
@@ -184,6 +208,7 @@ namespace PegasusMod
         /// <summary>The colour at one place on the body.</summary>
         internal void At(Region part, double x, double y, double z, out double r, out double g, out double b)
         {
+            if (Pure != Solid.None) { PureAt(part, x, y, z, out r, out g, out b); return; }
             // PCH's horse is about 32 units long, and this one is 2 m
             double ux = x * 16, uy = y * 16, uz = z * 16;
             bool hair = part == Region.Mane || part == Region.Tail;
@@ -270,6 +295,39 @@ namespace PegasusMod
             double nose = part == Region.Head ? Step(0.90, 0.99, Along(y, z)) : 0;
             r = Lerp(r, Lerp(.96, .86, nose), white); g = Lerp(g, Lerp(.95, .68, nose), white); b = Lerp(b, Lerp(.92, .66, nose), white);
             if (nose > 0 && white < 0.5) { double dark = 1 - 0.35 * nose; r *= dark; g *= dark; b *= dark; }
+        }
+
+        /// <summary>Pure black or pure white, before any shading.</summary>
+        void PureColour(out double r, out double g, out double b)
+        {
+            if (Pure == Solid.Black) { r = .060; g = .052; b = .052; }
+            else { r = .95; g = .945; b = .925; }
+        }
+
+        /// <summary>Pure black or pure white at one place: one colour all over, with only a faint sheen, strands in the mane and
+        /// tail, its hooves, and (white) pink skin at the nose.</summary>
+        void PureAt(Region part, double x, double y, double z, out double r, out double g, out double b)
+        {
+            double ux = x * 16, uy = y * 16, uz = z * 16;
+            bool hair = part == Region.Mane || part == Region.Tail, black = Pure == Solid.Black;
+            if (IsLeg(part) && y < 0.055)
+            {
+                if (black) { r = .13; g = .12; b = .115; } else { r = .74; g = .66; b = .56; }
+                return;
+            }
+            PureColour(out r, out g, out b);
+            double mottle = BodyNoise.Value(seed ^ 0x77, ux * 0.35, uy * 0.35, uz * 0.35) - 0.5;
+            double k = black ? 1 + mottle * 0.5 : 1 + mottle * 0.03;
+            if (hair)
+            {
+                double streak = part == Region.Tail ? BodyNoise.Value(seed ^ 0x33, ux * 5, uy * .35, uz * 5) : BodyNoise.Value(seed ^ 0x33, ux * 5, (uy - uz) * .5, (uy + uz) * 4);
+                k *= black ? 0.80 + 0.45 * streak : 0.95 + 0.07 * streak;
+            }
+            r *= k; g *= k; b *= k;
+            double nose = part == Region.Head ? Step(0.90, 0.99, Along(y, z)) : 0;
+            if (nose <= 0) return;
+            if (black) { double dark = 1 - 0.35 * nose; r *= dark; g *= dark; b *= dark; }
+            else { r = Lerp(r, .86, nose); g = Lerp(g, .68, nose); b = Lerp(b, .66, nose); }
         }
 
         void Magical(Region part, bool hair, double ux, double uy, double uz, double leg, double mottle, ref double r, ref double g, ref double b)
@@ -359,6 +417,7 @@ namespace PegasusMod
         /// <summary>In a few words, for the wiki and the test.</summary>
         internal string Describe()
         {
+            if (Pure != Solid.None) return Pure == Solid.Black ? "pure black" : "pure white";
             if (Magic) return "magical: " + new[] { "night", "rose", "mint", "sunrise", "sky", "ember" }[Palette];
             string s = Grey > 0 ? "grey " : "";
             s += Dilute == Dilution.None ? Colour.ToString().ToLowerInvariant() : $"{Colour.ToString().ToLowerInvariant()} {Dilute.ToString().ToLowerInvariant()}";
