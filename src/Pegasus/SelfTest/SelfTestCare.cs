@@ -321,7 +321,7 @@ namespace PegasusMod
             Check("hay: you can't buy it without enough credits", () => Haynet.Hay == 0f && term.groupCredits == 49 && poor.Contains("enough credits") ? null : poor);
             term.groupCredits = 120;
             string bought = Typed("buy hay");
-            Check("hay: buying it costs 50 and fills the net", () => Haynet.Hay == 1f && term.groupCredits == 70 && bought.Contains("now full") ? null : $"{Haynet.Hay}, {term.groupCredits} credits: {bought}");
+            Check("hay: buying it costs 50 and fills the net (enough for two empty pegasi since 0.6.15)", () => Haynet.Hay == Haynet.Full && term.groupCredits == 70 && bought.Contains("now full") ? null : $"{Haynet.Hay}, {term.groupCredits} credits: {bought}");
             string again = Typed("hay");
             Check("hay: you can't buy more when it's full", () => term.groupCredits == 70 && again.Contains("already full") ? null : $"{term.groupCredits} credits: {again}");
             Check("hay: the first hay puts the haynet up", () => Haynet.Up && Haynet.Net_.activeSelf ? null : "it isn't up");
@@ -369,7 +369,7 @@ namespace PegasusMod
                 }
                 float took = Time.time - began;
                 Note($"hay: it started {Vector3.Distance(from, stand):0.0} m away and had eaten after {took:0.0} s, {Vector3.Distance(p.transform.position, stand):0.0} m from its place, {p.Mind.Now}");
-                Check("hay: a hungry pegasus goes to it and eats as much as it needs", () => Near(p.Data.Food, 1f, 0.01f, "food") ?? Near(Haynet.Hay, 0.5f, 0.01f, "hay left") ?? (Vector3.Distance(p.transform.position, stand) < 4f ? null : "it wasn't by the net"));
+                Check("hay: a hungry pegasus goes to it and eats as much as it needs", () => Near(p.Data.Food, 1f, 0.01f, "food") ?? Near(Haynet.Hay, Haynet.Full - 0.5f, 0.01f, "hay left") ?? (Vector3.Distance(p.transform.position, stand) < 4f ? null : "it wasn't by the net"));
                 yield return Until(() => p.Mind.AtHome, 20f);
                 Check("hay: then it goes back to where it was", () => p.Mind.AtHome && Flat(p.transform.position - from) < 0.3f ? null : $"{Flat(p.transform.position - from):0.0} m away, {p.Mind.Now}");
 

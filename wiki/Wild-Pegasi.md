@@ -20,7 +20,7 @@ Each starts at one of the moon's outdoor monster points with enough room, away f
 
 ## Calling them with the haynet
 **Once the ship's [haynet](Food-and-Haynet.md) has hay in it, wild pegasi come to it from anywhere outdoors on the moon** while the ship is landed (not at the Company). Each one:
-- walks or flies to the ship, into the ship, and eats a meal: **a quarter of a full net**;
+- walks or flies to the ship, into the ship, and eats a meal: **an eighth of a full net** (a quarter of what an empty pegasus eats);
 - is then **easier to tame**: the meal counts as one more try, so the next chance goes up by 15% (25% becomes 40%);
 - then goes back out and **waits just outside the ship's door**, wandering around there instead of where it was found.
 

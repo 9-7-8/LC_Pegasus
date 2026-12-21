@@ -59,7 +59,7 @@ namespace PegasusMod
             RidingHunger = F(H, "RidingHunger", 12f, 0f, 100f, "How much of its food it uses each minute while it's being ridden with no weight (%). It's twice as much at 200 lb, and keeps going up after that.");
             IdleHunger = F(H, "IdleHunger", 2f, 0f, 100f, "How much of its food it uses each minute when nobody is riding it and it can't graze: in the air, or at the Company (%).");
             Grazing = F(H, "GrazingPerTrip", 50f, 0f, 1000f, "How much food it would get from grazing for a whole trip, after its normal hunger (%). It grazes when nobody is riding it and it's on the ground, but never at the Company.");
-            HayPrice = c.Bind(H, "HayPrice", 50, new ConfigDescription("What it costs to fill the haynet. A full net can feed an empty pegasus completely, or be shared.", new AcceptableValueRange<int>(0, 10000)));
+            HayPrice = c.Bind(H, "HayPrice", 50, new ConfigDescription("What it costs to fill the haynet. A full net can feed two empty pegasi completely, or be shared.", new AcceptableValueRange<int>(0, 10000)));
             CarrotPrice = c.Bind(H, "CarrotPrice", 30, new ConfigDescription("What a carrot costs in the store. Restart the game after changing it.", new AcceptableValueRange<int>(0, 10000)));
             CarrotFood = F(H, "CarrotFood", 10f, 0f, 100f, "How much food a carrot gives a tame pegasus (%). It tames a wild one instead.");
             Healing = F(H, "HealingPerMinute", 5f, 0f, 100f, "How much health it gets back each minute when it's more than half full (%).");
@@ -75,7 +75,7 @@ namespace PegasusMod
             TameBonus = F(T, "TameChanceAfterEachThrow", 15f, 0f, 100f, "How much that chance goes up each time it throws someone off (%). Jumping off early doesn't change it.");
             ThrowMin = F(T, "ThrowHeightAtLeast", 18f, 0f, 100f, "The lowest it climbs before it throws its rider off (m). The fall always hurts, from any height, but only ThrowDeathChance decides whether it kills.");
             ThrowMax = F(T, "ThrowHeightAtMost", 34f, 0f, 100f, "The highest it climbs before it throws its rider off (m).");
-            HaynetCallsWild = c.Bind(T, "HaynetCallsWildOnes", true, "While the ship is landed and the haynet has hay, wild pegasi anywhere outdoors on the moon come to it once for a meal (a quarter of a full net). The meal counts as one more try for taming (TameChanceAfterEachThrow), and afterwards it stays near the ship.");
+            HaynetCallsWild = c.Bind(T, "HaynetCallsWildOnes", true, "While the ship is landed and the haynet has hay, wild pegasi anywhere outdoors on the moon come to it once for a meal (an eighth of a full net). The meal counts as one more try for taming (TameChanceAfterEachThrow), and afterwards it stays near the ship.");
             ThrowDeath = F(T, "ThrowDeathChance", 10f, 0f, 100f, "The chance that being thrown off kills the rider (%). The host rolls it once for each throw, so it's the same for everyone. Otherwise the landing hurts like a bad fall (30 to 80 health), but always leaves them alive. 0 = a throw never kills, 100 = it always does.");
 
             const string O = "Sounds";

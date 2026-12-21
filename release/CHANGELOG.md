@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.15
+- Twice the hay for the same price: a purchase now fills the haynet with enough to feed two empty pegasi completely (before, one). Hay already in a net keeps its amount, and the net shows how full it is out of the new, bigger fill. A wild pegasus's one meal is the same amount as before (now an eighth of a full net).
+
 ## 0.6.14
 - Flying back to the ship (H) now works where the ship stands above a slope. Before, it landed on the ground outside the door and tried to walk up into it, which can't work when the ground is below the ship's floor, and it could brush the ship's hull. Now it never lands outside: it stays above the ship's roof near the ship, comes down to a point in front of the door at the height of the ship's floor, glides in through the doorway, settles on the floor and walks to beside the lever. If it's too tired to fly, it waits ("Your pegasus is catching its breath") instead of giving up.
 

@@ -43,10 +43,10 @@ It grazes all the time it's on the ground by itself outdoors, even if its head i
 2. **A hungry pegasus goes to it by itself.** It has to be below 90% food, within 30 m of the net, and not being ridden, and the net has to be within 30 m of the spot where it's staying. **Leave it near the ship, or in it, and it eats when it needs to.** A starving one goes from anywhere.
 3. **It eats in about 1 second,** and only eats as much as it needs. Then it goes back to its spot.
 
-- **A full net can feed an empty pegasus completely.** Several can share it, or one can eat some now and more later. You can see how much is left.
+- **A full net can feed two empty pegasi completely** (since 0.6.15; before, one). Several can share it, or one can eat some now and more later. You can see how much is left.
 - **If there's still some hay, refilling the net costs the same.** It's cheapest to wait until your pegasus is hungry.
 - **It won't go** if the place where it would stand is in water or another hazard.
-- **Any hay left disappears when the ship leaves.** You can't buy any until you land.
+- **Hay left in the net stays there when the ship leaves,** and is saved with the ship (since 0.6.10). Being fired empties it.
 
 Before 0.3.0, the haynet hung on the outside of the ship. If your ship already had one, it's inside now.
 

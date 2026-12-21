@@ -51,7 +51,7 @@ They're in `BepInEx/config/nine78.pegasusinajar.cfg`. The file kept its old name
 | `RidingHunger` | 12 | How much of its food it uses each minute while it's being ridden with no weight (%). It's twice as much at 200 lb, and keeps going up after that. |
 | `IdleHunger` | 2 | How much of its food it uses each minute when nobody is riding it and it can't graze: in the air, or at the Company (%). |
 | `GrazingPerTrip` | 50 | How much food it would get from grazing for a whole trip, after its normal hunger (%). It grazes when nobody is riding it and it's on the ground, but never at the Company. |
-| `HayPrice` | 50 | What it costs to fill the haynet. A full net can feed an empty pegasus completely, or be shared. |
+| `HayPrice` | 50 | What it costs to fill the haynet. A full net can feed two empty pegasi completely, or be shared. |
 | `CarrotPrice` | 30 | What a carrot costs in the store. Restart the game after changing it. |
 | `CarrotFood` | 10 | How much food a carrot gives a tame pegasus (%). It tames a wild one instead. |
 | `HealingPerMinute` | 5 | How much health it gets back each minute when it's more than half full (%). |
@@ -69,7 +69,7 @@ They're in `BepInEx/config/nine78.pegasusinajar.cfg`. The file kept its old name
 | `TameChanceAfterEachThrow` | 15 | How much that chance goes up each time it throws someone off (%). Jumping off early doesn't change it. |
 | `ThrowHeightAtLeast` | 18 | The lowest it climbs before it throws its rider off (m). The fall always hurts, from any height, but only ThrowDeathChance decides whether it kills. |
 | `ThrowHeightAtMost` | 34 | The highest it climbs before it throws its rider off (m). |
-| `HaynetCallsWildOnes` | true | While the ship is landed and the haynet has hay, wild pegasi anywhere outdoors on the moon come to it once for a meal (a quarter of a full net). The meal counts as one more try for taming (TameChanceAfterEachThrow), and afterwards it stays near the ship. |
+| `HaynetCallsWildOnes` | true | While the ship is landed and the haynet has hay, wild pegasi anywhere outdoors on the moon come to it once for a meal (an eighth of a full net). The meal counts as one more try for taming (TameChanceAfterEachThrow), and afterwards it stays near the ship. |
 | `ThrowDeathChance` | 10 | The chance that being thrown off kills the rider (%). The host rolls it once for each throw, so it's the same for everyone. Otherwise the landing hurts like a bad fall (30 to 80 health), but always leaves them alive. 0 = a throw never kills, 100 = it always does. |
 
 ## Sounds

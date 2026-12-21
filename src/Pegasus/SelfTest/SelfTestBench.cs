@@ -266,7 +266,7 @@ namespace PegasusMod
             // saddlebags with something in one, some hunger, and hay left over
             p.Data.Bags = 3; p.Data.Food = 0.6f; p.Data.Health = 0.8f;
             Check("at the Company, it can't graze, so it gets hungry", () => Near(Care.FoodRate(p) * 60f, -0.02f, 0.0001f, "each minute"));
-            Haynet.Set(0.7f);
+            Haynet.Set(1.7f); // above the old full net (1), so a save that cut it to 1 would show
             Stand(p, home);
             GoOutdoors(me, Beside(p, 2f));
             var packed = Spawn<GrabbableObject>(Any(i => i.isScrap && !i.twoHanded), Beside(p, 2f), 47);
@@ -278,7 +278,7 @@ namespace PegasusMod
 
             yield return Leave();
             float healthLeft = Store.Get(id).Health;
-            Check("hay left in the haynet stays when the ship leaves (0.6.10)", () => Near(Haynet.Hay, 0.7f, 0.0001f, "hay"));
+            Check("hay left in the haynet stays when the ship leaves (0.6.10)", () => Near(Haynet.Hay, 1.7f, 0.0001f, "hay"));
             Check("after leaving the Company, the one outdoors isn't a figurine but stays there, remembered", () =>
                 !sor.inShipPhase ? "the ship didn't leave" : Pegasus.All.Count > 0 ? "one is still outdoors" : Object.FindObjectsOfType<Figurine>().Any(f => f.Peg == id) ? "it's a figurine"
                 : !Store.All.TryGetValue(id, out var d) ? "it's been forgotten" : !d.Stays ? "it isn't marked as staying" : null);

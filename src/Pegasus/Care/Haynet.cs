@@ -15,7 +15,7 @@ namespace PegasusMod
     /// makes its own net, because it never moves.</summary>
     internal static class Haynet
     {
-        internal const float Tall = 1.15f, Near = 30f, EatSeconds = 1f, WildMeal = 0.25f; // a wild one's meal: a quarter of a full net
+        internal const float Tall = 1.15f, Near = 30f, EatSeconds = 1f, WildMeal = 0.25f; // a wild one's meal: a quarter of what an empty pegasus eats (an eighth of a full net since 0.6.15)
         /// <summary>The top of the net, and which way is away from the wall, from the ship's own point of view. It hangs on the
         /// wall of the ship's wide room, between the light switch and the file cabinet, where a pegasus eating there stands
         /// clear of the way in from the door (measured in the game, 2026-12-07: that wall is at z = -3.32, from x = 2.06 to 5.26).</summary>
@@ -24,7 +24,10 @@ namespace PegasusMod
         /// <summary>A place on the ground just outside the ship's door, from the ship's own point of view (the door is at x = -6.9).</summary>
         internal static readonly Vector3 OutsideDoor = new Vector3(-12f, 0f, -6.6f);
 
-        internal static float Hay; // 1 = enough to feed an empty pegasus completely
+        /// <summary>How much hay one purchase puts in: a full net. 2 since 0.6.15 (her ask, 2026-12-20: "double the functional
+        /// amount of hay you get per purchase"); it was 1. The unit didn't change, so hay saved by older versions keeps its amount.</summary>
+        internal const float Full = 2f;
+        internal static float Hay; // 1 = enough to feed an empty pegasus completely; a full net holds Full
         internal static bool Up;   // hay has been bought for this ship, so the net is there
         internal static bool Heard; // a player who isn't the host: the host has told us about the net since this game started
         internal static GameObject Net_;
@@ -41,7 +44,7 @@ namespace PegasusMod
                 {
                     string file = GameNetworkManager.Instance.currentSaveFileName;
                     Up = ES3.Load(SaveKey, file, false);
-                    saved = Up ? Mathf.Clamp01(ES3.Load(HaySaveKey, file, 0f)) : 0f;
+                    saved = Up ? Mathf.Clamp(ES3.Load(HaySaveKey, file, 0f), 0f, Full) : 0f;
                     if (Up) Plugin.Log.LogInfo($"Haynet loaded from the save: {saved * 100f:0}% full");
                 }
                 catch (Exception e) { Plugin.Log.LogWarning($"Couldn't load the haynet: {e.Message}"); }
@@ -98,11 +101,11 @@ namespace PegasusMod
         /// <summary>Everyone: this much hay is in it now.</summary>
         internal static void Set(float amount)
         {
-            Hay = Mathf.Clamp01(amount);
+            Hay = Mathf.Clamp(amount, 0f, Full);
             if (Net_ != null) Net_.SetActive(Up);
             if (hay == null) return;
             hay.gameObject.SetActive(Hay > 0.004f);
-            hay.localScale = new Vector3(Tall, Tall * Mathf.Lerp(0.35f, 1f, Hay), Tall);
+            hay.localScale = new Vector3(Tall, Tall * Mathf.Lerp(0.35f, 1f, Hay / Full), Tall);
         }
 
         /// <summary>Where a pegasus stands to eat: on the ground in front of the net, so its mouth is by the hay.</summary>
@@ -172,11 +175,11 @@ namespace PegasusMod
             var term = Object.FindObjectOfType<Terminal>();
             var sor = StartOfRound.Instance;
             int price = Plugin.C.HayPrice.Value;
-            if (term == null || Hay > 0.995f || term.groupCredits < price) return;
+            if (term == null || Hay > Full - 0.005f || term.groupCredits < price) return;
             term.groupCredits -= price;
             term.SyncGroupCreditsClientRpc(term.groupCredits, term.numberOfItemsInDropship);
             if (!Up) Plugin.Log.LogInfo("The first hay was bought, so the haynet is up now");
-            Set(1f, true); Net.SendHay();
+            Set(Full, true); Net.SendHay();
         }
 
         // ---------------- the terminal ----------------
@@ -185,7 +188,7 @@ namespace PegasusMod
         {
             int price = Plugin.C.HayPrice.Value;
             string text;
-            if (Hay > 0.995f) text = "The haynet is already full.";
+            if (Hay > Full - 0.005f) text = "The haynet is already full.";
             else if (term.groupCredits < price) text = $"You don't have enough credits. Hay costs ${price}, and you have ${term.groupCredits}.";
             else
             {
