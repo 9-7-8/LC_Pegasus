@@ -63,6 +63,7 @@ namespace PegasusMod
             Stand(p, spot + Vector3.right * 14f); // out of the way: a carrot feeds the nearest pegasus, and the wild ones are tested at spot
             yield return WildPart(me, spot);
             yield return WhistlePart(p, me, spot);
+            yield return FlyBackPart(p, me, spot);
             yield return FallPart(p, me, spot);
             yield return StormPart(p, me, spot);
             yield return DeathPart(p, me, spot);

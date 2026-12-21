@@ -57,6 +57,13 @@ namespace PegasusMod
 
         internal static void Stop() { leg = Leg.Off; who = null; }
 
+#if DEBUG
+        /// <summary>For the self-test: as if the rider had pressed the key. True if it started.</summary>
+        internal static bool BeginForTest(PlayerControllerB me, Pegasus p) { if (!Active) Begin(me, p); return Active; }
+        /// <summary>For the self-test: the spot beside the lever it walks to.</summary>
+        internal static Vector3 Inside => inside;
+#endif
+
         static Vector3? Floor(Vector3 at, float range) =>
             Physics.Raycast(at + Vector3.up * 1.5f, Vector3.down, out var hit, range, StartOfRound.Instance.collidersAndRoomMaskAndDefault, QueryTriggerInteraction.Ignore) ? hit.point : (Vector3?)null;
 
