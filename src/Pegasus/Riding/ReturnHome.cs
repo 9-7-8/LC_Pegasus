@@ -88,13 +88,17 @@ namespace PegasusMod
 
         /// <summary>Where it is against the doorway, for the log and the self-test.</summary>
         static string Where(Vector3 pos) =>
-            $"{Flat(pos, approach):0.0} m from the hover point, {Vector3.Dot(Vector3.ProjectOnPlane(pos - door, Vector3.up), axis):0.00} m out from the doorway, {pos.y - (hoverY - Hover):0.00} m above the ship's floor";
+            $"{Flat(pos, approach):0.0} m from the hover point, {Vector3.Dot(Vector3.ProjectOnPlane(pos - door, Vector3.up), axis):0.00} m out from the doorway, {pos.y - (hoverY - Hover):0.00} m above the ship's floor" + (who != null ? $", rider ducking {who.Duck:0.00} m" : "");
 
 #if DEBUG
         /// <summary>For the self-test: as if the rider had pressed the key. True if it started.</summary>
         internal static bool BeginForTest(PlayerControllerB me, Pegasus p) { if (!Active) Begin(me, p); return Active; }
         /// <summary>For the self-test: the spot beside the lever it walks to.</summary>
         internal static Vector3 Inside => inside;
+        /// <summary>For the self-test: the doorway (at gliding height), the way out of it, and the ship's floor there.</summary>
+        internal static Vector3 Door => door;
+        internal static Vector3 Axis => axis;
+        internal static float ShipFloor => hoverY - Hover;
         /// <summary>For the self-test: which part of the route it's on, for how long, and where it is against the doorway.</summary>
         internal static string Stage => who == null ? leg.ToString() : $"{leg} for {Time.time - legAt:0.0} s, {Where(who.transform.position)}";
 #endif
@@ -127,9 +131,10 @@ namespace PegasusMod
                 if (!at.HasValue || !Pegasus.InShip(at.Value)) continue;
                 var spot = at.Value;
                 float yaw = Heading(spot + axis, spot);
-                bool body = Physics.CheckCapsule(spot + Vector3.up * (Pegasus.Radius + Pegasus.StepUp), spot + Vector3.up * (Pegasus.TallRidden - Pegasus.Radius), Pegasus.Radius * 0.9f, solid, QueryTriggerInteraction.Ignore);
+                float tall = Pegasus.TallRidden - Pegasus.DuckFor(spot, Vector3.zero); // its rider ducks if the ship's low there
+                bool body = Physics.CheckCapsule(spot + Vector3.up * (Pegasus.Radius + Pegasus.StepUp), spot + Vector3.up * (tall - Pegasus.Radius), Pegasus.Radius * 0.9f, solid, QueryTriggerInteraction.Ignore);
                 if (body || Pegasus.Ends.Any(e => Pegasus.Into(spot, yaw, e) > 0.02f)) continue;
-                p.Place(spot); p.Vel = Vector3.zero; p.Air = false; p.Turn(yaw);
+                p.DuckNow(spot); p.Place(spot); p.Vel = Vector3.zero; p.Air = false; p.Turn(yaw);
                 Plugin.Log.LogInfo($"Fly back: hopped in through the doorway to {spot}");
                 Hops++;
                 return true;

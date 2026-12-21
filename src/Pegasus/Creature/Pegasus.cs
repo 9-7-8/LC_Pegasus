@@ -82,7 +82,7 @@ namespace PegasusMod
         internal bool InShipNow => InShip(transform.position);
 
         /// <summary>Where the rider's feet go: behind the wings, so its neck doesn't fill their view.</summary>
-        internal Vector3 SeatAt => transform.position + Vector3.up * Seat - transform.forward * SeatBack;
+        internal Vector3 SeatAt => transform.position + Vector3.up * (Seat - DuckDown) - transform.forward * SeatBack;
 
         // ---------------- starting and ending ----------------
         void Awake()
@@ -164,6 +164,7 @@ namespace PegasusMod
                 return;
             }
 
+            DuckStep(dt);
             if (Mine)
             {
                 if (Rider >= 0) { if (Break != Breaking.No) Wild.Steer(this, dt); else Riding.Steer(this, dt); }

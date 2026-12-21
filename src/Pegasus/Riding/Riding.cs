@@ -205,12 +205,16 @@ namespace PegasusMod
                 // Nearly straight behind them, it keeps to the side it's already on, so they don't flick from side to side
                 float to = Mathf.Abs(look) > 150f && Mathf.Abs(t.Twist) > 1f ? MostTwist * Mathf.Sign(t.Twist) : Mathf.Clamp(look, -MostTwist, MostTwist);
                 t.Twist = Mathf.Lerp(t.Twist, to, 1f - Mathf.Exp(-8f * Time.deltaTime));
+                // Ducking (0.6.17): they lean forwards from the hips until their head is down by the part of the duck that isn't sinking onto its back
+                var side = Vector3.Cross(Vector3.up, ahead);
+                float lean = LeanFor(p.DuckLeanDrop, Length(t));
                 for (int i = 0; i < t.Up.Length; i++)
                 {
                     var b = t.Up[i];
                     if (!b.localRotation.Equals(t.Set[i])) t.Was[i] = b.localRotation; // the animation has moved it
                     b.localRotation = t.Was[i];
                     b.rotation = Quaternion.AngleAxis(t.Twist / t.Up.Length, Vector3.up) * b.rotation;
+                    if (lean > 0.01f) b.rotation = Quaternion.AngleAxis(lean / t.Up.Length, side) * b.rotation;
                     t.Set[i] = b.localRotation;
                 }
             }
@@ -220,6 +224,28 @@ namespace PegasusMod
                 Point(l[side * 3], l[side * 3 + 1], outwards * 0.62f + p.Back.forward * 0.62f - p.Back.up * 0.48f);
                 Point(l[side * 3 + 1], l[side * 3 + 2], outwards * 0.06f - p.Back.forward * 0.28f - p.Back.up);
             }
+        }
+
+        /// <summary>From their hips to the top of their head (m), measured on their own model.</summary>
+        static float Length(Torso t) => t.Up.Length == 0 ? 1f : Vector3.Distance(t.Hips.position, t.Up[t.Up.Length - 1].position) + 0.25f;
+
+        /// <summary>How far to lean forwards (degrees) to bring the top of their head down by this much.</summary>
+        internal static float LeanFor(float drop, float length) =>
+            drop <= 0.001f || length <= 0.01f ? 0f : Mathf.Min(Mathf.Acos(Mathf.Clamp(1f - drop / length, -1f, 1f)) * Mathf.Rad2Deg, Pegasus.DuckLean);
+
+        // The rider's own view ducks with them: their camera goes down by the part of the duck that's leaning forwards
+        // (sinking onto its back already moves it). It's put back as soon as they sit up or get off.
+        static Vector3 camWas, camSet; static bool camMoved;
+        static void DuckView(PlayerControllerB player, float drop)
+        {
+            var c = player.cameraContainerTransform;
+            if (c == null) return;
+            if (camMoved && c.localPosition == camSet) c.localPosition = camWas; // nothing else has moved it since: undo ours
+            camMoved = false;
+            if (drop <= 0.001f) return;
+            camWas = c.localPosition;
+            c.position += Vector3.down * drop;
+            camSet = c.localPosition; camMoved = true;
         }
 
         /// <summary>Turns this bone so that the next one is this way from it.</summary>
@@ -291,9 +317,11 @@ namespace PegasusMod
             [HarmonyPostfix, HarmonyPatch("LateUpdate")]
             static void SitDown(PlayerControllerB __instance)
             {
-                if (Pegasus.All.Count == 0) return;
+                if (Pegasus.All.Count == 0) { if (camMoved && Me(__instance)) DuckView(__instance, 0f); return; }
                 var p = Pegasus.RiddenBy(__instance);
-                if (p != null && !__instance.isPlayerDead && __instance.inAnimationWithEnemy == null) Sit(__instance, p);
+                bool on = p != null && !__instance.isPlayerDead && __instance.inAnimationWithEnemy == null;
+                if (on) Sit(__instance, p);
+                if (Me(__instance) && (on || camMoved)) DuckView(__instance, on ? p.DuckLeanDrop : 0f);
             }
 
             [HarmonyPrefix, HarmonyPatch("Jump_performed")]

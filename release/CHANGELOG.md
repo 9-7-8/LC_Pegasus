@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.17
+- Riders duck at the ship. Sitting up, a rider's head is about a metre above the pegasus's own and hit the top of the door frame, so flying back (H) still stopped at the doorway. Now, near the ship, the rider leans forwards along its neck and sinks onto its back whenever something low is above or just ahead (measured from the ship itself), by as much as is needed plus 10 cm, and sits up again once there's room. Their view goes down with them, and everyone sees them duck. It works riding in by hand too. The hop through the doorway is still there if anything else stops it.
+
 ## 0.6.16
 - Flying back to the ship (H) finishes the trip. In 0.6.14 it could circle in front of the door without ever lining up, or stop with its head against the door frame. Now it settles in front of the door wherever it ends up close enough (and moves on after a few seconds whatever happens), glides in lower, at the height its head has when it walks in, and if the door frame still stops it, it hops the last step onto the ship's floor and walks in.
 

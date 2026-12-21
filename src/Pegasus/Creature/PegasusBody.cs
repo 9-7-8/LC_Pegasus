@@ -27,7 +27,7 @@ namespace PegasusMod
             Air = true; sinceTakeOff = 0f; Vel.y = up;
         }
 
-        float Height => Rider >= 0 ? TallRidden : Tall;
+        float Height => Rider >= 0 ? TallRidden - Duck : Tall; // a ducking rider takes less room (0.6.17)
 
         /// <summary>The ground under it: from this far above its feet to this far below.</summary>
         internal static bool Ground(Vector3 at, float above, float below, out RaycastHit hit) =>

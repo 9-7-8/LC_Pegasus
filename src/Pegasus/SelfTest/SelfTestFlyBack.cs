@@ -9,7 +9,8 @@ namespace PegasusMod
 {
     /// <summary>The fly back key (0.6.12, ReturnHome): from about 80 m out on open ground, and again from behind a hill or rock
     /// if the moon has one, it has to end in the ship beside the lever, never in a wall, within 90 s. A move key takes the
-    /// reins back, and it won't start inside the facility or in orbit. Part of --pegasus-features.</summary>
+    /// reins back, and it won't start inside the facility or in orbit. Its rider ducks under the top of the doorway, flying back
+    /// and walking in by hand, and sits up again inside (0.6.17). Part of --pegasus-features.</summary>
     internal static partial class SelfTest
     {
         const float FlyBackOut = 80f, FlyBackTime = 90f, FlyBackNear = 1.5f, FlyBackWall = 0.08f;
@@ -53,6 +54,7 @@ namespace PegasusMod
             if (open.HasValue) yield return FlyBackFrom(p, me, open.Value, "open ground");
             if (hidden.HasValue) yield return FlyBackFrom(p, me, hidden.Value, "behind a hill or rock");
             else Note("fly back: this moon has no spot about 80 m out with the ship hidden behind a hill or rock; that run is skipped");
+            yield return WalkInPart(p, me, open ?? spot);
 
             // a move key takes the reins back
             var from = open ?? spot;
@@ -100,11 +102,13 @@ namespace PegasusMod
             Check($"fly back ({where}): it starts", () => started ? null : "it didn't");
             if (!started) { yield return Dismount(p, me); yield break; }
             var inside = ReturnHome.Inside;
-            float t0 = Time.time, deepest = -99f, far = Flat(p.transform.position - inside);
+            float t0 = Time.time, deepest = -99f, far = Flat(p.transform.position - inside), ducked = 0f; int viewIn = 0;
             while (ReturnHome.Active && Time.time - t0 < FlyBackTime)
             {
                 yield return new WaitForEndOfFrame();
                 deepest = Mathf.Max(deepest, Pegasus.Ends.Max(e => Pegasus.Into(p.transform.position, p.Yaw, e)));
+                ducked = Mathf.Max(ducked, p.Duck);
+                if (ViewInWall(me)) viewIn++;
             }
             float took = Time.time - t0, off = Flat(p.transform.position - inside);
             bool timedOut = ReturnHome.Active;
@@ -114,6 +118,60 @@ namespace PegasusMod
             Check($"fly back ({where}): it ends in the ship within {FlyBackNear} m of the spot beside the lever, within {FlyBackTime:0} s", () =>
                 timedOut ? $"still going after {FlyBackTime:0} s, {off:0.0} m away" : !p.InShipNow ? $"it stopped outside the ship, {off:0.0} m away" : off > FlyBackNear ? $"{off:0.00} m away" : null);
             Check($"fly back ({where}): it's never inside a wall on the way", () => deepest > FlyBackWall ? $"{deepest:0.00} m in" : null);
+            DuckChecks($"fly back ({where})", p, ducked, viewIn);
+            yield return Dismount(p, me);
+        }
+
+        // ---------------- the rider ducks (0.6.17)
+        /// <summary>Whether the rider's view (their camera) is inside a wall or anything else solid.</summary>
+        static bool ViewInWall(PlayerControllerB me) =>
+            me.gameplayCamera != null && Physics.CheckSphere(me.gameplayCamera.transform.position, 0.08f, StartOfRound.Instance.collidersAndRoomMaskAndDefault, QueryTriggerInteraction.Ignore);
+
+        /// <summary>The checks for ducking through the doorway: they ducked, their view never went into anything, and at the end
+        /// they're sitting up as far as the room there lets them.</summary>
+        static void DuckChecks(string what, Pegasus p, float ducked, int viewIn)
+        {
+            float room = Pegasus.Tall + Pegasus.RoomAbove(p.transform.position), need = Pegasus.DuckFor(p.transform.position, Vector3.zero);
+            Note($"{what}: the rider ducked {ducked:0.00} m at most; at the end ducking {p.Duck:0.00} m, with {room:0.00} m of room above its hooves there");
+            Check($"{what}: the rider ducks under the top of the doorway", () => ducked > 0.05f ? null : "they never ducked");
+            Check($"{what}: the rider's view is never inside a wall", () => viewIn == 0 ? null : $"it was for {viewIn} frames");
+            Check($"{what}: the rider sits up again inside, as far as there's room", () => p.Duck <= need + 0.05f ? null : $"still ducking {p.Duck:0.00} m where {need:0.00} m is enough");
+        }
+
+        /// <summary>Riding it in through the doorway by hand, at a walk, from 5 m out on the ground.</summary>
+        static IEnumerator WalkInPart(Pegasus p, PlayerControllerB me, Vector3 from)
+        {
+            Stand(p, from); GoOutdoors(me, Beside(p, 2f));
+            yield return Mount(p, me);
+            bool began = ReturnHome.BeginForTest(me, p);
+            var door = ReturnHome.Door; var axis = ReturnHome.Axis; float floor = ReturnHome.ShipFloor;
+            ReturnHome.Stop();
+            if (!began) { Note("walk in by hand: skipped (couldn't find the doorway)"); yield return Dismount(p, me); yield break; }
+            var start = Pegasus.Ground(new Vector3(door.x, floor, door.z) + axis * 5f, 1f, 2f, out var g) ? g.point : (Vector3?)null;
+            if (!start.HasValue || start.Value.y < floor - Pegasus.StepUp + 0.05f)
+            {
+                Note($"walk in by hand: skipped (the ground 5 m out from the doorway is {(start.HasValue ? $"{floor - start.Value.y:0.00} m below the ship's floor, too low to walk up" : "missing")})");
+                yield return Dismount(p, me); yield break;
+            }
+            p.Place(start.Value); p.Vel = Vector3.zero; p.Air = false;
+            float yaw = Mathf.Atan2(-axis.x, -axis.z) * Mathf.Rad2Deg;
+            p.Turn(yaw);
+            keys = new Riding.Keys { Move = new Vector2(0f, 1f), Look = yaw };
+            float t0 = Time.time, ducked = 0f, deepest = 0f; int viewIn = 0;
+            while (Time.time - t0 < 12f && !(p.InShipNow && Vector3.Dot(Vector3.ProjectOnPlane(p.transform.position - door, Vector3.up), axis) < -1.5f))
+            {
+                yield return new WaitForEndOfFrame();
+                ducked = Mathf.Max(ducked, p.Duck);
+                deepest = Mathf.Max(deepest, Pegasus.Ends.Max(e => Pegasus.Into(p.transform.position, p.Yaw, e)));
+                if (ViewInWall(me)) viewIn++;
+            }
+            keys = new Riding.Keys { Look = yaw };
+            yield return Wait(1f);
+            float along = Vector3.Dot(Vector3.ProjectOnPlane(p.transform.position - door, Vector3.up), axis);
+            Note($"walk in by hand: ended {along:0.00} m out from the doorway (less than 0 is inside) at {p.transform.position:F1} after {Time.time - t0:0.0} s");
+            Check("walk in by hand: it gets into the ship through the doorway", () => p.InShipNow && along < -1f ? null : $"it stopped {along:0.00} m out from the doorway");
+            Check("walk in by hand: it's never inside a wall on the way", () => deepest > FlyBackWall ? $"{deepest:0.00} m in" : null);
+            DuckChecks("walk in by hand", p, ducked, viewIn);
             yield return Dismount(p, me);
         }
 
