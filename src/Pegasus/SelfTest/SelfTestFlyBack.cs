@@ -55,6 +55,8 @@ namespace PegasusMod
             if (hidden.HasValue) yield return FlyBackFrom(p, me, hidden.Value, "behind a hill or rock");
             else Note("fly back: this moon has no spot about 80 m out with the ship hidden behind a hill or rock; that run is skipped");
             yield return WalkInPart(p, me, open ?? spot);
+            yield return UnderBarPart(p, me, open ?? spot, Pegasus.Tall + 0.5f, true);
+            yield return UnderBarPart(p, me, open ?? spot, Pegasus.Tall - 0.3f, false);
 
             // a move key takes the reins back
             var from = open ?? spot;
@@ -136,6 +138,45 @@ namespace PegasusMod
             Check($"{what}: the rider ducks under the top of the doorway", () => ducked > 0.05f ? null : "they never ducked");
             Check($"{what}: the rider's view is never inside a wall", () => viewIn == 0 ? null : $"it was for {viewIn} frames");
             Check($"{what}: the rider sits up again inside, as far as there's room", () => p.Duck <= need + 0.05f ? null : $"still ducking {p.Duck:0.00} m where {need:0.00} m is enough");
+        }
+
+        /// <summary>Away from the ship (0.6.18): a bar across its way, this high above the ground, 5 m ahead on open ground. Above
+        /// its own height ("fits"), the rider ducks under it and they walk on; lower, it can't squeeze under at all.</summary>
+        static IEnumerator UnderBarPart(Pegasus p, PlayerControllerB me, Vector3 from, float high, bool fits)
+        {
+            string what = fits ? $"a bar {high:0.0} m up (above its own height)" : $"a bar {high:0.0} m up (lower than its own body)";
+            Stand(p, from); GoOutdoors(me, Beside(p, 2f));
+            yield return Mount(p, me);
+            var start = p.transform.position; float yaw = p.Yaw;
+            var fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+            var bar = new GameObject("Pegasus selftest bar") { layer = 0 };
+            bar.transform.position = start + fwd * 5f + Vector3.up * (high + 0.15f);
+            bar.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            bar.AddComponent<BoxCollider>().size = new Vector3(8f, 0.3f, 0.4f);
+            Physics.SyncTransforms();
+            keys = new Riding.Keys { Move = new Vector2(0f, 1f), Look = yaw };
+            float t0 = Time.time, ducked = 0f, deepest = 0f, most = 0f; int viewIn = 0;
+            while (Time.time - t0 < 8f && most < 9f)
+            {
+                yield return new WaitForEndOfFrame();
+                most = Mathf.Max(most, Vector3.Dot(p.transform.position - start, fwd));
+                ducked = Mathf.Max(ducked, p.Duck);
+                deepest = Mathf.Max(deepest, Pegasus.Ends.Max(e => Pegasus.Into(p.transform.position, p.Yaw, e)));
+                if (ViewInWall(me)) viewIn++;
+            }
+            keys = new Riding.Keys { Look = yaw };
+            Object.Destroy(bar);
+            Note($"under {what}: went {most:0.0} m (the bar is 5 m ahead); the rider ducked {ducked:0.00} m at most");
+            if (fits)
+            {
+                Check($"under {what}: it walks on under it", () => most >= 7f ? null : $"it stopped {most:0.0} m along");
+                Check($"under {what}: the rider ducks", () => ducked > 0.3f ? null : $"only {ducked:0.00} m");
+                Check($"under {what}: the rider's view is never inside it", () => viewIn == 0 ? null : $"it was for {viewIn} frames");
+            }
+            else Check($"under {what}: it can't squeeze under", () => most < 5f - Pegasus.Radius + 0.1f ? null : $"it got {most:0.0} m along");
+            Check($"under {what}: it's never inside anything", () => deepest > FlyBackWall ? $"{deepest:0.00} m in" : null);
+            yield return Wait(0.3f);
+            yield return Dismount(p, me);
         }
 
         /// <summary>Riding it in through the doorway by hand, at a walk, from 5 m out on the ground.</summary>
