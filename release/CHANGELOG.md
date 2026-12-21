@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.16
+- Flying back to the ship (H) finishes the trip. In 0.6.14 it could circle in front of the door without ever lining up, or stop with its head against the door frame. Now it settles in front of the door wherever it ends up close enough (and moves on after a few seconds whatever happens), glides in lower, at the height its head has when it walks in, and if the door frame still stops it, it hops the last step onto the ship's floor and walks in.
+
 ## 0.6.15
 - Twice the hay for the same price: a purchase now fills the haynet with enough to feed two empty pegasi completely (before, one). Hay already in a net keeps its amount, and the net shows how full it is out of the new, bigger fill. A wild pegasus's one meal is the same amount as before (now an eighth of a full net).
 

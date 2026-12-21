@@ -95,6 +95,7 @@ namespace PegasusMod
             Stand(p, from); GoOutdoors(me, Beside(p, 2f));
             yield return Mount(p, me);
             p.Stamina = 1f;
+            int hops = ReturnHome.Hops;
             bool started = ReturnHome.BeginForTest(me, p);
             Check($"fly back ({where}): it starts", () => started ? null : "it didn't");
             if (!started) { yield return Dismount(p, me); yield break; }
@@ -109,7 +110,7 @@ namespace PegasusMod
             bool timedOut = ReturnHome.Active;
             string stage = ReturnHome.Stage;
             ReturnHome.Stop();
-            Note($"fly back ({where}): {far:0} m from the spot beside the lever; took {took:0.0} s; ended {off:0.00} m from it at {p.transform.position:F1}; in the ship: {p.InShipNow}; at most {deepest:0.00} m into a wall; route stage at the end: {(timedOut ? stage : "done or gave up")}");
+            Note($"fly back ({where}): {far:0} m from the spot beside the lever; took {took:0.0} s; ended {off:0.00} m from it at {p.transform.position:F1}; in the ship: {p.InShipNow}; at most {deepest:0.00} m into a wall; route stage at the end: {(timedOut ? stage : "done or gave up (see the Fly back lines in the log)")}; {(ReturnHome.Hops > hops ? "it hopped the last step in through the doorway" : "it glided in without hopping")}");
             Check($"fly back ({where}): it ends in the ship within {FlyBackNear} m of the spot beside the lever, within {FlyBackTime:0} s", () =>
                 timedOut ? $"still going after {FlyBackTime:0} s, {off:0.0} m away" : !p.InShipNow ? $"it stopped outside the ship, {off:0.0} m away" : off > FlyBackNear ? $"{off:0.00} m away" : null);
             Check($"fly back ({where}): it's never inside a wall on the way", () => deepest > FlyBackWall ? $"{deepest:0.00} m in" : null);
