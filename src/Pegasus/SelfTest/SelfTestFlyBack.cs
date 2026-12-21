@@ -1,7 +1,9 @@
+using System;
 using System.Collections;
 using System.Linq;
 using GameNetcodeStuff;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace PegasusMod
 {
@@ -11,6 +13,37 @@ namespace PegasusMod
     internal static partial class SelfTest
     {
         const float FlyBackOut = 80f, FlyBackTime = 90f, FlyBackNear = 1.5f, FlyBackWall = 0.08f;
+        static bool FlyBack => HasFlag("--pegasus-flyback");
+
+        /// <summary>--pegasus-flyback (tools/selftest.sh plain flyback): only these checks, on the features test's moon.</summary>
+        static IEnumerator FlyBackRun()
+        {
+            var sor = StartOfRound.Instance; var me = sor.localPlayerController;
+            int moon = Array.FindIndex(sor.levels, l => l.sceneName == "Level2Assurance");
+            if (moon < 0) moon = Array.FindIndex(sor.levels, l => l.sceneName == "Level1Experimentation");
+            sor.levels[moon].currentWeather = LevelWeatherType.None;
+            if (sor.currentLevelID != moon) { sor.ChangeLevelServerRpc(moon, Object.FindObjectOfType<Terminal>().groupCredits); yield return new WaitForSecondsRealtime(12f); }
+            sor.StartGameServerRpc();
+            yield return Until(() => sor.shipHasLanded, 150f);
+            yield return Wait(5f);
+            Check("fly back: land", () => sor.shipHasLanded ? null : "didn't land");
+            if (failed > 0) yield break;
+            foreach (var e in Object.FindObjectsOfType<EnemyAI>()) if (e.IsSpawned) e.NetworkObject.Despawn(true);
+            RoundManager.Instance.currentLevel.maxOutsideEnemyPowerCount = 0; RoundManager.Instance.currentLevel.maxDaytimeEnemyPowerCount = 0;
+            var spot = OpenSpot();
+            GoOutdoors(me, spot);
+            yield return Wait(1f);
+            var d0 = Store.New();
+            Figurine.Make(d0, me.transform.position + me.transform.forward * 1.2f + Vector3.up * 0.3f, 0f, sor.propsContainer, false, false, false);
+            int id = d0.Id;
+            yield return Until(() => Pegasus.All.Any(x => x.Data?.Id == id), 15f);
+            var p = Pegasus.All.FirstOrDefault(x => x.Data?.Id == id);
+            Check("fly back: a pegasus to test with", () => p != null ? null : "none");
+            if (p == null) yield break;
+            p.Mind.ReturnAt = Time.time + 5000f;
+            yield return FlyBackPart(p, me, spot);
+            Check("no Pegasus errors in the log", () => errors.Count == 0 ? null : string.Join(" || ", errors));
+        }
 
         static IEnumerator FlyBackPart(Pegasus p, PlayerControllerB me, Vector3 spot)
         {
@@ -74,8 +107,9 @@ namespace PegasusMod
             }
             float took = Time.time - t0, off = Flat(p.transform.position - inside);
             bool timedOut = ReturnHome.Active;
+            string stage = ReturnHome.Stage;
             ReturnHome.Stop();
-            Note($"fly back ({where}): {far:0} m from the spot beside the lever; took {took:0.0} s; ended {off:0.00} m from it at {p.transform.position:F1}; in the ship: {p.InShipNow}; at most {deepest:0.00} m into a wall");
+            Note($"fly back ({where}): {far:0} m from the spot beside the lever; took {took:0.0} s; ended {off:0.00} m from it at {p.transform.position:F1}; in the ship: {p.InShipNow}; at most {deepest:0.00} m into a wall; route stage at the end: {(timedOut ? stage : "done or gave up")}");
             Check($"fly back ({where}): it ends in the ship within {FlyBackNear} m of the spot beside the lever, within {FlyBackTime:0} s", () =>
                 timedOut ? $"still going after {FlyBackTime:0} s, {off:0.0} m away" : !p.InShipNow ? $"it stopped outside the ship, {off:0.0} m away" : off > FlyBackNear ? $"{off:0.00} m away" : null);
             Check($"fly back ({where}): it's never inside a wall on the way", () => deepest > FlyBackWall ? $"{deepest:0.00} m in" : null);

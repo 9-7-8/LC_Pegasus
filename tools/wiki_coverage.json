@@ -75,7 +75,8 @@
     "The ship isn't down": "Riding-and-Flying.md",
     "You take the reins again": "Riding-and-Flying.md",
     "You're already in the ship": "Riding-and-Flying.md",
-    "Your pegasus can't find a way back from here": "Riding-and-Flying.md"
+    "Your pegasus can't find a way back from here": "Riding-and-Flying.md",
+    "Your pegasus is catching its breath": "Riding-and-Flying.md"
   },
   "prompts": {
     "Ride : [E]": "Problems-and-Fixes.md",
@@ -114,7 +115,7 @@
     "Couldn't load the haynet: *": "Problems-and-Fixes.md",
     "Couldn't save the haynet: *": "Problems-and-Fixes.md",
     "Couldn't give Pegasus its Store Sections section: ": "Problems-and-Fixes.md",
-    "Fly back: no shipDoorNode or lever": "Problems-and-Fixes.md"
+    "Fly back: no shipDoorNode, lever or shipInnerRoomBounds": "Problems-and-Fixes.md"
   },
   "items": {
     "Carrot": "Item-Carrot.md",

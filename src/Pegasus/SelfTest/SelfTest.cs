@@ -246,6 +246,7 @@ namespace PegasusMod
             if (Hazards) { yield return HazardRun(); yield break; }
             if (Cave) { yield return CaveRun(); yield break; }
             if (Features) { yield return FeaturesRun(); yield break; }
+            if (FlyBack) { yield return FlyBackRun(); yield break; }
             Check("the old jar can't be bought, but is still in the game's item list so old saves load right", () =>
             {
                 var t = Object.FindObjectOfType<Terminal>();

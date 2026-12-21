@@ -46,7 +46,7 @@ These are in `BepInEx/LogOutput.log`.
 | "Couldn't save the pegasi" | Changes to your pegasi may not be in the save |
 | "Couldn't load the haynet" or "Couldn't save the haynet" | The haynet may be missing, or lose its hay, until hay is bought again. Nothing else is lost |
 | "Couldn't give Pegasus its Store Sections section" | With Store Sections installed, Pegasus's goods may show in the store's general list instead of their own section. They can still be bought |
-| "Fly back: no shipDoorNode or lever" | A mod has changed the ship so the fly-back key can't find its door or lever. Fly back by hand |
+| "Fly back: no shipDoorNode, lever or shipInnerRoomBounds" | A mod has changed the ship so the fly-back key can't find its door or lever. Fly back by hand |
 | "There's nowhere in the ship to unload the saddlebags" | The mod couldn't find a clear place on the ship's floor, so nothing was unloaded. Move some items, or take them out of the bags with the other key. A mod that changes the ship could cause this |
 | "Couldn't read a message" | Players' versions may not match |
 | "Company R&D isn't installed, so taming is free and saddlebags are sold in the store. Set [Company R&D] TamingUnlockedBy to Free and SaddlebagSoldBy to Store to stop this message." | The two Company R&D settings are on, but Company R&D isn't there, so they do nothing |

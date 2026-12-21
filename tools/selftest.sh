@@ -37,6 +37,7 @@ else
   [ "$2" = "hazards" ] && EXTRA="--pegasus-hazards"     # plain hazards: staying out of water and deadly places, on three moons
   [ "$2" = "depart" ] && EXTRA="--pegasus-depart"   # plain depart: really leaving with FigurinesWhenLeaving on, then being fired
   [ "$2" = "probe" ] && EXTRA="--pegasus-probe"     # plain probe: measures the inside of the ship
+  [ "$2" = "flyback" ] && EXTRA="--pegasus-flyback" # plain flyback: only the fly back key checks (open ground, behind a hill, cancel, facility, orbit)
   [ "$2" = "cave" ] && EXTRA="--pegasus-cave"       # plain cave: Crystallum (needs it in the profile: PEG_PROFILE=MP-PegasusCore)
 fi
 PRELOADER="$(cygpath -w "$BASE/BepInEx/core/BepInEx.Preloader.dll")"

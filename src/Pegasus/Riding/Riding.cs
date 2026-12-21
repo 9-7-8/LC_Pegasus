@@ -12,7 +12,7 @@ namespace PegasusMod
     /// kept on the pegasus's back.</summary>
     internal static class Riding
     {
-        internal struct Keys { public Vector2 Move; public bool Up, Down; public float Look; }
+        internal struct Keys { public Vector2 Move; public bool Up, Down; public float Look, Climb; } // Climb: 0 = full rise/sink speed, else a share of it (the fly back autopilot)
 #if DEBUG
         internal static System.Func<Keys> Pretend; // the self-test's keys
 #endif
@@ -71,7 +71,7 @@ namespace PegasusMod
             if (p.Air)
             {
                 if (down) want.y = -4f;             // too tired, hungry or hurt: it glides down, and can still be steered
-                else if (k.Up != k.Down) want.y = (k.Up ? 1f : -1f) * top * c.Climb.Value;
+                else if (k.Up != k.Down) want.y = (k.Up ? 1f : -1f) * top * c.Climb.Value * (k.Climb > 0f ? Mathf.Clamp01(k.Climb) : 1f);
             }
             else if (k.Up && !down && p.Stamina > 0.1f) p.TakeOff(4f);
             p.Drive(want, faster, slower, dt);
