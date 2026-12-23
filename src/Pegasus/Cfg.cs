@@ -10,10 +10,11 @@ namespace PegasusMod
     /// carry over from Pegasus in a Jar). LethalConfig shows them too.</summary>
     internal class Cfg
     {
-        public readonly ConfigEntry<int> BagPrice, CarrotPrice, HayPrice, WildSafe, WildRisky, WildRiskiest, FlyBackPrice, FlyToDoorPrice;
+        public readonly ConfigEntry<int> BagPrice, CarrotPrice, HayPrice, WildSafe, WildRisky, WildRiskiest, FlyBackPrice, FlyToDoorPrice, SpeedUpgradePrice, HayUpgradePrice, HealthUpgradePrice;
         public readonly ConfigEntry<FlyAccess> FlyBack, FlyToDoor;
         public readonly ConfigEntry<TamingUnlock> Taming;
         public readonly ConfigEntry<BagSale> BagSale;
+        public readonly ConfigEntry<UpgradeSale> UpgradesFrom;
         public readonly ConfigEntry<bool> Figurines, CrewCanHurt, HaynetCallsWild, IdleAnimations;
         public readonly ConfigEntry<Key> BagKey, UnloadKey, WhistleKey, FlyBackKey, FlyToDoorKey;
         public readonly ConfigEntry<string> MoonCounts;
@@ -60,6 +61,12 @@ namespace PegasusMod
             const string D = "Company R&D";
             Taming = c.Bind(D, "TamingUnlockedBy", TamingUnlock.Free, "With Company R&D installed: CompanyRnD = nobody can tame a wild pegasus (ride it or feed it a carrot) until the crew has researched Pegasus taming; Free = anyone can tame from the start. Without Company R&D it's always free. The host's setting applies to everyone.");
             BagSale = c.Bind(D, "SaddlebagSoldBy", PegasusMod.BagSale.Store, "With Company R&D installed: CompanyRnD = saddlebags are a research project (after Pegasus taming), then each player buys them in CRD STORE and the game's store doesn't sell them; Store = the game's store sells them. Without Company R&D they're always in the store. The host's setting applies to everyone.");
+            UpgradesFrom = c.Bind(D, "UpgradesFrom", UpgradeSale.CompanyRnD, "The three pegasus upgrades (Swift wings, Strong back, Hardy heart). CompanyRnD (the default) = with Company R&D installed, each is its own research project, paid in scrap like Company R&D's other projects, and the store doesn't sell them; Store = they're bought in the terminal store for credits. Without Company R&D they're always in the store. The host's setting applies to everyone. Restart the game after changing it.");
+
+            const string U = "Upgrades";
+            SpeedUpgradePrice = c.Bind(U, "SwiftWingsPrice", 300, new ConfigDescription("What Swift wings costs in the terminal store (tame pegasi fly 25% faster), when the upgrades are sold in the store. Bought once for the whole crew, saved with the ship, lost when the crew is fired. The host's price applies.", new AcceptableValueRange<int>(0, 10000)));
+            HayUpgradePrice = c.Bind(U, "StrongBackPrice", 250, new ConfigDescription("What Strong back costs in the terminal store (tame pegasi eat a third less, and weight slows them half as much). The host's price applies.", new AcceptableValueRange<int>(0, 10000)));
+            HealthUpgradePrice = c.Bind(U, "HardyHeartPrice", 350, new ConfigDescription("What Hardy heart costs in the terminal store (tame pegasi have 50% more health: every hit takes a third less). The host's price applies.", new AcceptableValueRange<int>(0, 10000)));
 
             const string H = "Food and health";
             RidingHunger = F(H, "RidingHunger", 12f, 0f, 100f, "How much of its food it uses each minute while it's being ridden with no weight (%). It's twice as much at 200 lb, and keeps going up after that.");

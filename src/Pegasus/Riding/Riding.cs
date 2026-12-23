@@ -22,7 +22,7 @@ namespace PegasusMod
         internal static float RunSpeed(PlayerControllerB p) => (p != null ? p.movementSpeed : 4.6f) * 2.25f * Plugin.C.Speed.Value;
 
         /// <summary>The same, slowed by what they're carrying and what's in its bags (see Cargo.Extra). The game's carryWeight is 1 with nothing and 2 at 105 lb.</summary>
-        internal static float TopSpeed(PlayerControllerB p, float bags) => RunSpeed(p) / (1f + Plugin.C.WeightEffect.Value * (Mathf.Max(0f, p.carryWeight - 1f) + bags));
+        internal static float TopSpeed(PlayerControllerB p, float bags) => RunSpeed(p) / (1f + Plugin.C.WeightEffect.Value * Upgrades.Weight * (Mathf.Max(0f, p.carryWeight - 1f) + bags));
 
         internal static bool Busy(PlayerControllerB p) => p.isTypingChat || p.inTerminalMenu || p.quickMenuManager != null && p.quickMenuManager.isMenuOpen;
 
@@ -50,7 +50,7 @@ namespace PegasusMod
             var c = Plugin.C;
             var k = Read(player);
             if (ReturnHome.Active) k = ReturnHome.Keys(p, k);
-            float tack = Tack.Speed(p);
+            float tack = Tack.Speed(p) * (p.Air ? Upgrades.AirSpeed : 1f); // Swift wings (0.6.20): faster in the air only
             float top = TopSpeed(player, Cargo.Extra(p)) * tack, full = Mathf.Max(0.1f, RunSpeed(player) * tack);
             float faster = full / c.StartTime.Value, slower = full / (p.Air ? c.AirStop.Value : c.GroundStop.Value);
 

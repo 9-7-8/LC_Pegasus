@@ -21,7 +21,7 @@ namespace PegasusMod
             {
                 case "ask": if (p != null && p.Known) { SendInfoTo(p, who); SendHay(who); } break;
                 case "askjar": if (fig != null && fig.Peg > 0) { SendFigurine(fig, who); SendHay(who); } break;
-                case "askhay": SendHay(who); SendFly(who); break; // a player who has just joined: is the haynet up? And the fly settings (0.6.19)
+                case "askhay": SendHay(who); SendFly(who); SendUpgrades(who); break; // a player who has just joined: is the haynet up? And the fly settings (0.6.19) and upgrades (0.6.20)
                 case "ride":
                     if (p == null || player == null || !Riding.CanMount(player, p) || Vector3.Distance(player.transform.position, p.transform.position) > 8f) break;
                     if (p.Data.Wild && CrdResearch.TamingLocked) break; // 5hs: taming needs Company R&D research first
@@ -56,6 +56,7 @@ namespace PegasusMod
                     });
                     break;
                 case "hay": if (player != null) Haynet.Buy(); break;
+                case "upgbuy": if (player != null && m.Id < Upgrades.Count) Upgrades.Buy((Upgrades.Kind)(int)m.Id); break;
                 case "flybuy": if (player != null && m.Id <= 1) FlyUnlocks.Buy((FlyUnlocks.Trip)(int)m.Id); break;
                 case "off":
                     if (p != null && p.Rider >= 0 && player != null && p.RiderPlayer == player) { p.SetRider(-1); }

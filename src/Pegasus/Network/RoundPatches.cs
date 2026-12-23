@@ -11,7 +11,7 @@ namespace PegasusMod
         static void Early() { Area.Known = false; Pegasus.All.Clear(); if (Net.IsHost) Store.Load(); } // before the ship's items load
 
         [HarmonyPatch(typeof(StartOfRound), "Start"), HarmonyPostfix]
-        static void Begin() { Net.Init(); Figurine.Borrow(); FlyUnlocks.Make(); Haynet.Make(); } // FlyUnlocks first: the haynet asks the host, which answers both
+        static void Begin() { Net.Init(); Figurine.Borrow(); FlyUnlocks.Make(); Upgrades.Make(); Haynet.Make(); } // FlyUnlocks and Upgrades first: the haynet asks the host, which answers both
 
         [HarmonyPatch(typeof(StartOfRound), "OnShipLandedMiscEvents"), HarmonyPostfix]
         static void Landed() { Area.Work(); Hazard.Forget(); Wild.Landed(); }
@@ -33,6 +33,7 @@ namespace PegasusMod
         {
             Haynet.Fired(); // every game: the net stays up, its hay goes
             FlyUnlocks.Fired(); // every game: Ship homing and Main door homing go too
+            Upgrades.Fired(); // and the bought upgrades
             if (!Net.IsHost) return;
             // ones staying at the Company are Company R&D's to keep or lose (CompanyStay.FiredPatch)
             bool Goes(PegData d) => !Pegasus.All.Any(p => p != null && p.Data?.Id == d.Id) && !(CompanyStay.KeptWhenFired && (d.Stays || d.Kept));
@@ -62,6 +63,7 @@ namespace PegasusMod
             Store.Save();
             Haynet.Save();
             FlyUnlocks.Save();
+            Upgrades.Save();
         }
     }
 }

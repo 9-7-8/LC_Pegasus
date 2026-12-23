@@ -168,6 +168,7 @@ namespace PegasusMod
                 string add = "";
                 foreach (Trip t in new[] { Trip.Ship, Trip.Door })
                     if (ForSale(t)) add += $"\n* {Lines[(int)t]}  //  Price: ${Price(t)}";
+                add += Upgrades.StoreLines(); // the pegasus upgrades come after the homing lines (0.6.20)
                 // after hay's line, which Haynet puts straight after the item list
                 string hay = $"\n* {StoreSectionsSupport.HayLine}  //  Price: ${Plugin.C.HayPrice.Value}";
                 int at = modifiedDisplayText.IndexOf(items + hay, StringComparison.Ordinal);

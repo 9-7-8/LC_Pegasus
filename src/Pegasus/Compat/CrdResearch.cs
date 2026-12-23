@@ -30,8 +30,13 @@ namespace PegasusMod
             var c = Plugin.C;
             if (!Chainloader.PluginInfos.ContainsKey(Guid))
             {
-                if (c.Taming.Value == TamingUnlock.CompanyRnD || c.BagSale.Value == BagSale.CompanyRnD)
-                    Plugin.Log.LogWarning("Company R&D isn't installed, so taming is free and saddlebags are sold in the store. Set [Company R&D] TamingUnlockedBy to Free and SaddlebagSoldBy to Store to stop this message.");
+                // one warning for everything that falls back (the owner's rule for optional mods)
+                var falls = new System.Collections.Generic.List<string>();
+                if (c.Taming.Value == TamingUnlock.CompanyRnD) falls.Add("taming is free");
+                if (c.BagSale.Value == BagSale.CompanyRnD) falls.Add("saddlebags are sold in the store");
+                if (c.UpgradesFrom.Value == UpgradeSale.CompanyRnD) falls.Add("the pegasus upgrades (Swift wings, Strong back, Hardy heart) are sold in the store");
+                if (falls.Count > 0)
+                    Plugin.Log.LogWarning($"Company R&D isn't installed, so {string.Join(", and ", falls)}. Set [Company R&D] TamingUnlockedBy to Free, SaddlebagSoldBy to Store and UpgradesFrom to Store to stop this message.");
                 return;
             }
             try
@@ -49,6 +54,47 @@ namespace PegasusMod
                 Plugin.Log.LogInfo($"Company R&D: taming {(c.Taming.Value == TamingUnlock.CompanyRnD ? "is researched" : "is free")}, saddlebags {(c.BagSale.Value == BagSale.CompanyRnD ? "are researched and sold in CRD STORE" : "are sold in the store")} (the host's settings count)");
             }
             catch (Exception e) { isOn = researched = null; Plugin.Log.LogWarning("Couldn't add taming and saddlebags to Company R&D's research (taming is free, saddlebags are in the store): " + e.GetBaseException().Message); }
+            AddUpgrades();
+        }
+
+        static bool upgradesAdded;
+
+        /// <summary>The three pegasus upgrades (0.6.20, Upgrades), each its own one-step project for the whole crew, paid in
+        /// scrap at Company R&amp;D's bench like its other projects. What a project costs in scrap is Company R&amp;D's own
+        /// setting: its API has no way for another mod to set it. Always added; turned off when UpgradesFrom is Store.</summary>
+        static void AddUpgrades()
+        {
+            if (isOn == null) return;
+            var c = Plugin.C;
+            try
+            {
+                var api = TypeFinder.Find("CompanyRnD.Api");
+                var add = AccessTools.Method(api, "AddUnlock");
+                var section = AccessTools.Method(api, "SetSection");
+                var off = AccessTools.Method(api, "TurnOff");
+                string[][] tags = { new[] { "air", "floaty" }, new[] { "soft", "metal" }, new[] { "chemical", "soft" } };
+                for (int i = 0; i < Upgrades.Count; i++)
+                {
+                    string id = Upgrades.CrdIds[i];
+                    add.Invoke(null, new object[] { id, "Pegasus " + Upgrades.Names[i].ToLowerInvariant(), Upgrades.Effects[i], tags[i], null });
+                    section?.Invoke(null, new object[] { id, i == (int)Upgrades.Kind.Health ? "defense" : "gear" });
+                    off.Invoke(null, new object[] { id, c.UpgradesFrom.Value != UpgradeSale.CompanyRnD });
+                }
+                upgradesAdded = true;
+                Plugin.Log.LogInfo($"Company R&D: the pegasus upgrades {(c.UpgradesFrom.Value == UpgradeSale.CompanyRnD ? "are research projects" : "are sold in the store")} (the host's setting counts)");
+            }
+            catch (Exception e) { upgradesAdded = false; Plugin.Log.LogWarning("Couldn't add the pegasus upgrades to Company R&D's research (they're sold in the store): " + e.GetBaseException().Message); }
+        }
+
+        /// <summary>This upgrade is a Company R&amp;D project on this ship (the host's setting, as Company R&amp;D sends it).</summary>
+        internal static bool UpgradeOn(string id)
+        {
+            try { return upgradesAdded && isOn != null && isOn(id); } catch { return false; }
+        }
+
+        internal static bool Researched(string id)
+        {
+            try { return researched != null && researched(id); } catch { return false; }
         }
 
         /// <summary>Taming needs research the crew hasn't done yet (the host's setting).</summary>

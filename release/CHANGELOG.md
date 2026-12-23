@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.20
+- **New: three pegasus upgrades** for every tame pegasus on the ship, one step each:
+  - **Swift wings:** flies 25% faster in the air (walking is the same).
+  - **Strong back:** eats a third less, riding or not, and what it and its rider carry slows it half as much.
+  - **Hardy heart:** 50% more health: every hit, fall or lightning strike takes a third less.
+- **With Company R&D, they're research:** each is its own project (Pegasus swift wings, Pegasus strong back, Pegasus hardy heart), paid in scrap at the bench like Company R&D's other projects, and the store doesn't sell them. How much scrap they need is Company R&D's own setting.
+- **Without Company R&D, they're store purchases** in the Pegasus section, after the homing lines: type `swift wings` ($300), `strong back` ($250) or `hardy heart` ($350) at the terminal, with or without `buy`. Once bought, they work for the whole crew, are saved with the ship, and are lost when the crew is fired. Without Company R&D, one warning in the log says so.
+- New host settings: `[Company R&D] UpgradesFrom` (CompanyRnD by default, or Store to sell them for credits even with Company R&D; restart after changing it), and `[Upgrades] SwiftWingsPrice`, `StrongBackPrice`, `HardyHeartPrice` (also in LethalConfig, and changes reach everyone at once).
+
 ## 0.6.19
 - **New: fly to the main entrance.** While riding outdoors, press J (`FlyToMainEntranceKey`) and your pegasus flies you to the facility's main entrance by itself and lands on the ground just in front of the door. Any movement key, Jump, Sprint or J again takes the reins back; H switches to flying back to the ship (and J during a fly back switches the other way). At the Company, which has no entrance, it just says so.
 - **Both flights are now store purchases by default**, in the store's Pegasus section next to hay and saddlebags: type `ship homing` (fly back to the ship, H) or `main door homing` (fly to the main entrance, J) at the terminal, $200 each. Once bought, it works for the whole crew, is saved with the ship, and is lost when the crew is fired. New host settings `FlyBackToShip` and `FlyToMainEntrance` (StorePurchase, On or Off; also in LethalConfig, and changes reach everyone at once), with `FlyBackToShipPrice` and `FlyToMainEntrancePrice`. Set them to On for the old behaviour (fly back free from the start).
