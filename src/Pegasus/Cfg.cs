@@ -10,11 +10,12 @@ namespace PegasusMod
     /// carry over from Pegasus in a Jar). LethalConfig shows them too.</summary>
     internal class Cfg
     {
-        public readonly ConfigEntry<int> BagPrice, CarrotPrice, HayPrice, WildSafe, WildRisky, WildRiskiest;
+        public readonly ConfigEntry<int> BagPrice, CarrotPrice, HayPrice, WildSafe, WildRisky, WildRiskiest, FlyBackPrice, FlyToDoorPrice;
+        public readonly ConfigEntry<FlyAccess> FlyBack, FlyToDoor;
         public readonly ConfigEntry<TamingUnlock> Taming;
         public readonly ConfigEntry<BagSale> BagSale;
         public readonly ConfigEntry<bool> Figurines, CrewCanHurt, HaynetCallsWild, IdleAnimations;
-        public readonly ConfigEntry<Key> BagKey, UnloadKey, WhistleKey, FlyBackKey;
+        public readonly ConfigEntry<Key> BagKey, UnloadKey, WhistleKey, FlyBackKey, FlyToDoorKey;
         public readonly ConfigEntry<string> MoonCounts;
         public readonly ConfigEntry<float> RidingHunger, IdleHunger, Grazing, CarrotFood, Healing, LightningDamage, Volume;
         public readonly ConfigEntry<float> TameChance, TameBonus, ThrowMin, ThrowMax, ThrowDeath;
@@ -31,6 +32,11 @@ namespace PegasusMod
             Figurines = c.Bind(P, "FigurinesWhenLeaving", true, "When the ship takes off, every tame pegasus that isn't on board becomes a little figurine on the ship's floor, and wakes up again once the ship has landed. One inside the ship always does, with this on or off. With it off, any left outdoors are left behind for good. At the Company with Company R&D installed, one left outdoors stays there instead, and is fed while you're away.");
             WhistleKey = c.Bind(P, "WhistleKey", Key.K, "The key that whistles for your tame pegasi: every one that can hear you comes to you, and then stays there. Only outdoors or in the ship, not inside the facility. Each player can choose their own.");
             FlyBackKey = c.Bind(P, "FlyBackKey", Key.H, "While riding outdoors: the pegasus flies you back to the ship on its own, glides in through the door and walks to beside the lever. Press a move, rise or sink key (or this key again) to take the reins back. Each player can choose their own. None: no key.");
+            FlyBack = c.Bind(P, "FlyBackToShip", FlyAccess.StorePurchase, "Whether the fly back key works. On = always; Off = never; StorePurchase (the default) = only once the crew has bought Ship homing in the terminal store, in the Pegasus section with hay and saddlebags (saved with the ship, lost when the crew is fired). The host's setting applies to everyone.");
+            FlyBackPrice = c.Bind(P, "FlyBackToShipPrice", 200, new ConfigDescription("What Ship homing costs in the terminal store, with FlyBackToShip set to StorePurchase. The host's price applies.", new AcceptableValueRange<int>(0, 10000)));
+            FlyToDoorKey = c.Bind(P, "FlyToMainEntranceKey", Key.J, "While riding outdoors: the pegasus flies you to the facility's main entrance on its own and lands just in front of it. Press a move, rise or sink key (or this key again) to take the reins back. Not at the Company (it has no entrance). Each player can choose their own. None: no key.");
+            FlyToDoor = c.Bind(P, "FlyToMainEntrance", FlyAccess.StorePurchase, "Whether the fly to the main entrance key works. On = always; Off = never; StorePurchase (the default) = only once the crew has bought Main door homing in the terminal store, in the Pegasus section with hay and saddlebags (saved with the ship, lost when the crew is fired). The host's setting applies to everyone.");
+            FlyToDoorPrice = c.Bind(P, "FlyToMainEntrancePrice", 200, new ConfigDescription("What Main door homing costs in the terminal store, with FlyToMainEntrance set to StorePurchase. The host's price applies.", new AcceptableValueRange<int>(0, 10000)));
             WhistleRange = F(P, "WhistleRange", 150f, 10f, 1000f, "How far away a tame pegasus can hear your whistle (m).");
 
             const string R = "Riding";

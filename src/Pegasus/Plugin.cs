@@ -16,7 +16,7 @@ namespace PegasusMod
     [BepInDependency(StoreSectionsSupport.Guid, BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
-        public const string Guid = "nine78.pegasusinajar", Name = "Pegasus", Version = "0.6.18";
+        public const string Guid = "nine78.pegasusinajar", Name = "Pegasus", Version = "0.6.19";
         internal static ManualLogSource Log;
         internal static Cfg C;
 
@@ -26,7 +26,9 @@ namespace PegasusMod
             C = new Cfg(Config);
             Jar.Refund = C.OldJarPrice; // what an old jar is paid back with, before its setting is cleared out
             C.ForgetOldSettings();
-            LethalConfigSupport.TryRegister(Config, "Tame a wild pegasus and ride it. It stays where you get off. Prices need a restart.", Logger, "Looks/IdleAnimations");
+            LethalConfigSupport.TryRegister(Config, "Tame a wild pegasus and ride it. It stays where you get off. Prices need a restart.", Logger, "Looks/IdleAnimations",
+                "Tame pegasi/FlyBackToShip", "Tame pegasi/FlyBackToShipPrice", "Tame pegasi/FlyToMainEntrance", "Tame pegasi/FlyToMainEntrancePrice");
+            FlyUnlocks.Watch(); // the host tells everyone at once when it changes them
             CoronerSupport.Setup();
             Model.Load();
             Pegasus.Register();

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.19
+- **New: fly to the main entrance.** While riding outdoors, press J (`FlyToMainEntranceKey`) and your pegasus flies you to the facility's main entrance by itself and lands on the ground just in front of the door. Any movement key, Jump, Sprint or J again takes the reins back; H switches to flying back to the ship (and J during a fly back switches the other way). At the Company, which has no entrance, it just says so.
+- **Both flights are now store purchases by default**, in the store's Pegasus section next to hay and saddlebags: type `ship homing` (fly back to the ship, H) or `main door homing` (fly to the main entrance, J) at the terminal, $200 each. Once bought, it works for the whole crew, is saved with the ship, and is lost when the crew is fired. New host settings `FlyBackToShip` and `FlyToMainEntrance` (StorePurchase, On or Off; also in LethalConfig, and changes reach everyone at once), with `FlyBackToShipPrice` and `FlyToMainEntrancePrice`. Set them to On for the old behaviour (fly back free from the start).
+- **Sink with Sprint (Shift) instead of Crouch (Ctrl).** It follows your own Sprint key if you've changed it. Sprinting does nothing else while riding, and Crouch now does nothing while riding. With the game's toggle sprint on, getting off never leaves you sprinting.
+- The ride tips show the flight keys on one line ("Fly to ship [H] / main door [J]") when both work, so the saddlebag keys keep their room.
+
 ## 0.6.18
 - Riders duck everywhere, not only at the ship: under branches, rock arches, overhangs and cave ceilings too, on the ground or in the air, by as much as is needed plus 10 cm, and sit up again once there's room. A gap lower than the pegasus itself still stops it, as before.
 

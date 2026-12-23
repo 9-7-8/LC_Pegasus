@@ -36,7 +36,9 @@ namespace PegasusMod
             var a = IngamePlayerSettings.Instance.playerInput.actions;
             k.Move = a.FindAction("Move").ReadValue<Vector2>();
             k.Up = a.FindAction("Jump").IsPressed();
-            k.Down = a.FindAction("Crouch").IsPressed();
+            // 0.6.19: sinking is on Sprint (Shift), not Crouch (Ctrl), the owner's ask. A rider's own sprinting does nothing while
+            // riding: the game only sprints a player who is walking, and riding turns their walking off
+            k.Down = a.FindAction("Sprint").IsPressed();
             return k;
         }
 
@@ -90,6 +92,7 @@ namespace PegasusMod
             var player = Pegasus.Local;
             if (player == null) return;
             player.disableMoveInput = false;
+            player.inputHoldingSprint = false; // with the game's toggle sprint on, sinking with Sprint mustn't leave them sprinting once off
             player.fallValue = 0f; player.fallValueUncapped = 0f;
             if (!down) CoronerSupport.LeftInTheAir(p);
             if (!down && p != null && p.Thrown) Throw.Begin(p.Deadly);
@@ -327,6 +330,8 @@ namespace PegasusMod
             [HarmonyPrefix, HarmonyPatch("Jump_performed")]
             static bool NoJump(PlayerControllerB __instance) => !Me(__instance) || Pegasus.RiddenBy(__instance) == null;
 
+            // Crouch still does nothing while riding (crouching would pull the rider down out of the seat); since 0.6.19 it doesn't sink either.
+            // Ducking under low things (PegasusDuck, 0.6.17 and 0.6.18) is worked out from the ceiling, not from any key.
             [HarmonyPrefix, HarmonyPatch("Crouch_performed")]
             static bool NoCrouch(PlayerControllerB __instance) => !Me(__instance) || Pegasus.RiddenBy(__instance) == null;
 

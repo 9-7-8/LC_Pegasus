@@ -45,7 +45,7 @@ namespace PegasusMod
         }
 
         internal static string RiseTip => $"Take off / rise : {Key("Jump", "Space")}";
-        internal static string SinkTip => $"Sink / land : {Key("Crouch", "Control")}";
+        internal static string SinkTip => $"Sink / land : {Key("Sprint", "Shift")}"; // Sprint since 0.6.19 (Crouch before)
         internal static string OffTip => $"Get off : {Key("Interact", "E")}";
         internal static string BailTip => $"Jump off while it's low : {Key("Interact", "E")}";
 
@@ -54,7 +54,16 @@ namespace PegasusMod
         {
             // While a wild one is bucking, only jumping off does anything
             var lines = p.Break != Breaking.No ? new List<string> { BailTip } : new List<string> { RiseTip, SinkTip, OffTip };
-            if (p.Break == Breaking.No && Plugin.C.FlyBackKey.Value != UnityEngine.InputSystem.Key.None && !p.InShipNow) lines.Add(ReturnHome.Tip);
+            if (p.Break == Breaking.No && !p.InShipNow)
+            {
+                bool ship = Plugin.C.FlyBackKey.Value != UnityEngine.InputSystem.Key.None && FlyUnlocks.Allowed(FlyUnlocks.Trip.Ship);
+                // not at the Company: it has no main entrance (the key still says so there)
+                bool door = Plugin.C.FlyToDoorKey.Value != UnityEngine.InputSystem.Key.None && !Care.AtCompany && FlyUnlocks.Allowed(FlyUnlocks.Trip.Door);
+                // both on one line (0.6.19): the game has only a few tip lines, and the saddlebag keys come after
+                if (ship && door) lines.Add(ReturnHome.BothTip);
+                else if (ship) lines.Add(ReturnHome.Tip);
+                else if (door) lines.Add(ReturnHome.DoorTip);
+            }
             lines.AddRange(Cargo.Tips(me, p).Split('\n').Where(t => t.Length > 0));
             return lines;
         }

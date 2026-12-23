@@ -17,7 +17,7 @@ namespace PegasusMod
             public string What; public ulong Id, Other; public int Rider = -1, Peg, By = -1; public PegData Data;
             public ulong[] Bagged; public List<Cargo.Drop> Drops; public bool Dead, Dying, Fall, Thrown, Deadly; public Breaking Break; public float BreakTop, RestFor;
         }
-        const string MAct = "Pegasus.Act", MInfo = "Pegasus.Info", MJar = "Pegasus.Jar", MState = "Pegasus.State", MAway = "Pegasus.Away", MCare = "Pegasus.Care", MHay = "Pegasus.Hay", MWhistle = "Pegasus.Whistle";
+        const string MAct = "Pegasus.Act", MInfo = "Pegasus.Info", MJar = "Pegasus.Jar", MState = "Pegasus.State", MAway = "Pegasus.Away", MCare = "Pegasus.Care", MHay = "Pegasus.Hay", MWhistle = "Pegasus.Whistle", MFly = "Pegasus.Fly";
 
         static NetworkManager NM => NetworkManager.Singleton;
         internal static bool IsHost => NM != null && NM.IsServer;
@@ -29,7 +29,7 @@ namespace PegasusMod
         {
             var cm = NM?.CustomMessagingManager;
             if (cm == null) return;
-            foreach (var n in new[] { MAct, MInfo, MJar, MState, MAway, MCare, MHay, MWhistle }) cm.UnregisterNamedMessageHandler(n);
+            foreach (var n in new[] { MAct, MInfo, MJar, MState, MAway, MCare, MHay, MWhistle, MFly }) cm.UnregisterNamedMessageHandler(n);
             cm.RegisterNamedMessageHandler(MAct, (who, r) =>
             {
                 if (!IsHost) return;
@@ -72,6 +72,14 @@ namespace PegasusMod
                 if (r.Position < r.Length) r.ReadValueSafe(out up);
                 if (!Haynet.Heard) { Haynet.Heard = true; Plugin.Log.LogInfo($"The host says the haynet is {(up ? "up" : "not up yet")}"); }
                 Haynet.Set(hay, up);
+            });
+            cm.RegisterNamedMessageHandler(MFly, (who, r) =>
+            {
+                if (IsHost || who != NetworkManager.ServerClientId) return;
+                r.ReadValueSafe(out byte ship); r.ReadValueSafe(out byte door);
+                r.ReadValueSafe(out bool shipBought); r.ReadValueSafe(out bool doorBought);
+                r.ReadValueSafe(out int shipPrice); r.ReadValueSafe(out int doorPrice);
+                FlyUnlocks.Heard((FlyAccess)ship, (FlyAccess)door, shipBought, doorBought, shipPrice, doorPrice);
             });
             cm.RegisterNamedMessageHandler(MAway, (who, r) =>
             {
@@ -166,6 +174,20 @@ namespace PegasusMod
             {
                 w.WriteValueSafe(Haynet.Hay); w.WriteValueSafe(Haynet.Up);
                 NM.CustomMessagingManager.SendNamedMessage(MHay, to, w, NetworkDelivery.ReliableSequenced);
+            }
+        }
+
+        /// <summary>Host: tells everyone its fly back and fly to the main entrance settings, and what the crew has bought (FlyUnlocks).</summary>
+        internal static void SendFly() { if (NM?.CustomMessagingManager == null) return; foreach (var c in Others.ToList()) SendFly(c); }
+        static void SendFly(ulong to)
+        {
+            var S = FlyUnlocks.Trip.Ship; var D = FlyUnlocks.Trip.Door;
+            using (var w = new FastBufferWriter(16, Allocator.Temp))
+            {
+                w.WriteValueSafe((byte)FlyUnlocks.Mode(S)); w.WriteValueSafe((byte)FlyUnlocks.Mode(D));
+                w.WriteValueSafe(FlyUnlocks.Bought(S)); w.WriteValueSafe(FlyUnlocks.Bought(D));
+                w.WriteValueSafe(FlyUnlocks.Price(S)); w.WriteValueSafe(FlyUnlocks.Price(D));
+                NM.CustomMessagingManager.SendNamedMessage(MFly, to, w, NetworkDelivery.ReliableSequenced);
             }
         }
 

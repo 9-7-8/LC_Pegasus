@@ -43,11 +43,12 @@ If any of these sound like your runs, this mod is for you:
 
 1. **Buy a carrot** (30 credits) at the terminal.
 2. **Find a wild pegasus.** Every moon has some waiting (1 to 3), and riskier moons have more. **Feed it the carrot** to tame it. Or jump on and hope: it might climb up and throw you off. **The landing always hurts, and 10% of throws kill you** (the host can change the chance).
-3. **Ride it outdoors (E).** It walks and flies with momentum like a real horse. Hold Jump to rise, and Crouch to sink. Flying uses stamina. When that runs out, it glides down safely.
+3. **Ride it outdoors (E).** It walks and flies with momentum like a real horse. Hold Jump to rise, and Sprint (Shift) to sink. Flying uses stamina. When that runs out, it glides down safely.
 4. **Get off, and it stays put.** It waits right where you left it (on the ground below, if you got off in the air), head up, looking around, flicking its ears and tail, and now and then grazing or settling its wings. **Press K to whistle** outdoors or in the ship, and every tame pegasus within 150 m comes to you.
-5. **Give it saddlebags** (60 credits each, up to 8). Each one holds an item of any size, except bodies. Press **B** to put an item in or take one out, and **U** by the ship to unload everything.
-6. **Keep it fed.** Riding makes it hungry, and heavy loads make it hungrier. It slowly grazes outdoors when nobody is riding it. For a quick meal, land and type `hay` at the terminal (50 credits) to fill the haynet inside the ship, by the file cabinet. A starving pegasus walks to the hay, or out to the grass, by itself. Hay in the net also calls the wild pegasi on the moon: each one comes once for a meal, which makes it easier to tame, and then waits just outside the ship.
-7. **Just leave.** As the ship takes off, every tame pegasus becomes a little figurine on the ship's floor, and it's itself again once you land. The host can turn that off, and then any left outdoors are gone for good.
+5. **Let it fly you.** Buy **Ship homing** and **Main door homing** at the terminal ($200 each, in the Pegasus section with hay and saddlebags). Then, riding outdoors, press **H** to fly back into the ship, or **J** to fly to the facility's main entrance. Any move key takes the reins back. The host can make them free or turn them off instead.
+6. **Give it saddlebags** (60 credits each, up to 8). Each one holds an item of any size, except bodies. Press **B** to put an item in or take one out, and **U** by the ship to unload everything.
+7. **Keep it fed.** Riding makes it hungry, and heavy loads make it hungrier. It slowly grazes outdoors when nobody is riding it. For a quick meal, land and type `hay` at the terminal (50 credits) to fill the haynet inside the ship, by the file cabinet. A starving pegasus walks to the hay, or out to the grass, by itself. Hay in the net also calls the wild pegasi on the moon: each one comes once for a meal, which makes it easier to tame, and then waits just outside the ship.
+8. **Just leave.** As the ship takes off, every tame pegasus becomes a little figurine on the ship's floor, and it's itself again once you land. The host can turn that off, and then any left outdoors are gone for good.
 
 ## Screenshots
 

@@ -8,7 +8,10 @@ namespace PegasusMod
     /// <summary>The "fly back to the ship" key (her ask, 2026-12-20 play night: "you hit it, and the pegasus automatically flies
     /// back to the ship and lands inside of it, right behind the launch (so all the way in the ship)"). On the rider's own game it
     /// presses the riding keys for them: up to a safe height, across to a point out in front of the ship's door, down to the
-    /// height of the ship's floor, in through the doorway just above the floor, down onto it, and over to beside the lever. Pressing a move, rise or sink key takes the reins back; so does pressing the key again.</summary>
+    /// height of the ship's floor, in through the doorway just above the floor, down onto it, and over to beside the lever. Pressing a move, rise or sink key takes the reins back; so does pressing the key again.
+    /// 0.6.19: a second key flies to the facility's main entrance instead (the owner's ask: "the pegasus should have a fly to main
+    /// door option"): the same flight across, then it sinks and lands on the ground just in front of the door (Land). Each key
+    /// works only as FlyUnlocks allows (On, Off, or bought in the store).</summary>
     internal static class ReturnHome
     {
         // 0.6.14: it never lands outside. The 0.6.12 route landed on the ground 5 m outside the door and walked up into it,
@@ -16,12 +19,14 @@ namespace PegasusMod
         // Now: up and across, staying above the ship's roof near it (Fly); down to a hover point well out from the door at the
         // height of the ship's floor (Lower); turn to face the doorway (LineUp); glide in along the door's axis just above the
         // floor (Enter); settle once inside (Settle); then walk to the spot beside the lever (Walk).
-        enum Leg { Off, Fly, Lower, LineUp, Enter, Settle, Walk }
+        enum Leg { Off, Fly, Lower, LineUp, Enter, Settle, Walk, Land }   // Land: the main entrance's last part (0.6.19)
         static Leg leg = Leg.Off;
         static float legAt;            // when this part of the route began
         static float lastAlong, blockedFor;
         internal static int Hops;      // how many times it has hopped the last step in (for the log and the self-test)
         static Pegasus who;
+        static bool toDoor;            // this trip goes to the main entrance, not the ship (0.6.19)
+        static string Trip => toDoor ? "Fly to the main entrance" : "Fly back";
         static Vector3 approach, door, inside, axis;   // axis: horizontal, pointing out of the doorway
         static float hoverY, roofY;
         static Vector3 lastPos; static float lastAt, stuckFor;
@@ -30,9 +35,12 @@ namespace PegasusMod
         const float Out = 10f;         // how far out from the doorway it lines up (m)
         const float Hover = 0.05f;     // how far above the ship's floor it glides in (m): about where its head is when it walks in, so it fits under the door frame (0.15 in 0.6.14 was too high)
         const float Clear = 1.4f;      // the ball it checks its way with (m): about its body's half length, so it never clips the hull
+        static readonly float[] DoorOut = { 5f, 7f, 9f, 3.5f }; // where in front of the main entrance it may land (m out), first that's clear
 
         internal static bool Active => leg != Leg.Off;
         internal static string Tip => $"Fly back to the ship : [{Cargo.KeyName(Plugin.C.FlyBackKey.Value)}]";
+        internal static string DoorTip => $"Fly to the main door : [{Cargo.KeyName(Plugin.C.FlyToDoorKey.Value)}]";
+        internal static string BothTip => $"Fly to ship [{Cargo.KeyName(Plugin.C.FlyBackKey.Value)}] / main door [{Cargo.KeyName(Plugin.C.FlyToDoorKey.Value)}]";
 
         /// <summary>The local player, every frame (from Hud).</summary>
         internal static void Tick()
@@ -40,10 +48,55 @@ namespace PegasusMod
             var me = Pegasus.Local;
             var p = Pegasus.RiddenBy(me);
             if (Active && (p == null || p != who || me == null || me.isPlayerDead)) { Stop(); return; }
-            var k = Plugin.C.FlyBackKey.Value;
-            if (me == null || p == null || k == Key.None || Keyboard.current == null || !Keyboard.current[k].wasPressedThisFrame || Riding.Busy(me)) return;
-            if (Active) { Stop(); Hud.Say("You take the reins again"); return; }
-            Begin(me, p);
+            if (me == null || p == null || Keyboard.current == null || Riding.Busy(me)) return;
+            bool Pressed(Key k) => k != Key.None && Keyboard.current[k].wasPressedThisFrame;
+            bool ship = Pressed(Plugin.C.FlyBackKey.Value), door = !ship && Pressed(Plugin.C.FlyToDoorKey.Value);
+            if (!ship && !door) return;
+            // the same key again takes the reins back; the other key changes where it's going
+            if (Active && toDoor == door) { Stop(); Hud.Say("You take the reins again"); return; }
+            var trip = door ? FlyUnlocks.Trip.Door : FlyUnlocks.Trip.Ship;
+            if (!FlyUnlocks.Allowed(trip)) { Hud.Say(FlyUnlocks.Why(trip)); return; }
+            Stop();
+            if (door) BeginDoor(me, p); else Begin(me, p);
+        }
+
+        /// <summary>The main entrance on this moon, from outside: the EntranceTeleport that leads into the building with entranceId
+        /// 0. Null where there isn't one (the Company).</summary>
+        internal static EntranceTeleport MainEntrance() =>
+            Object.FindObjectsOfType<EntranceTeleport>().FirstOrDefault(e => e != null && e.isEntranceToBuilding && e.entranceId == 0);
+
+        static void BeginDoor(PlayerControllerB me, Pegasus p)
+        {
+            var sor = StartOfRound.Instance;
+            if (sor == null || !sor.shipHasLanded || sor.inShipPhase || sor.shipIsLeaving) { Hud.Say("The ship isn't down"); return; }
+            if (p.Break != Breaking.No) return;
+            if (me.isInsideFactory) { Hud.Say("Not from in here"); return; }
+            if (p.InShipNow) { Hud.Say("Ride out of the ship first"); return; }
+            var main = MainEntrance();
+            if (main == null) { Hud.Say("There's no main entrance here"); Plugin.Log.LogInfo("Fly to the main entrance: none on this moon"); return; }
+            // where players come out of it: just outside the door, facing away from it
+            var t = main.entrancePoint != null ? main.entrancePoint : main.transform;
+            door = t.position;
+            axis = Vector3.ProjectOnPlane(t.forward, Vector3.up);
+            if (axis.sqrMagnitude < 0.04f) axis = Vector3.ProjectOnPlane(t.position - main.transform.position, Vector3.up);
+            axis = axis.sqrMagnitude < 0.0001f ? Vector3.forward : axis.normalized;
+            // a spot on the ground out in front of the door with room for all of it, nearest first that's clear
+            approach = door;
+            int solid = sor.collidersAndRoomMaskAndDefault;
+            foreach (float o in DoorOut)
+            {
+                var g = Floor(door + axis * o + Vector3.up * 3f, 8f);
+                if (!g.HasValue) continue;
+                var at = g.Value;
+                if (Physics.CheckCapsule(at + Vector3.up * (Pegasus.Radius + Pegasus.StepUp), at + Vector3.up * (Pegasus.TallRidden - Pegasus.Radius), Pegasus.Radius * 0.9f, solid, QueryTriggerInteraction.Ignore)) continue;
+                approach = at; break;
+            }
+            hoverY = approach.y;
+            if (!p.Air && Flat(p.transform.position, approach) < 6f) { Hud.Say("You're already at the main entrance"); return; }
+            who = p; toDoor = true; Go(Leg.Fly, p.transform.position, "start");
+            lastPos = p.transform.position; lastAt = Time.time; stuckFor = 0f;
+            Hud.Say("Flying to the main entrance");
+            Plugin.Log.LogInfo($"Fly to the main entrance: from {p.transform.position} to {approach} (door {door}, out {axis})");
         }
 
         static void Begin(PlayerControllerB me, Pegasus p)
@@ -71,18 +124,18 @@ namespace PegasusMod
             // beside the lever, on the door's side of it, on the floor
             var outward = Vector3.ProjectOnPlane(node - l, Vector3.up).normalized;
             inside = Floor(l + outward * 1.6f, 3f) ?? Floor(room.bounds.center, 3f) ?? l;
-            who = p; Go(Leg.Fly, p.transform.position, "start");
+            who = p; toDoor = false; Go(Leg.Fly, p.transform.position, "start");
             lastPos = p.transform.position; lastAt = Time.time; stuckFor = 0f;
             Hud.Say("Flying back to the ship");
             Plugin.Log.LogInfo($"Fly back: from {p.transform.position} to the door's hover point {approach} (floor {floor:0.00}, glide at {hoverY:0.00}, axis {axis}), door {door}, inside {inside}");
         }
 
-        internal static void Stop() { leg = Leg.Off; who = null; }
+        internal static void Stop() { leg = Leg.Off; who = null; toDoor = false; }
 
         /// <summary>On to the next part of the route, logged so a test run shows where it went.</summary>
         static void Go(Leg next, Vector3 pos, string why)
         {
-            if (leg != Leg.Off) Plugin.Log.LogInfo($"Fly back: {leg} -> {next} at {pos} after {Time.time - legAt:0.0} s ({why})");
+            if (leg != Leg.Off) Plugin.Log.LogInfo($"{Trip}: {leg} -> {next} at {pos} after {Time.time - legAt:0.0} s ({why})");
             leg = next; legAt = Time.time; blockedFor = 0f; lastAlong = float.MaxValue;
         }
 
@@ -154,7 +207,7 @@ namespace PegasusMod
             if (sor == null || sor.shipIsLeaving || !sor.shipHasLanded) { Stop(); return real; }
             var pos = p.transform.position;
             var k = new Riding.Keys { Look = real.Look };
-            bool resting = !p.Air && p.Stamina < 0.35f && leg != Leg.Walk && leg != Leg.Settle;
+            bool resting = !p.Air && p.Stamina < 0.35f && leg != Leg.Walk && leg != Leg.Settle && !(toDoor && (leg == Leg.Land || Flat(pos, approach) < 4f)); // down at the main entrance is arriving, not resting
 
             // stuck: no progress for a while (not while it rests or turns on the spot)
             if (Time.time - lastAt > 1f)
@@ -162,9 +215,27 @@ namespace PegasusMod
                 bool still = Vector3.Distance(pos, lastPos) < 0.4f && !resting && leg != Leg.LineUp;
                 stuckFor = still ? stuckFor + (Time.time - lastAt) : 0f;
                 lastPos = pos; lastAt = Time.time;
-                if (stuckFor > 6f) { Plugin.Log.LogInfo($"Fly back: gave up at {pos} ({leg} for {Time.time - legAt:0.0} s; {Where(pos)})"); Stop(); Hud.Say("Your pegasus can't find a way back from here"); return real; }
+                if (stuckFor > 6f)
+                {
+                    Plugin.Log.LogInfo($"{Trip}: gave up at {pos} ({leg} for {Time.time - legAt:0.0} s; {(toDoor ? $"{Flat(pos, approach):0.0} m from the landing spot" : Where(pos))})");
+                    string why = toDoor ? "Your pegasus can't find a way there from here" : "Your pegasus can't find a way back from here";
+                    Stop(); Hud.Say(why); return real;
+                }
             }
             if (resting) { Hud.Say("Your pegasus is catching its breath"); return k; } // too tired to fly: it waits, then goes on
+
+            // to the main entrance: on the ground near the landing spot (or once it has come down there) it has arrived;
+            // anywhere else on the ground it takes off
+            if (toDoor && !p.Air)
+            {
+                if (leg == Leg.Land || Flat(pos, approach) < 4f)
+                {
+                    Stop(); Hud.Say("You're at the main entrance");
+                    Plugin.Log.LogInfo($"Fly to the main entrance: arrived at {pos}, {Flat(pos, door):0.0} m from the door");
+                    return new Riding.Keys { Look = real.Look };
+                }
+                k.Up = true; return k;
+            }
 
             // on the ground outside the ship: on the ship floor's level close to the door (it touched down in the doorway, or the
             // ground there is level with the floor), it walks in; anywhere else it takes off again (it never walks up to the door)
@@ -179,7 +250,7 @@ namespace PegasusMod
                 case Leg.Fly:
                 {
                     float d = Flat(pos, approach);
-                    if (d < 4f) { Go(Leg.Lower, pos, "over the hover point"); break; }
+                    if (d < 4f) { Go(toDoor ? Leg.Land : Leg.Lower, pos, toDoor ? "over the landing spot" : "over the hover point"); break; }
                     k.Look = Heading(pos, approach);
                     var fwd = Quaternion.Euler(0f, k.Look, 0f) * Vector3.forward;
                     k.Move = new Vector2(0f, Mathf.Clamp01(d / 8f) * 0.8f + 0.2f);
@@ -194,8 +265,12 @@ namespace PegasusMod
                     float want = ground + Cruise;
                     bool nearShip = sor.shipBounds != null && Flat(pos, sor.shipBounds.bounds.center) < sor.shipBounds.bounds.extents.magnitude + 12f;
                     bool inFront = Vector3.Dot(Vector3.ProjectOnPlane(pos - door, Vector3.up), axis) > Out * 0.5f;
-                    if (nearShip && !inFront) want = Mathf.Max(want, roofY);
-                    if (d < 20f && inFront) want = Mathf.Max(ground + 2f, hoverY + 1f);
+                    if (toDoor) { if (d < 20f) want = ground + Mathf.Lerp(3f, Cruise, (d - 4f) / 16f); } // coming down as it nears the entrance
+                    else
+                    {
+                        if (nearShip && !inFront) want = Mathf.Max(want, roofY);
+                        if (d < 20f && inFront) want = Mathf.Max(ground + 2f, hoverY + 1f);
+                    }
                     bool blocked = Blocked(pos, fwd, 6f);
                     if (blocked) { k.Up = true; k.Move *= 0.2f; }
                     else Height(ref k, pos.y, want, 1f);
@@ -254,6 +329,15 @@ namespace PegasusMod
                 {
                     if (!p.Air) { Go(Leg.Walk, pos, "on the floor"); break; }
                     k.Down = true; k.Climb = 0.3f;   // it's over the ship's floor now: down onto it
+                    break;
+                }
+                case Leg.Land:
+                {
+                    // the main entrance: over the landing spot, it sinks onto the ground (arriving is above, once it's down)
+                    float d = Flat(pos, approach);
+                    if (d > 1.5f) { k.Look = Heading(pos, approach); k.Move = new Vector2(0f, Mathf.Clamp(d / 8f, 0.21f, 0.5f)); }
+                    var under = Floor(new Vector3(pos.x, pos.y + 1f, pos.z), 60f);
+                    k.Down = true; k.Climb = under.HasValue && pos.y - under.Value.y < 3f ? 0.4f : 1f;
                     break;
                 }
                 case Leg.Walk:
