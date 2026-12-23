@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.21
+- **With Company R&D, the three pegasus upgrades can be researched forever**, like Company R&D's other number upgrades: each level costs more scrap than the last (Company R&D's shared cost curve, `[Balance] CostCurveBase`), and each makes it better, by a little less each time, up to a limit so nothing breaks:
+  - **Swift wings:** 1.25x speed in the air at level 1, 1.46x at 2, 1.63x at 3, 1.90x at 5, 2.26x at 10, never past 2.5x.
+  - **Strong back:** food use 68% at level 1, 49% at 2, 37% at 3, 26% at 5, never below 20%. Weight slows it half as much at level 1, a quarter at 2, an eighth at 3, and so on.
+  - **Hardy heart:** health 1.5x at level 1, 1.97x at 2, 2.42x at 3, 3.24x at 5, 4.92x at 10, never past 10x.
+- Without Company R&D the store versions are still bought once (level 1): Company R&D's own number upgrades have no store version either.
+- With a Company R&D older than its levels API, they're one level, as in 0.6.20.
+
 ## 0.6.20
 - **New: three pegasus upgrades** for every tame pegasus on the ship, one step each:
   - **Swift wings:** flies 25% faster in the air (walking is the same).

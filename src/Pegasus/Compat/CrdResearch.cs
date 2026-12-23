@@ -58,10 +58,13 @@ namespace PegasusMod
         }
 
         static bool upgradesAdded;
+        static Func<string, int> level;
 
-        /// <summary>The three pegasus upgrades (0.6.20, Upgrades), each its own one-step project for the whole crew, paid in
-        /// scrap at Company R&amp;D's bench like its other projects. What a project costs in scrap is Company R&amp;D's own
-        /// setting: its API has no way for another mod to set it. Always added; turned off when UpgradesFrom is Store.</summary>
+        /// <summary>The three pegasus upgrades (Upgrades), each its own project for the whole crew, paid in scrap at Company
+        /// R&amp;D's bench like its other projects. Since 0.6.21 they have no cap (AddLevels with maxLevel 0, the owner: "the
+        /// pegasus upgrades through crd should also be able to be researched infinitely, like other projects which are just
+        /// number improvements"), so each level costs more scrap on Company R&amp;D's shared curve ([Balance] CostCurveBase),
+        /// as its own passive projects do by default. Always added; turned off when UpgradesFrom is Store.</summary>
         static void AddUpgrades()
         {
             if (isOn == null) return;
@@ -69,14 +72,19 @@ namespace PegasusMod
             try
             {
                 var api = TypeFinder.Find("CompanyRnD.Api");
+                var levels = AccessTools.Method(api, "AddLevels", new[] { typeof(string), typeof(string), typeof(string), typeof(string[]), typeof(string[]), typeof(int), typeof(string) });
                 var add = AccessTools.Method(api, "AddUnlock");
+                var lv = AccessTools.Method(api, "GetLevel");
+                level = lv != null ? AccessTools.MethodDelegate<Func<string, int>>(lv) : null;
                 var section = AccessTools.Method(api, "SetSection");
                 var off = AccessTools.Method(api, "TurnOff");
                 string[][] tags = { new[] { "air", "floaty" }, new[] { "soft", "metal" }, new[] { "chemical", "soft" } };
                 for (int i = 0; i < Upgrades.Count; i++)
                 {
                     string id = Upgrades.CrdIds[i];
-                    add.Invoke(null, new object[] { id, "Pegasus " + Upgrades.Names[i].ToLowerInvariant(), Upgrades.Effects[i], tags[i], null });
+                    string name = "Pegasus " + Upgrades.Names[i].ToLowerInvariant();
+                    if (levels != null && level != null) levels.Invoke(null, new object[] { id, name, Upgrades.CrdEffects[i], tags[i], null, 0, null }); // no cap
+                    else add.Invoke(null, new object[] { id, name, Upgrades.Effects[i], tags[i], null }); // an old Company R&D: one level
                     section?.Invoke(null, new object[] { id, i == (int)Upgrades.Kind.Health ? "defense" : "gear" });
                     off.Invoke(null, new object[] { id, c.UpgradesFrom.Value != UpgradeSale.CompanyRnD });
                 }
@@ -95,6 +103,12 @@ namespace PegasusMod
         internal static bool Researched(string id)
         {
             try { return researched != null && researched(id); } catch { return false; }
+        }
+
+        /// <summary>How far the crew has researched it: 0 = not yet, 1 = unlocked, then one more per level.</summary>
+        internal static int Level(string id)
+        {
+            try { return level != null ? Math.Max(0, level(id)) : Researched(id) ? 1 : 0; } catch { return 0; }
         }
 
         /// <summary>Taming needs research the crew hasn't done yet (the host's setting).</summary>

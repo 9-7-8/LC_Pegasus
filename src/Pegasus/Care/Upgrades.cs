@@ -13,10 +13,11 @@ namespace PegasusMod
     /// <summary>Three upgrades for every tame pegasus on the ship (0.6.20, the owner's ask: "If you have CRD, then you can use
     /// scrap to improve (each a different research project) flight speed, hay consumption (can carry heavier things and uses
     /// less food), and health. If no crd, then you just pay to buy those improvements instead." Her rule: money buys gear,
-    /// scrap buys progression). One tier each:
-    /// - Swift wings: flies 25% faster (in the air only; walking is the same).
-    /// - Strong back: eats a third less (riding and idle), and weight slows it half as much.
-    /// - Hardy heart: 50% more health, so every hit takes two thirds of what it did.
+    /// scrap buys progression). A store purchase is level 1; with Company R&amp;D they're researched level after level with no
+    /// cap (0.6.21). Each level closes a share of what's left to a limit, so every level still helps and nothing breaks:
+    /// - Swift wings: speed in the air (walking is the same) 2.5 - 1.5 x (5/6)^n: 1.25x, 1.46x, 1.63x ... never past 2.5x.
+    /// - Strong back: food use 0.2 + 0.8 x 0.6^n: 68%, 49%, 37% ... never below 20%; weight's slowdown 0.5^n: half, a quarter...
+    /// - Hardy heart: health 10 - 9 x (17/18)^n: 1.5x, 1.97x, 2.42x ... never past 10x (each hit takes 1/that).
     /// With Company R&amp;D installed and [Company R&amp;D] UpgradesFrom = CompanyRnD (the default) each is its own research
     /// project (CrdResearch). Otherwise each is a ship-wide store purchase in the Pegasus section, done the way Ship homing is
     /// (FlyUnlocks): the host buys it, saves it with the ship in orbit, tells everyone, and loses it when the crew is fired.</summary>
@@ -34,9 +35,18 @@ namespace PegasusMod
             "Tame pegasi eat a third less, and what they carry slows them half as much.",
             "Tame pegasi have 50% more health: every hit takes a third less.",
         };
+        /// <summary>The same for Company R&amp;D's levels.</summary>
+        internal static readonly string[] CrdEffects =
+        {
+            "Tame pegasi fly faster: 25% at the first level, more at each level after, up to 2.5 times as fast.",
+            "Tame pegasi eat less (a third less at the first level, down to a fifth of their usual food), and what they carry slows them less (half as much, then a quarter...).",
+            "Tame pegasi have more health: 50% more at the first level, more at each level after, up to 10 times as much.",
+        };
         static readonly string[] SaveKeys = { "Pegasus_UpgSpeed", "Pegasus_UpgStrongBack", "Pegasus_UpgHealth" };
 
-        internal const float FlySpeed = 1.25f, FoodUse = 2f / 3f, WeightSlows = 0.5f, MoreHealth = 1.5f;
+        // value at level n = limit + (1 - limit) x keep^n (see above)
+        internal const float SpeedLimit = 2.5f, SpeedKeep = 5f / 6f, FoodLimit = 0.2f, FoodKeep = 0.6f, WeightKeep = 0.5f, HealthLimit = 10f, HealthKeep = 17f / 18f;
+        internal static float AtLevel(int n, float limit, float keep) => n <= 0 ? 1f : limit + (1f - limit) * Mathf.Pow(keep, Mathf.Min(n, 10000));
 
         // what the host last told us (a player who isn't the host)
         static readonly int[] hostPrice = new int[Count];
@@ -49,18 +59,19 @@ namespace PegasusMod
         internal static bool Bought(Kind k) => bought[(int)k];
         /// <summary>Researched with Company R&amp;D rather than bought (the host's setting, as Company R&amp;D sends it).</summary>
         internal static bool FromCrd(Kind k) => CrdResearch.UpgradeOn(CrdIds[(int)k]);
-        /// <summary>The crew has it. A store purchase still counts if the ship later gets Company R&amp;D.</summary>
-        internal static bool Has(Kind k) => bought[(int)k] || FromCrd(k) && CrdResearch.Researched(CrdIds[(int)k]);
+        /// <summary>The level the crew has: 0 = none; a store purchase is 1, and still counts if the ship later gets Company R&amp;D.</summary>
+        internal static int Level(Kind k) => Math.Max(bought[(int)k] ? 1 : 0, FromCrd(k) ? CrdResearch.Level(CrdIds[(int)k]) : 0);
+        internal static bool Has(Kind k) => Level(k) > 0;
         internal static bool ForSale(Kind k) => !FromCrd(k) && !bought[(int)k];
 
         /// <summary>The rider's game: speed in the air.</summary>
-        internal static float AirSpeed => Has(Kind.Speed) ? FlySpeed : 1f;
+        internal static float AirSpeed => AtLevel(Level(Kind.Speed), SpeedLimit, SpeedKeep);
         /// <summary>The host: how much of its usual food it uses.</summary>
-        internal static float Food => Has(Kind.Hay) ? FoodUse : 1f;
+        internal static float Food => AtLevel(Level(Kind.Hay), FoodLimit, FoodKeep);
         /// <summary>The rider's game: how much of the usual slowdown weight gives.</summary>
-        internal static float Weight => Has(Kind.Hay) ? WeightSlows : 1f;
+        internal static float Weight => AtLevel(Level(Kind.Hay), 0f, WeightKeep);
         /// <summary>The host: how much of each hit it takes.</summary>
-        internal static float Hits => Has(Kind.Health) ? 1f / MoreHealth : 1f;
+        internal static float Hits => 1f / AtLevel(Level(Kind.Health), HealthLimit, HealthKeep);
 
         /// <summary>Everyone, as a game starts: the host loads the purchases; the others hear them from the host.</summary>
         internal static void Make()
@@ -139,7 +150,7 @@ namespace PegasusMod
         {
             int i = (int)k, price = Price(k);
             string text;
-            if (FromCrd(k)) text = Has(k) ? $"Your crew has already researched {Names[i]}." : $"{Names[i]} isn't sold here: research Pegasus {Names[i].ToLowerInvariant()} with Company R&D, paid in scrap.";
+            if (FromCrd(k)) text = Has(k) ? $"Your crew has researched {Names[i]} to level {Level(k)}. Research it further with Company R&D, paid in scrap." : $"{Names[i]} isn't sold here: research Pegasus {Names[i].ToLowerInvariant()} with Company R&D, paid in scrap, as many levels as you like.";
             else if (Bought(k)) text = $"You already have {Names[i]}. {Effects[i]}";
             else if (term.groupCredits < price) text = $"You don't have enough credits. {Names[i]} costs ${price}, and you have ${term.groupCredits}.";
             else
