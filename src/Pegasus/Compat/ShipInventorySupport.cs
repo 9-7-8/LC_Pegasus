@@ -18,7 +18,8 @@ namespace PegasusMod
     /// goes onto the floor as before. Nothing may be lost, so an item only leaves its bag once the ship inventory really has it
     /// (its list has grown; it's a network list the host owns, so everyone sees it); if that doesn't happen within 3 s, the items
     /// go onto the floor. Everything is found by name at run time, so Pegasus doesn't need the DLL and any error means the floor.
-    /// Host only: it's called from Cargo.Unload, which only the host runs.</summary>
+    /// Host only: it's called from Cargo.Unload (U) and Cargo.IntoShip (take-off, 0.6.24), which only the host runs. At take-off
+    /// the items go onto the ship's floor before the ship inventory has them; Finish then takes them from there.</summary>
     internal static class ShipInventorySupport
     {
         internal const string Guid = "org.lethalcompanymodding.shipinventoryupdated";

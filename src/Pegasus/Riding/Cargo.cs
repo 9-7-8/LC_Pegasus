@@ -184,10 +184,18 @@ namespace PegasusMod
             Give(p, p.Bagged.Select((id, n) => OnGround(p, id, n)).ToList(), p.RiderPlayer ?? Pegasus.Local);
         }
 
-        /// <summary>Host: everything in its bags goes onto the ship's floor, as if U had been pressed (it's in the ship).</summary>
+        /// <summary>Host, at take-off: everything in its bags goes into the ship, as if U had been pressed. With ShipInventoryUpdated
+        /// (0.6.24) what it will take goes into its ship inventory, like U. The pegasus becomes a figurine straight after, so all
+        /// that's still bagged goes onto the ship's floor at once; anything the ship inventory takes a moment later is taken from
+        /// the floor then (ShipInventorySupport.Finish), so nothing is ever lost.</summary>
         internal static void IntoShip(Pegasus p)
         {
             if (p == null || p.Bagged.Count == 0) return;
+            if (ShipInventorySupport.Installed)
+            {
+                ShipInventorySupport.TryStore(p, p.Bagged.Where(id => !ShipInventorySupport.Pending(id)).ToList(), p.RiderPlayer ?? Pegasus.Local);
+                if (p.Bagged.Count == 0) return; // the ship inventory already has all of it
+            }
             var spots = ShipSpots();
             if (spots.Count == 0) { DropAll(p); return; }
             Give(p, p.Bagged.Select((id, n) =>

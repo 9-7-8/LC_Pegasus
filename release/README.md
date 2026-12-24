@@ -22,7 +22,7 @@ Walking loot from the main entrance back to the ship, one trip after another, is
 - **Carry more than four items.** Up to 8 saddlebags, one item each, two-handed scrap included. One key unloads the lot into the ship.
 - **Fly over the awkward parts of a moon.** Cliffs, long detours and ship landings far from the main entrance matter less when you can take off and glide.
 - **A mount that behaves.** Get off and it stays right there. Press **K** to whistle, and it trots or flies over to you. No more hunting for your horse.
-- **Never leave it behind by accident.** When the ship takes off, every tame pegasus shrinks into a little figurine on the ship's floor and wakes up once you land. Its saddlebags are unloaded into the ship for you.
+- **Never leave it behind by accident.** When the ship takes off, every tame pegasus shrinks into a little figurine on the ship's floor and wakes up once you land. Its saddlebags are unloaded into the ship for you (into the ship inventory, with ShipInventoryUpdated and its chute).
 - **A new reason to visit dangerous moons.** Wild pegasi are likelier on riskier moons, so taming one is a reward for going somewhere scary.
 - **A slightly silly side quest for the whole crew.** A failed taming flings the rider high into the air. The landing always hurts, and one throw in ten is deadly. Great for everyone watching. Falling off a tame one can't kill you.
 - **Something to look after.** It gets hungry and it can be hurt. A starving one goes off to find food by itself, so it's a small, satisfying chore instead of a chore that ruins your run.

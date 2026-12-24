@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.24
+- **Take-off puts the saddlebags in the ship inventory too.** With ShipInventoryUpdated installed and its chute on the ship, a pegasus's bags are emptied into the ship inventory as the ship takes off, the same way U does it (0.6.22 only did it for U; take-off still put everything on the ship's floor). Anything its chute wouldn't take, and anything that goes wrong, stays on the ship's floor, so nothing is lost. Without ShipInventoryUpdated, nothing changes.
+
 ## 0.6.23
 - **Diving picks up speed, climbing loses it.** In the air, sinking (Shift) while flying makes the pegasus faster and faster, with no top speed going down; rising (Space) slows it, never below the rider's walking speed; level flight and hovering ease it back to its normal speed. The steeper the dive or climb, the bigger the change. Swift wings still matter: they raise the normal speed and make dives speed up faster. New rider settings in `[Riding]`: `DiveAcceleration` (4 m/s each second, straight down), `ClimbDeceleration` (4, straight up) and `LevelFlightEase` (2); also in LethalConfig.
 - The fly-by-itself flights (H, J) ignore it: they always fly at the normal speed, and any speed from a dive fades within about a second when one starts. Landing out of a fast dive skids down to a gallop the same way. Hitting something takes away the speed it stops.
