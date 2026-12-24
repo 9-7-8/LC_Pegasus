@@ -31,7 +31,7 @@ Look at the pegasus from close by, or ride it. The prompts tell you which keys w
 |---|---|
 | B, while holding an item ("Put in saddlebag : ") | Puts it in an empty bag |
 | B, with empty hands ("Take item out : ") | Takes out the last item you put in, and puts it on the ground beside the pegasus |
-| U ("Unload into ship : ") | Unloads everything onto clear places on the ship's floor. The pegasus has to be within 12 m of the ship, and the ship has to be landed and not leaving |
+| U ("Put in ship : ") | Puts everything onto clear places on the ship's floor. With ShipInventoryUpdated installed and its chute on the ship, everything the chute would take goes straight into the ship inventory instead, and the rest onto the floor. The pegasus has to be within 12 m of the ship, and the ship has to be landed and not leaving |
 
 - **Anyone can use them:** stand within about 6 m, or ride the pegasus. You don't need to own it.
 - **Each bag holds one item of any size,** including two-handed ones. **Bodies don't fit.**

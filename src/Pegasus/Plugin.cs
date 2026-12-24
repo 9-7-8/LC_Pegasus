@@ -14,11 +14,14 @@ namespace PegasusMod
     [BepInDependency("evaisa.lethallib")]
     [BepInDependency("nine78.companyrnd", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(StoreSectionsSupport.Guid, BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency(ShipInventorySupport.Guid, BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
-        public const string Guid = "nine78.pegasusinajar", Name = "Pegasus", Version = "0.6.21";
+        public const string Guid = "nine78.pegasusinajar", Name = "Pegasus", Version = "0.6.22";
         internal static ManualLogSource Log;
         internal static Cfg C;
+        /// <summary>Runs coroutines that must outlive a pegasus (the ship inventory hand-over).</summary>
+        internal static MonoBehaviour Runner;
 
         void Awake()
         {
@@ -45,6 +48,7 @@ namespace PegasusMod
             DontDestroyOnLoad(runner);
             runner.hideFlags = HideFlags.HideAndDontSave;
             var hud = runner.AddComponent<Hud>();
+            Runner = hud;
             runner.AddComponent<CrdWatch>();
 #if DEBUG // the self-test is only in Debug builds (tools/selftest.sh); release builds have no test code
             SelfTest.Start(hud); // only with --pegasus-selftest

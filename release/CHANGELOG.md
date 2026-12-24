@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.22
+- **With Company R&D, Ship homing and Main door homing are research**, like the pegasus upgrades: two projects (Pegasus ship homing, Pegasus main door homing), one level each, paid in scrap at the bench, and the store doesn't sell them. `FlyBackToShip` and `FlyToMainEntrance` have a new choice, CompanyRnD, and it's the new default (StorePurchase, On and Off are still there). Without Company R&D, CompanyRnD means StorePurchase ($200 each in the store, as before), with one warning in the log. A homing already bought still works. Settings files made by an older version keep the value they have.
+- **U is now "Put in ship".** With [ShipInventoryUpdated](https://thunderstore.io/c/lethal-company/p/LethalCompanyModding/ShipInventoryUpdated/) installed and its chute on the ship, U puts what's in the saddlebags straight into the ship inventory, for everyone. Anything its chute wouldn't take (its blacklist, a full inventory), and anything that goes wrong, goes onto the ship's floor as before, so nothing is lost. Without it, U works as before.
+
 ## 0.6.21
 - **With Company R&D, the three pegasus upgrades can be researched forever**, like Company R&D's other number upgrades: each level costs more scrap than the last (Company R&D's shared cost curve, `[Balance] CostCurveBase`), and each makes it better, by a little less each time, up to a limit so nothing breaks:
   - **Swift wings:** 1.25x speed in the air at level 1, 1.46x at 2, 1.63x at 3, 1.90x at 5, 2.26x at 10, never past 2.5x.

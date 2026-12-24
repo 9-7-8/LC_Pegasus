@@ -7,12 +7,16 @@ using Object = UnityEngine.Object;
 
 namespace PegasusMod
 {
-    /// <summary>Whether a fly-by-itself key works: always, never, or once the crew has bought it in the store.</summary>
-    internal enum FlyAccess { On, Off, StorePurchase }
+    /// <summary>Whether a fly-by-itself key works: always, never, once the crew has bought it in the store, or (0.6.22, the
+    /// default) once the crew has researched it with Company R&amp;D, which falls back to the store without Company R&amp;D.
+    /// The numbers are sent to the other players, so new values only go on the end.</summary>
+    internal enum FlyAccess { On, Off, StorePurchase, CompanyRnD }
 
     /// <summary>The two fly-by-itself trips (0.6.19, the owner's ask: "the pegasus should have a fly to main door option, and both
-    /// should be able to enabled/disabled from config (or set to be a store purchase)"). Each has its own setting, On, Off or
-    /// StorePurchase, and only the host's counts. With StorePurchase it works once the crew has bought it at the terminal, the
+    /// should be able to enabled/disabled from config (or set to be a store purchase)"). Each has its own setting, On, Off,
+    /// StorePurchase or CompanyRnD (0.6.22, the default; the owner's pack rule: "money buys gear, scrap buys progression"), and
+    /// only the host's counts. With CompanyRnD and Company R&amp;D installed it's a one-level research project (CrdResearch),
+    /// paid in scrap; without Company R&amp;D it's StorePurchase. With StorePurchase it works once the crew has bought it at the terminal, the
     /// way hay is bought (Haynet): a ship-wide purchase, made by the host, saved with the ship in orbit like hay, sent to every
     /// player, and lost when the crew is fired, like the game's own ship upgrades. LethalLib's unlockables aren't used: they're
     /// registered at start-up, so a player whose own setting differed from the host's would have a different list of ship
@@ -23,6 +27,8 @@ namespace PegasusMod
         internal static readonly string[] Names = { "Ship homing", "Main door homing" };
         /// <summary>The store lines, as Store Sections finds them ("* name  //  Price: $n").</summary>
         internal static readonly string[] Lines = { "Ship homing (pegasus)", "Main door homing (pegasus)" };
+        /// <summary>Their Company R&amp;D projects (0.6.22).</summary>
+        internal static readonly string[] CrdIds = { "pegasus.shiphoming", "pegasus.doorhoming" };
         static readonly string[] SaveKeys = { "Pegasus_FlyBackBought", "Pegasus_FlyToDoorBought" };
 
         // the host's settings and purchases, as the host last told us (a player who isn't the host)
@@ -38,12 +44,20 @@ namespace PegasusMod
         internal static FlyAccess Mode(Trip t) => Net.IsHost || !heard ? ModeSetting(t).Value : hostMode[(int)t];
         internal static int Price(Trip t) => Mathf.Clamp(Net.IsHost || !heard ? PriceSetting(t).Value : hostPrice[(int)t], 0, 10000);
         internal static bool Bought(Trip t) => bought[(int)t];
-        internal static bool Allowed(Trip t) => Mode(t) == FlyAccess.On || Mode(t) == FlyAccess.StorePurchase && Bought(t);
-        internal static bool ForSale(Trip t) => Mode(t) == FlyAccess.StorePurchase && !Bought(t);
+        /// <summary>It's a Company R&amp;D project on this ship: the host's setting is CompanyRnD and Company R&amp;D has it (its
+        /// TurnOff follows the host's setting and is sent to everyone).</summary>
+        internal static bool FromCrd(Trip t) => Mode(t) == FlyAccess.CompanyRnD && CrdResearch.HomingOn(CrdIds[(int)t]);
+        /// <summary>Sold in the store: StorePurchase, or CompanyRnD without Company R&amp;D (the fallback).</summary>
+        internal static bool InStore(Trip t) => Mode(t) == FlyAccess.StorePurchase || Mode(t) == FlyAccess.CompanyRnD && !FromCrd(t);
+        internal static bool Researched(Trip t) => FromCrd(t) && CrdResearch.Level(CrdIds[(int)t]) > 0;
+        /// <summary>A purchase made before (in the store, or before the ship had Company R&amp;D) still counts, unless it's Off.</summary>
+        internal static bool Allowed(Trip t) => Mode(t) == FlyAccess.On || Mode(t) != FlyAccess.Off && Bought(t) || Researched(t);
+        internal static bool ForSale(Trip t) => InStore(t) && !Bought(t);
 
         /// <summary>What the rider is told when the key doesn't work.</summary>
         internal static string Why(Trip t) => Mode(t) == FlyAccess.Off
             ? (t == Trip.Ship ? "Flying back to the ship is turned off" : "Flying to the main entrance is turned off")
+            : FromCrd(t) ? $"Research {Names[(int)t]} with Company R&D first"
             : $"Buy {Names[(int)t]} in the terminal store first (${Price(t)})";
 
         /// <summary>Everyone, as a game starts (with the haynet): the host loads the purchases; the others hear them from the host.</summary>
@@ -104,7 +118,10 @@ namespace PegasusMod
         /// <summary>Host: a change to these settings (LethalConfig changes them during a game) reaches everyone at once.</summary>
         internal static void Watch()
         {
-            void Changed(object _, EventArgs __) { if (Net.IsHost && StartOfRound.Instance != null) Net.SendFly(); }
+            void Changed(object _, EventArgs __)
+            {
+                if (Net.IsHost && StartOfRound.Instance != null) { CrdResearch.HomingTurnOff(); Net.SendFly(); }
+            }
             Plugin.C.FlyBack.SettingChanged += Changed; Plugin.C.FlyToDoor.SettingChanged += Changed;
             Plugin.C.FlyBackPrice.SettingChanged += Changed; Plugin.C.FlyToDoorPrice.SettingChanged += Changed;
         }
@@ -120,7 +137,8 @@ namespace PegasusMod
             string text;
             if (Mode(t) == FlyAccess.On) text = $"Your pegasus already knows how to {what}: press [{key}] while riding outdoors.";
             else if (Mode(t) == FlyAccess.Off) text = $"{Names[i]} isn't sold on this ship.";
-            else if (Bought(t)) text = $"You already have {Names[i]}: press [{key}] while riding outdoors.";
+            else if (Bought(t) || Researched(t)) text = $"You already have {Names[i]}: press [{key}] while riding outdoors.";
+            else if (FromCrd(t)) text = $"{Names[i]} isn't sold on this ship: research it with Company R&D (CRD PROJECTS), paid in scrap. Then press [{key}] while riding outdoors.";
             else if (term.groupCredits < price) text = $"You don't have enough credits. {Names[i]} costs ${price}, and you have ${term.groupCredits}.";
             else
             {

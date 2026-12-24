@@ -35,8 +35,9 @@ namespace PegasusMod
                 if (c.Taming.Value == TamingUnlock.CompanyRnD) falls.Add("taming is free");
                 if (c.BagSale.Value == BagSale.CompanyRnD) falls.Add("saddlebags are sold in the store");
                 if (c.UpgradesFrom.Value == UpgradeSale.CompanyRnD) falls.Add("the pegasus upgrades (Swift wings, Strong back, Hardy heart) are sold in the store");
+                if (c.FlyBack.Value == FlyAccess.CompanyRnD || c.FlyToDoor.Value == FlyAccess.CompanyRnD) falls.Add("Ship homing and Main door homing are sold in the store");
                 if (falls.Count > 0)
-                    Plugin.Log.LogWarning($"Company R&D isn't installed, so {string.Join(", and ", falls)}. Set [Company R&D] TamingUnlockedBy to Free, SaddlebagSoldBy to Store and UpgradesFrom to Store to stop this message.");
+                    Plugin.Log.LogWarning($"Company R&D isn't installed, so {string.Join(", and ", falls)}. Set [Company R&D] TamingUnlockedBy to Free, SaddlebagSoldBy to Store, UpgradesFrom to Store and [Tame pegasi] FlyBackToShip and FlyToMainEntrance to StorePurchase to stop this message.");
                 return;
             }
             try
@@ -55,6 +56,60 @@ namespace PegasusMod
             }
             catch (Exception e) { isOn = researched = null; Plugin.Log.LogWarning("Couldn't add taming and saddlebags to Company R&D's research (taming is free, saddlebags are in the store): " + e.GetBaseException().Message); }
             AddUpgrades();
+            AddHoming();
+        }
+
+        static bool homingAdded;
+
+        /// <summary>Ship homing and Main door homing as research (0.6.22, the owner's pack rule: "money buys gear, scrap buys
+        /// progression"): each a one-level project for the whole crew (Api.AddUnlock), paid in scrap at Company R&amp;D's bench.
+        /// Always added; turned off while the host's FlyBackToShip / FlyToMainEntrance isn't CompanyRnD (HomingTurnOff), so
+        /// then the store sells them (StorePurchase), they're free (On) or there's nothing (Off).</summary>
+        static void AddHoming()
+        {
+            if (isOn == null) return;
+            try
+            {
+                var api = TypeFinder.Find("CompanyRnD.Api");
+                var add = AccessTools.Method(api, "AddUnlock");
+                var section = AccessTools.Method(api, "SetSection");
+                string[] effects =
+                {
+                    "Tame pegasi learn to fly their rider back to the ship by themselves: press the fly back key (H) while riding outdoors.",
+                    "Tame pegasi learn to fly their rider to the facility's main entrance by themselves: press the fly to main entrance key (J) while riding outdoors.",
+                };
+                for (int i = 0; i < 2; i++)
+                {
+                    string id = FlyUnlocks.CrdIds[i];
+                    add.Invoke(null, new object[] { id, "Pegasus " + FlyUnlocks.Names[i].ToLowerInvariant(), effects[i], new[] { "navigation", "air" }, null });
+                    section?.Invoke(null, new object[] { id, "gear" });
+                }
+                homingAdded = true;
+                HomingTurnOff();
+                Plugin.Log.LogInfo($"Company R&D: Ship homing {How(Plugin.C.FlyBack.Value)}, Main door homing {How(Plugin.C.FlyToDoor.Value)} (the host's settings count)");
+                string How(FlyAccess a) => a == FlyAccess.CompanyRnD ? "is research" : a == FlyAccess.StorePurchase ? "is sold in the store" : a == FlyAccess.On ? "is free" : "is off";
+            }
+            catch (Exception e) { homingAdded = false; Plugin.Log.LogWarning("Couldn't add Ship homing and Main door homing to Company R&D's research (they're sold in the store): " + e.GetBaseException().Message); }
+        }
+
+        /// <summary>Turns the two homing projects on or off to match this game's FlyBackToShip / FlyToMainEntrance. Only the
+        /// host's call counts (Company R&amp;D sends it to everyone), so it's called at start-up and when the host changes them.</summary>
+        internal static void HomingTurnOff()
+        {
+            if (!homingAdded) return;
+            try
+            {
+                var off = AccessTools.Method(TypeFinder.Find("CompanyRnD.Api"), "TurnOff");
+                off.Invoke(null, new object[] { FlyUnlocks.CrdIds[0], Plugin.C.FlyBack.Value != FlyAccess.CompanyRnD });
+                off.Invoke(null, new object[] { FlyUnlocks.CrdIds[1], Plugin.C.FlyToDoor.Value != FlyAccess.CompanyRnD });
+            }
+            catch (Exception e) { Plugin.Log.LogWarning("Couldn't turn the homing research on or off: " + e.GetBaseException().Message); }
+        }
+
+        /// <summary>This homing project is on in Company R&amp;D on this ship (the host's setting, as Company R&amp;D sends it).</summary>
+        internal static bool HomingOn(string id)
+        {
+            try { return homingAdded && isOn != null && isOn(id); } catch { return false; }
         }
 
         static bool upgradesAdded;

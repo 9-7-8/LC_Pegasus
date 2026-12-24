@@ -64,7 +64,7 @@ namespace PegasusMod
         }
 
         // ---------------- keys ----------------
-        internal const string StoreTip = "Put in saddlebag : ", TakeTip = "Take item out : ", UnloadTip = "Unload into ship : ";
+        internal const string StoreTip = "Put in saddlebag : ", TakeTip = "Take item out : ", UnloadTip = "Put in ship : ";
 
         /// <summary>What the bag keys would do here, for the prompt.</summary>
         internal static string Tips(PlayerControllerB me, Pegasus p)
@@ -149,12 +149,28 @@ namespace PegasusMod
             Give(p, new List<Drop> { OnGround(p, p.Bagged[p.Bagged.Count - 1], 0) }, who);
         }
 
+        /// <summary>Host: U. With ShipInventoryUpdated (0.6.22) what it will take goes into its ship inventory; everything else goes
+        /// onto clear places on the ship's floor, as before.</summary>
         internal static void Unload(Pegasus p, PlayerControllerB who)
         {
             if (!Usable(p) || !CanReach(p, who) || p.Bagged.Count == 0 || !ByShip(p)) return;
+            var ids = p.Bagged.Where(id => !ShipInventorySupport.Pending(id)).ToList(); // not the ones already going in
+            if (ids.Count == 0) return;
+            if (ShipInventorySupport.Installed)
+            {
+                var stored = ShipInventorySupport.TryStore(p, ids, who);
+                ids = ids.Where(id => !stored.Contains(id)).ToList();
+            }
+            ToShipFloor(p, ids, who);
+        }
+
+        /// <summary>Host: these bagged items go onto clear places on the ship's floor.</summary>
+        internal static void ToShipFloor(Pegasus p, List<ulong> ids, PlayerControllerB who)
+        {
+            if (p == null || ids == null || ids.Count == 0) return;
             var spots = ShipSpots();
             if (spots.Count == 0) { Plugin.Log.LogWarning("There's nowhere in the ship to unload the saddlebags"); return; }
-            Give(p, p.Bagged.Select((id, n) =>
+            Give(p, ids.Select((id, n) =>
             {
                 var at = spots[n % spots.Count];
                 return new Drop { Id = id, X = at.x, Y = at.y, Z = at.z, Turn = Random.Range(0, 360), Ship = true };
