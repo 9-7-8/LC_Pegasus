@@ -22,7 +22,8 @@ namespace PegasusMod
         static Material eyes;
         static Texture2D wingTexture;
         static Vector3[] bodyPoints; static int[] bodyBones;   // each point of its body, and the bone it follows most
-        static System.Lazy<CoatMap> map;   // worked out once, off the main thread
+        static System.Func<CoatMap> makeMap;   // works the coat map out from the body; slow, so off the main thread
+        static readonly System.WeakReference<CoatMap> map = new System.WeakReference<CoatMap>(null);
 
 
         internal static byte[] Resource(string name)
@@ -69,7 +70,7 @@ namespace PegasusMod
                     for (int i = 0; i < tris[p].Length; i++) tris[p][i] = r.ReadInt32() + first;
                     if (part == "body") MapFrom(verts, uvs, weights, first, tris[p]);
                 }
-                if (map == null) throw new InvalidDataException("the pegasus has no body");
+                if (makeMap == null) throw new InvalidDataException("the pegasus has no body");
                 mesh = new Mesh { name = "Pegasus", subMeshCount = parts, hideFlags = HideFlags.HideAndDontSave };
                 mesh.SetVertices(verts); mesh.SetNormals(normals); mesh.SetUVs(0, uvs);
                 for (int p = 0; p < parts; p++) mesh.SetTriangles(tris[p], p);
@@ -109,7 +110,18 @@ namespace PegasusMod
             var own = new int[tris.Length];
             for (int i = 0; i < own.Length; i++) own[i] = tris[i] - first;
             var names = Bones;
-            map = new System.Lazy<CoatMap>(() => new CoatMap(pos, uv, bones, share, own, names));
+            makeMap = () => new CoatMap(pos, uv, bones, share, own, names);
+        }
+
+        /// <summary>Where each pixel of the coat texture is on the body. It's about 3.4 MB and only painting needs it, so it's held
+        /// weakly: coats painted together share one, and its memory can be reused once they're done. Safe on any thread.</summary>
+        static CoatMap Map()
+        {
+            lock (map)
+            {
+                if (!map.TryGetTarget(out var m)) map.SetTarget(m = makeMap());
+                return m;
+            }
         }
 
         internal static Material Lit(string name, Color c, float smooth, Texture tex = null)
@@ -125,7 +137,7 @@ namespace PegasusMod
         {
             if (eyes != null) return;
             wingTexture = new Texture2D(2, 2, TextureFormat.RGB24, true) { name = "PegasusWings", hideFlags = HideFlags.HideAndDontSave };
-            ImageConversion.LoadImage(wingTexture, Resource("wings.jpg"));
+            ImageConversion.LoadImage(wingTexture, Resource("wings.jpg"), true);   // nothing reads it back: no copy kept in system memory
             eyes = Lit("PegasusEyes", new Color(0.03f, 0.02f, 0.02f), 0.85f);
         }
 
@@ -166,7 +178,7 @@ namespace PegasusMod
                     Lit("PegasusWings", new Color((float)wr, (float)wg, (float)wb), 0.03f, wingTexture),
                     eyes,
                 };
-                job = Task.Run(() => coat.Paint(map.Value));
+                job = Task.Run(() => coat.Paint(Map()));
             }
 
             /// <summary>Puts the texture on once it's been painted. Only on the main thread.</summary>
@@ -195,7 +207,7 @@ namespace PegasusMod
         internal static int Missing(int number) => number == int.MinValue ? 1 : -number;
 
         /// <summary>Paints a made-up coat on this thread (slow): for Api.CoatTemplate.</summary>
-        internal static byte[] PaintNow(int number) => new Coat(number).Paint(map.Value);
+        internal static byte[] PaintNow(int number) => new Coat(number).Paint(Map());
 
         /// <summary>Where each TackPlace is in the resting pose (before Scale), found from the body's own points: the middle line
         /// of its back, the top of its neck, its head, the front of its chest and the top of its rump.</summary>

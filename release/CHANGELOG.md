@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.25
+- **A little less memory.** The wing picture no longer keeps a second copy in the PC's memory (about 4 MB), and the table that coats are painted from (about 3.4 MB) is let go once the coats are painted, and worked out again when a new coat needs it. Nothing looks or plays differently.
+
 ## 0.6.24
 - **Take-off puts the saddlebags in the ship inventory too.** With ShipInventoryUpdated installed and its chute on the ship, a pegasus's bags are emptied into the ship inventory as the ship takes off, the same way U does it (0.6.22 only did it for U; take-off still put everything on the ship's floor). Anything its chute wouldn't take, and anything that goes wrong, stays on the ship's floor, so nothing is lost. Without ShipInventoryUpdated, nothing changes.
 
