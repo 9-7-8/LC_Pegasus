@@ -20,7 +20,7 @@ namespace PegasusMod
         public readonly ConfigEntry<string> MoonCounts;
         public readonly ConfigEntry<float> RidingHunger, IdleHunger, Grazing, CarrotFood, Healing, LightningDamage, Volume;
         public readonly ConfigEntry<float> TameChance, TameBonus, ThrowMin, ThrowMax, ThrowDeath;
-        public readonly ConfigEntry<float> Speed, WeightEffect, StartTime, GroundStop, AirStop, GroundTurn, AirTurn, Climb, Stamina, Rest, MaxHeight;
+        public readonly ConfigEntry<float> Speed, WeightEffect, StartTime, GroundStop, AirStop, GroundTurn, AirTurn, Climb, Stamina, Rest, MaxHeight, DiveGain, ClimbLoss, LevelEase;
         public readonly ConfigEntry<float> Wander, ReturnMin, ReturnMax, WhistleRange;
         readonly ConfigFile file;
 
@@ -49,6 +49,9 @@ namespace PegasusMod
             GroundTurn = F(R, "TurnOnGround", 120f, 10f, 720f, "How fast it turns on the ground, in degrees a second.");
             AirTurn = F(R, "TurnInAir", 75f, 10f, 720f, "How fast it turns in the air, in degrees a second.");
             Climb = F(R, "ClimbSpeed", 0.6f, 0.1f, 2f, "How fast it rises and sinks, compared with how fast it goes forwards.");
+            DiveGain = F(R, "DiveAcceleration", 4f, 0f, 30f, "How fast it picks up speed diving (m/s each second), going straight down; less the shallower the dive. There's no top speed going down. Swift wings make it more. 0 = diving doesn't speed it up. Each rider's own setting applies to their ride.");
+            ClimbLoss = F(R, "ClimbDeceleration", 4f, 0f, 30f, "How fast it loses speed climbing (m/s each second), going straight up; less the shallower the climb. It never goes slower than the rider's walking speed. 0 = climbing doesn't slow it.");
+            LevelEase = F(R, "LevelFlightEase", 2f, 0.1f, 30f, "How fast it goes back to its normal speed in level flight or hovering, after a dive or a climb (m/s each second). The fly-by-itself flights (H, J) always go at the normal speed.");
             Stamina = F(R, "FlyingSeconds", 90f, 1f, 3600f, "How long it can stay in the air, including hovering. When it runs out, it glides down.");
             Rest = F(R, "RestSeconds", 30f, 1f, 3600f, "How long it takes to get all its stamina back on the ground.");
             MaxHeight = F(R, "MaxHeight", 60f, 5f, 300f, "How far above the highest outdoor monster point on the moon it can fly (m).");

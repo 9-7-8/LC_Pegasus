@@ -53,6 +53,16 @@ namespace PegasusMod
             float tack = Tack.Speed(p) * (p.Air ? Upgrades.AirSpeed : 1f); // Swift wings (0.6.20): faster in the air only
             float top = TopSpeed(player, Cargo.Extra(p)) * tack, full = Mathf.Max(0.1f, RunSpeed(player) * tack);
             float faster = full / c.StartTime.Value, slower = full / (p.Air ? c.AirStop.Value : c.GroundStop.Value);
+            bool down = p.Stamina <= 0f || p.Dying || p.Data != null && p.Data.Food <= 0f;
+            // Dive and climb momentum (0.6.23): in the air its speed is p.Momentum instead of the cruise speed (top)
+            float cruise = top;
+            if (p.Air && !ReturnHome.Active) top = Momentum(p, player, cruise, tack, down, dt);
+            else
+            {
+                p.Momentum = -1f;
+                // the fly-by-itself flights and the ground go at their own speed: anything built up in a dive fades in about a second
+                Bleed(p, cruise, faster, dt);
+            }
 
             var want = Vector3.zero;
             if (k.Move.sqrMagnitude > 0.04f)
@@ -69,7 +79,6 @@ namespace PegasusMod
                 // No room to turn: it steps sideways or backwards out of there instead
                 if (!turned && off > 30f) want = Quaternion.Euler(0f, way, 0f) * Vector3.forward * Mathf.Min(1.5f, top);
             }
-            bool down = p.Stamina <= 0f || p.Dying || p.Data != null && p.Data.Food <= 0f;
             if (p.Air)
             {
                 if (down) want.y = -4f;             // too tired, hungry or hurt: it glides down, and can still be steered
@@ -77,6 +86,42 @@ namespace PegasusMod
             }
             else if (k.Up && !down && p.Stamina > 0.1f) p.TakeOff(4f);
             p.Drive(want, faster, slower, dt);
+            // It hit something: what's left of its speed is its momentum now (never below cruise speed, which it gets back anyway)
+            float wanted = want.magnitude;
+            if (p.Momentum > cruise && wanted > 1f && p.Vel.magnitude < wanted * 0.7f) p.Momentum = Mathf.Max(cruise, p.Momentum * p.Vel.magnitude / wanted);
+        }
+
+        /// <summary>Its speed in the air (m/s), from how steeply it's going (0.6.23, the owner's ask: "flying down on a pegasus should
+        /// make you pick up speed, and flying up slows you down. The slowest you can be is player walking speed, no cap on downwards
+        /// speed"). Diving gains DiveAcceleration (at a straight-down dive; less the shallower it is) with no top speed; climbing loses
+        /// ClimbDeceleration, down to the rider's own walking speed (the game's movementSpeed); level flight eases back to the cruise
+        /// speed at LevelFlightEase. Swift wings raise the cruise speed and the dive's gain by the same amount.</summary>
+        internal static float Momentum(Pegasus p, PlayerControllerB player, float cruise, float tack, bool down, float dt)
+        {
+            var c = Plugin.C;
+            float floor = Mathf.Min(cruise, Mathf.Max(0.5f, player.movementSpeed));
+            if (p.Momentum < 0f) p.Momentum = cruise; // just took off
+            float speed = p.Vel.magnitude;
+            float steep = speed > 0.5f ? -p.Vel.y / speed : 0f; // the sine of the angle it's going down at (climbing: below 0)
+            float s = p.Momentum;
+            if (steep > 0.05f && !down) s += c.DiveGain.Value * tack * steep * dt;               // diving (not a tired glide)
+            else if (steep < -0.05f) s = Mathf.Max(Mathf.Min(s, floor), s - c.ClimbLoss.Value * -steep * dt); // climbing, never below the floor
+            else s = Mathf.MoveTowards(s, cruise, c.LevelEase.Value * dt);                      // level, or hovering
+            if (float.IsNaN(s) || float.IsInfinity(s)) s = cruise;
+            return p.Momentum = s;
+        }
+
+        /// <summary>Takes its speed down to this, quickly but not in one frame: within about a second however fast it was going.</summary>
+        static void Bleed(Pegasus p, float limit, float faster, float dt)
+        {
+            if (p.Air)
+            {
+                float speed = p.Vel.magnitude;
+                if (speed > limit * 1.05f) p.Vel *= Mathf.MoveTowards(speed, limit, Mathf.Max(faster, (speed - limit) * 3f) * dt) / speed;
+                return;
+            }
+            var flat = new Vector3(p.Vel.x, 0f, p.Vel.z); float f = flat.magnitude;
+            if (f > limit * 1.05f) { flat *= Mathf.MoveTowards(f, limit, Mathf.Max(faster, (f - limit) * 3f) * dt) / f; p.Vel = new Vector3(flat.x, p.Vel.y, flat.z); } // landing out of a dive: it skids down to a gallop
         }
 
         internal static void On(Pegasus p)

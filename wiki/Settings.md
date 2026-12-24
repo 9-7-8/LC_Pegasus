@@ -28,6 +28,9 @@ They're in `BepInEx/config/nine78.pegasusinajar.cfg`. The file kept its old name
 | `TurnOnGround` | 120 | How fast it turns on the ground, in degrees a second. |
 | `TurnInAir` | 75 | How fast it turns in the air, in degrees a second. |
 | `ClimbSpeed` | 0.6 | How fast it rises and sinks, compared with how fast it goes forwards. |
+| `DiveAcceleration` | 4 | How fast it picks up speed diving (m/s each second), going straight down; less the shallower the dive. There's no top speed going down. Swift wings make it more. 0 = diving doesn't speed it up. Each rider's own setting applies to their ride. |
+| `ClimbDeceleration` | 4 | How fast it loses speed climbing (m/s each second), going straight up; less the shallower the climb. It never goes slower than the rider's walking speed. 0 = climbing doesn't slow it. |
+| `LevelFlightEase` | 2 | How fast it goes back to its normal speed in level flight or hovering, after a dive or a climb (m/s each second). The fly-by-itself flights (H, J) always go at the normal speed. |
 | `FlyingSeconds` | 90 | How long it can stay in the air, including hovering. When it runs out, it glides down. |
 | `RestSeconds` | 30 | How long it takes to get all its stamina back on the ground. |
 | `MaxHeight` | 60 | How far above the highest outdoor monster point on the moon it can fly (m). |

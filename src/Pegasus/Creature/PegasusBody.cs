@@ -115,12 +115,21 @@ namespace PegasusMod
             transform.position = pos;
         }
 
+        internal const float MostStep = 1f; // the furthest it flies between checks (m): fast dives move in steps this long (0.6.23)
+
         void FlyStep(float dt)
         {
-            var pos = Sweep(transform.position, Vel * dt, 0f, transform.eulerAngles.y);
-            if (sinceTakeOff > 0.4f && Vel.y <= 0.05f && Ground(pos, 0.5f, 0.2f, out var hit) && hit.normal.y > 0.55f && (Vel.y < -0.3f || hit.point.y > pos.y - 0.05f))
+            var pos = transform.position;
+            // In steps, so that at a dive's speeds it still finds the ground to land on, and every step's sweep starts clear of things
+            int steps = Mathf.Clamp(Mathf.CeilToInt(Vel.magnitude * dt / MostStep), 1, 64);
+            for (int i = 0; i < steps; i++)
             {
-                Air = false; Vel.y = 0f; pos.y = hit.point.y;
+                pos = Sweep(pos, Vel * (dt / steps), 0f, transform.eulerAngles.y);
+                if (sinceTakeOff > 0.4f && Vel.y <= 0.05f && Ground(pos, 0.5f, 0.2f, out var hit) && hit.normal.y > 0.55f && (Vel.y < -0.3f || hit.point.y > pos.y - 0.05f))
+                {
+                    Air = false; Vel.y = 0f; pos.y = hit.point.y;
+                    break;
+                }
             }
             transform.position = pos;
         }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.23
+- **Diving picks up speed, climbing loses it.** In the air, sinking (Shift) while flying makes the pegasus faster and faster, with no top speed going down; rising (Space) slows it, never below the rider's walking speed; level flight and hovering ease it back to its normal speed. The steeper the dive or climb, the bigger the change. Swift wings still matter: they raise the normal speed and make dives speed up faster. New rider settings in `[Riding]`: `DiveAcceleration` (4 m/s each second, straight down), `ClimbDeceleration` (4, straight up) and `LevelFlightEase` (2); also in LethalConfig.
+- The fly-by-itself flights (H, J) ignore it: they always fly at the normal speed, and any speed from a dive fades within about a second when one starts. Landing out of a fast dive skids down to a gallop the same way. Hitting something takes away the speed it stops.
+- Fast dives can't pass through the ground: it moves at most 1 m between checks, and lands wherever it meets ground on the way. There's still no fall damage for the pegasus or its rider.
+- Other players see a fast pegasus where it is: their game carries it on at its last speed instead of trailing behind it, and only jumps it on a big gap.
+
 ## 0.6.22
 - **With Company R&D, Ship homing and Main door homing are research**, like the pegasus upgrades: two projects (Pegasus ship homing, Pegasus main door homing), one level each, paid in scrap at the bench, and the store doesn't sell them. `FlyBackToShip` and `FlyToMainEntrance` have a new choice, CompanyRnD, and it's the new default (StorePurchase, On and Off are still there). Without Company R&D, CompanyRnD means StorePurchase ($200 each in the store, as before), with one warning in the log. A homing already bought still works. Settings files made by an older version keep the value they have.
 - **U is now "Put in ship".** With [ShipInventoryUpdated](https://thunderstore.io/c/lethal-company/p/LethalCompanyModding/ShipInventoryUpdated/) installed and its chute on the ship, U puts what's in the saddlebags straight into the ship inventory, for everyone. Anything its chute wouldn't take (its blacklist, a full inventory), and anything that goes wrong, goes onto the ship's floor as before, so nothing is lost. Without it, U works as before.

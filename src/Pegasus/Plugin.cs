@@ -17,7 +17,7 @@ namespace PegasusMod
     [BepInDependency(ShipInventorySupport.Guid, BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
-        public const string Guid = "nine78.pegasusinajar", Name = "Pegasus", Version = "0.6.22";
+        public const string Guid = "nine78.pegasusinajar", Name = "Pegasus", Version = "0.6.23";
         internal static ManualLogSource Log;
         internal static Cfg C;
         /// <summary>Runs coroutines that must outlive a pegasus (the ship inventory hand-over).</summary>

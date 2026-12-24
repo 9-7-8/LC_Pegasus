@@ -18,6 +18,7 @@ namespace PegasusMod
         internal int Rider = -1;            // the rider's player number
         internal bool Known;                // we've heard from the host about it
         internal Vector3 Vel;
+        internal float Momentum = -1f;      // its rider's speed in the air, built up by diving and lost by climbing (m/s; -1 = not flying). See Riding.Momentum
         internal float Yaw, Stamina = 1f;   // stamina: 0 to 1
         internal bool Air;
         internal Vector3 Home;              // host: where it stays (tame: where it was got off, woke up or was called to; wild: where it was found)
@@ -179,10 +180,12 @@ namespace PegasusMod
             }
             else if (heard)
             {
-                // Where it should be by now, allowing for the time since we last heard
-                var to = netPos + Vel * Mathf.Min(Time.time - netAt, 0.25f);
-                float far = Vector3.Distance(transform.position, to);
-                transform.position = far > 12f ? to : Vector3.Lerp(transform.position, to, 1f - Mathf.Exp(-12f * dt));
+                // Where it should be by now, allowing for the time since we last heard. It goes on at its last speed and eases
+                // out the difference, so it doesn't trail behind at a dive's speeds (0.6.23); only a big jump is a jump
+                var to = netPos + Vel * Mathf.Min(Time.time - netAt, 0.35f);
+                var ahead = transform.position + Vel * dt;
+                float far = Vector3.Distance(ahead, to);
+                transform.position = far > 12f + Vel.magnitude * 0.5f ? to : Vector3.Lerp(ahead, to, 1f - Mathf.Exp(-12f * dt));
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0f, Yaw, 0f), 1f - Mathf.Exp(-10f * dt));
             }
             Animate(dt);
