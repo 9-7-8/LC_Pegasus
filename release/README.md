@@ -8,48 +8,31 @@
 
 **Tame a wild pegasus, ride it across the moon, and fly your scrap back to the ship.**
 
-Walking loot from the main entrance back to the ship, one trip after another, is the slowest and most tedious part of Lethal Company. Pegasus turns it into a side quest: find a wild pegasus on the moon, win it over with a carrot (or jump on and hope it doesn't throw you off a cliff), then ride it across the map, soar over the terrain and carry a whole haul home in its saddlebags. Made for Lethal Company v81.
-
-*Formerly **Pegasus in a Jar**. Since 0.3.0 there's no jar: your pegasus stays where you leave it, comes when you whistle, and rides home with you as a figurine. Your saves and settings carry over, and old jars are paid back.*
+Walking loot from the main entrance back to the ship, one trip after another, is the slowest part of Lethal Company. Pegasus turns it into a side quest: find a wild pegasus on the moon, win it over with a carrot (or jump on and hope it doesn't throw you off), then ride it across the map, soar over the terrain and carry a whole haul home in its saddlebags. A rideable, flying mount and scrap transport for Lethal Company v81.
 
 ![A player gliding on a pegasus with its wings spread, high above Experimentation](https://raw.githubusercontent.com/9-7-8/LC_Pegasus/main/docs/wiki-images/gliding-in-game.jpg)
 
 *All the screenshots on this page were taken in the game by automatic tests, and all except this one used an extra light. The credits are at the bottom.*
 
-## Why install it
-
-- **Faster scrap runs.** It moves as fast as a running player, on the ground or in the air, and heavy loads slow it only a quarter as much as they'd slow you.
-- **Carry more than four items.** Up to 8 saddlebags, one item each, two-handed scrap included. One key unloads the lot into the ship.
-- **Fly over the awkward parts of a moon.** Cliffs, long detours and ship landings far from the main entrance matter less when you can take off and glide.
-- **A mount that behaves.** Get off and it stays right there. Press **K** to whistle, and it trots or flies over to you. No more hunting for your horse.
-- **Never leave it behind by accident.** When the ship takes off, every tame pegasus shrinks into a little figurine on the ship's floor and wakes up once you land. Its saddlebags are unloaded into the ship for you (into the ship inventory, with ShipInventoryUpdated and its chute).
-- **A new reason to visit dangerous moons.** Wild pegasi are likelier on riskier moons, so taming one is a reward for going somewhere scary.
-- **A slightly silly side quest for the whole crew.** A failed taming flings the rider high into the air. The landing always hurts, and one throw in ten is deadly. Great for everyone watching. Falling off a tame one can't kill you.
-- **Something to look after.** It gets hungry and it can be hurt. A starving one goes off to find food by itself, so it's a small, satisfying chore instead of a chore that ruins your run.
-
 ## Problems this solves
-
-If any of these sound like your runs, this mod is for you:
-
 - "Carrying scrap back to the ship takes forever" or "the ship is so far from the main entrance"
 - "My inventory is full" and "I can only carry four items"
 - "Two-handed scrap takes up my hands and slows me down"
-- "Heavy scrap makes me too slow to outrun monsters"
-- "I forgot my pet on the moon", "my mount wandered off before we left" or "where did my horse go?"
-- "Falling off my mount killed me"
+- "I forgot my pet on the moon" or "where did my horse go?"
 - Looking for a **Lethal Company mount mod**, a **rideable horse**, a **flying mount**, a **pet you can ride and call with a whistle**, or a **scrap transport mod** that fits the game's feel
 
-## How it works
-
-1. **Buy a carrot** (30 credits) at the terminal.
-2. **Find a wild pegasus.** Every moon has some waiting (1 to 3), and riskier moons have more. **Feed it the carrot** to tame it. Or jump on and hope: it might climb up and throw you off. **The landing always hurts, and 10% of throws kill you** (the host can change the chance).
-3. **Ride it outdoors (E).** It walks and flies with momentum like a real horse. Hold Jump to rise, and Sprint (Shift) to sink. Flying uses stamina. When that runs out, it glides down safely.
-4. **Get off, and it stays put.** It waits right where you left it (on the ground below, if you got off in the air), head up, looking around, flicking its ears and tail, and now and then grazing or settling its wings. **Press K to whistle** outdoors or in the ship, and every tame pegasus within 150 m comes to you.
-5. **Let it fly you.** Get **Ship homing** and **Main door homing**: with Company R&D, research them (paid in scrap); without it, buy them at the terminal ($200 each, in the Pegasus section with hay and saddlebags). Then, riding outdoors, press **H** to fly back into the ship, or **J** to fly to the facility's main entrance. Any move key takes the reins back. The host can make them free or turn them off instead.
-6. **Make it better.** Three upgrades for every pegasus on the ship: **Swift wings** (flies 25% faster), **Strong back** (eats a third less, and weight slows it half as much) and **Hardy heart** (50% more health). With Company R&D, each is a research project paid in scrap, with no level cap. Without it, type `swift wings`, `strong back` or `hardy heart` at the terminal ($300, $250, $350).
-7. **Give it saddlebags** (60 credits each, up to 8). Each one holds an item of any size, except bodies. Press **B** to put an item in or take one out, and **U** by the ship to put everything in the ship. With [ShipInventoryUpdated](https://thunderstore.io/c/lethal-company/p/LethalCompanyModding/ShipInventoryUpdated/) and its chute on the ship, U puts it straight into the ship inventory.
-8. **Keep it fed.** Riding makes it hungry, and heavy loads make it hungrier. It slowly grazes outdoors when nobody is riding it. For a quick meal, land and type `hay` at the terminal (50 credits) to fill the haynet inside the ship, by the file cabinet. A starving pegasus walks to the hay, or out to the grass, by itself. Hay in the net also calls the wild pegasi on the moon: each one comes once for a meal, which makes it easier to tame, and then waits just outside the ship.
-9. **Just leave.** As the ship takes off, every tame pegasus becomes a little figurine on the ship's floor, and it's itself again once you land. The host can turn that off, and then any left outdoors are gone for good.
+## What you get
+- **Wild pegasi on every moon** (1 to 3, more on riskier moons, never at the Company). Feed one a **carrot** (30 credits) to tame it. Or jump on and hope: it may climb and throw you off. The landing always hurts, and one throw in ten kills.
+- **Ride it outdoors (E).** It is as fast as a running player, on the ground and in the air. Hold Jump to rise and Sprint to sink. Diving picks up speed, climbing loses it. Flying uses stamina; when that runs out, it glides down.
+- **It stays where you get off, and comes when you whistle (K)**, from up to 150 m.
+- **Saddlebags** (60 credits each, up to 8). Each holds one item of any size, except bodies. **B** puts an item in or takes one out. **U** by the ship puts everything in the ship.
+- **It flies you by itself.** With Ship homing and Main door homing, **H** flies you back into the ship and **J** to the facility's main entrance. Research them with Company R&D, or buy them at the terminal (200 each).
+- **Three upgrades for every pegasus on the ship:** Swift wings (flies faster), Strong back (eats less, weight slows it less) and Hardy heart (more health). Research them with Company R&D, or buy them at the terminal.
+- **Keep it fed.** Riding makes it hungry. It grazes outdoors when nobody rides it. Type `hay` at the terminal (50 credits) to fill the haynet inside the ship. Hay also calls each wild pegasus once for a meal, which makes it easier to tame.
+- **It comes along as a figurine.** When the ship takes off, every tame pegasus becomes a little figurine on the ship's floor, its bags are unloaded into the ship, and it wakes up once you land.
+- **Every pegasus has its own name and coat**: bay, dapple grey, spotted, pinto, magical, rare pure black and pure white, and many more.
+- **It can be hurt, and it can die for good.** Hits on the rider hurt it too. In a storm, lightning can strike it if you or its bags carry metal scrap. A dying pegasus lands you safely first.
+- **Scan** outdoors or in the ship to see where your tame pegasi are, with their food and health.
 
 ## Screenshots
 
@@ -90,36 +73,40 @@ If any of these sound like your runs, this mod is for you:
 
 </details>
 
-- **Its own name and coat:** bay, dapple grey, spotted, pinto, magical, rare pure black and pure white, and many more. The coats are painted with code adapted from [Procedural Horse Coats](https://github.com/9-7-8/Procedural-Horse-Coats).
-- **Easy to find again.** A tame one stays where you got off, and comes when you whistle. By itself, it stays out of water and quicksand, away from deadly places, and off the edge of the map. Scanning outdoors or in the ship shows where your tame ones are, anywhere on the map.
-- **Real danger.** Monsters go after the rider, not the pegasus, but hits on the rider hurt it too. It can die for good, but it lands you safely first, and everything it was carrying drops there.
-- **Watch the weather:** in a storm, lightning can strike it if you or its bags have metal scrap.
+The coats are painted with code adapted from [Procedural Horse Coats](https://github.com/9-7-8/Procedural-Horse-Coats).
 
-## Settings and other mods
+## What it needs
+- Lethal Company v81, BepInEx 5 and [LethalLib](https://thunderstore.io/c/lethal-company/p/Evaisa/LethalLib/).
+- **Everyone needs the mod, in the same version.** Settings aren't shared between players, so it's best if they match.
 
-- **Nearly everything has a setting:** speed, flying time, prices, hunger, how often wild ones appear on each moon, how far your whistle carries, whether pegasi come along as figurines, your own whistle and bag keys, and whether you see its idle moves.
-- **[LethalConfig](https://thunderstore.io/c/lethal-company/p/AinaVT/LethalConfig/):** every setting is in its in-game menu, with sliders and dropdowns.
-- **[Coroner](https://thunderstore.io/c/lethal-company/p/EliteMasterEric/Coroner/):** deaths a pegasus causes (thrown off while taming, falling off, lightning) get their own lines on the performance report.
-- **[Store Sections](https://github.com/9-7-8/LC_StoreSections):** the saddlebag, carrots, hay, the homing and the upgrades get their own PEGASUS section in the store.
-- **[Company R&D](https://thunderstore.io/c/lethal-company/p/9_7_8/CompanyRnD/):** a pegasus you leave at the Company is still there when you come back, and has been fed. The three upgrades, Ship homing and Main door homing are research projects paid in scrap (settings turn that off). If you like, taming and saddlebags can become research too (two settings; off by default).
-- **Make your own add-ons:** Pegasus has a public API for other mods: new coats (wild ones can wear them too), saddles and other tack, names, and events. See the [GitHub page](https://github.com/9-7-8/LC_Pegasus#public-api-for-other-mods).
+Works with:
+- **[LethalConfig](https://thunderstore.io/c/lethal-company/p/AinaVT/LethalConfig/):** every setting in its in-game menu.
+- **[Coroner](https://thunderstore.io/c/lethal-company/p/EliteMasterEric/Coroner/):** deaths a pegasus causes get their own lines on the performance report.
+- **[Company R&D](https://thunderstore.io/c/lethal-company/p/9_7_8/CompanyRnD/):** the upgrades and both homings are research projects paid in scrap. A pegasus you leave at the Company is still there when you come back, and has been fed. Taming and saddlebags can be research too (two settings, off by default).
+- **[Store Sections](https://github.com/9-7-8/LC_StoreSections):** everything Pegasus sells gets its own PEGASUS section in the store.
+- **[ShipInventoryUpdated](https://thunderstore.io/c/lethal-company/p/LethalCompanyModding/ShipInventoryUpdated/):** with its chute on the ship, U and take-off put the bags' items straight into the ship inventory.
+
+**Make your own add-ons:** Pegasus has a public API for other mods: new coats, saddles and other tack, names, and events. See the [developer notes](https://github.com/9-7-8/LC_Pegasus/blob/main/DEVELOPERS.md#public-api-for-other-mods).
+
+## Settings
+Nearly everything has a setting: speed, flying time, prices, hunger, how many wild pegasi each moon has, taming and throw chances, how far your whistle carries, whether pegasi come along as figurines, and your own keys. They are in the BepInEx config file, or in LethalConfig in game. The [wiki](https://github.com/9-7-8/LC_Pegasus/blob/main/wiki/Settings.md) lists them all.
 
 ## Good to know
-
-- **Everyone needs the mod, and the same version.** Settings aren't shared between players, so it's best if they match.
-- **It has had one session with two people so far** (see Testing below). Pegasi belong to the whole crew, and the [wiki](https://github.com/9-7-8/LC_Pegasus/blob/main/wiki/Playing-Together.md) explains how it's meant to work with friends.
-- **Its wings and tail can go through walls.** The rest of its body can't, unless it's stuck on the way back to its spot with no rider, or its spot is right next to a wall.
+- Its wings and tail can go through walls.
+- It can't go inside the facility. A figurine can be carried in, but only wakes on the ship's floor or outdoors.
+- With `FigurinesWhenLeaving` off, a pegasus left outdoors is gone for good (except at the Company with Company R&D).
+- The whistle and the other Pegasus keys are set in the settings, not in the game's controls menu, and don't work on a gamepad.
+- Pegasi are saved in orbit, like the ship. A crash or quit on a moon rolls them back to the last save.
+- Mods that change the inside of the ship may put the haynet in the wrong place. Mods that replace player models may not sit right. Neither has been tested.
 - **Coming from Pegasus in a Jar?** Your saves and settings carry over. Each old jar is paid back, and a full one becomes a figurine of its pegasus. [The wiki](https://github.com/9-7-8/LC_Pegasus/blob/main/wiki/Old-Jars.md) has the details.
-- **Stuck? [The wiki](https://github.com/9-7-8/LC_Pegasus/blob/main/wiki/Home.md) explains everything (spoilers!),** including [problems and fixes](https://github.com/9-7-8/LC_Pegasus/blob/main/wiki/Problems-and-Fixes.md).
+- **Stuck? [The wiki](https://github.com/9-7-8/LC_Pegasus/blob/main/wiki/Home.md) explains everything (spoilers),** including [playing together](https://github.com/9-7-8/LC_Pegasus/blob/main/wiki/Playing-Together.md) and [problems and fixes](https://github.com/9-7-8/LC_Pegasus/blob/main/wiki/Problems-and-Fixes.md).
 
 **If something breaks,** please [report it on GitHub](https://github.com/9-7-8/LC_Pegasus/issues) and include your `LogOutput.log`. Check it for anything private first.
 
 ## Making a video?
-
-**We'd love to see our mods in YouTube videos!** If you use one, please [open an issue on GitHub](https://github.com/9-7-8/LC_Pegasus/issues/new) and leave us a comment with the link, so we can watch it.
+**We'd love to see our mods in YouTube videos.** If you use one, please [open an issue on GitHub](https://github.com/9-7-8/LC_Pegasus/issues/new) and leave us a comment with the link, so we can watch it.
 
 ## Credits and licence
-
 The code is GPL-3.0, and it's [on GitHub](https://github.com/9-7-8/LC_Pegasus). The models have their own licences:
 
 - [Pegasus](https://sketchfab.com/3d-models/pegasus-2e52fb6f83d145d09e8e32d57d24b404) by Erina eka syaharani, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed
@@ -129,12 +116,7 @@ The code is GPL-3.0, and it's [on GitHub](https://github.com/9-7-8/LC_Pegasus). 
 CREDITS.md, inside the download, says what was changed. This is an unofficial fan mod, not connected to the game's developer.
 
 ## Testing
-
-**On 2026-12-06 two people played it together for the first time,** with a large modpack: taming a wild pegasus and turning one into a figurine both worked. They also found a pegasus stuck outside the map on Crystallum, a cave moon; that's fixed in 0.3.0, and an automated run on Crystallum passed. Before that it had been through our own automated checks in the game, on Lethal Company v81, with one player (the host): the jar (before 0.3.0), riding and flying, the saddlebags, food and hay, wild pegasi, hazards, lightning, saving after a crash or quitting, and Company R&D. 0.1.3 fixes an error Coroner logged on every pegasus death; we checked it with a real fall from a pegasus, with Coroner installed: the right line on the report, and no error. **0.2.0** passed every one of those checks again with the mods most players run (MoreCompany, LethalConfig, Coroner, Lategame Upgrades, LethalLevelLoader, the reserved slots and their libraries), including the haynet staying away until you buy hay.
-
-On 2026-12-02, 2026-12-05, 2026-12-06 (0.2.0) and 2026-12-07 (0.3.0 and 0.3.1) and 2026-12-08 (0.4.0) we also ran an automated two-client check over LAN (two copies of the game on one PC, driven by a test program, not people): the second player joined, died and came back in orbit, and both games saw the same pegasus. That catches basic multiplayer errors, but it isn't a multiplayer test. The logs are [on GitHub](https://github.com/9-7-8/LC_Pegasus/tree/main/test-logs).
-
-Not tested yet: the idle moves from 0.6.3 (checked in code only so far), how riding feels and sounds, monsters attacking riders, most other moons and modded moons, mods that replace player models, and big modpacks. Details are in [TESTING.md](https://github.com/9-7-8/LC_Pegasus/blob/main/TESTING.md).
+Tested with the mod's own automated in-game tests with one player, and with two copies of the game over LAN on one PC. Two people have played it together once, on an early version: taming a wild pegasus and the figurine both worked. Flying by itself to the ship or the main entrance, the upgrades, dive speed and the idle moves have no recorded test run in the game yet. Also not tested: monsters attacking riders, most other moons, and big modpacks. The logs are [on GitHub](https://github.com/9-7-8/LC_Pegasus/tree/main/test-logs), and details are in [TESTING.md](https://github.com/9-7-8/LC_Pegasus/blob/main/TESTING.md).
 
 <details><summary>Every test run (78)</summary>
 
