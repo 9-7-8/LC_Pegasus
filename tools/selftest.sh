@@ -27,7 +27,7 @@ rm -f "$BASE/BepInEx/plugins/Pegasus/Pegasus.dll"   # its old name, which would 
 cp "$REPO/src/Pegasus/bin/Debug/netstandard2.1/PegasusInAJar.dll" "$BASE/BepInEx/plugins/Pegasus/" || exit 2
 RND="$BASE/BepInEx/plugins/CompanyRnD"; EXTRA=""; TRIES=520
 if [ "$1" = "rnd" ]; then
-  R="$REPO/../lethal-company"; mkdir -p "$RND"
+  R="$REPO/../company-rnd"; mkdir -p "$RND"
   cp "$R/src/CompanyRnD/bin/Release/netstandard2.1/CompanyRnD.dll" "$RND/" && cp "$R/unity-project/Build/companyrnd" "$RND/" || exit 2
   EXTRA="--pegasus-rnd"; TRIES=800
   case "$2" in reload-crash|reload-quit|reload-check) EXTRA="$EXTRA --pegasus-$2";; esac   # see tools/reload_test.sh
