@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 namespace PegasusMod
 {
-    /// <summary>The whistle (her ask, 2026-12-06: "we need a whistle come to me key for pegasus"). The local player presses
+    /// <summary>The whistle. The local player presses
     /// WhistleKey (K by default) outdoors or in the ship, and the host calls every tame pegasus that can hear it (Net.Whistle).</summary>
     internal static class WhistleKey
     {

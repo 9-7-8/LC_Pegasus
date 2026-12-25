@@ -22,7 +22,7 @@ namespace PegasusMod
         // ---------------- finding them ----------------
         static string Letters(string s) => new string((s ?? "").ToLowerInvariant().Where(char.IsLetter).ToArray());
 
-        /// <summary>How many wild ones wait on this moon (her pick, 2026-12-05: 1 on D to A, 2 on S and S+, 3 on S++ and S+++;
+        /// <summary>How many wild ones wait on this moon (by default 1 on D to A, 2 on S and S+, 3 on S++ and S+++;
         /// a risk level of the moon's own counts as D to A). "moons" is the MoonCounts setting.</summary>
         internal static int Count(string planet, string risk, string moons, int safe, int risky, int riskiest)
         {
@@ -83,7 +83,7 @@ namespace PegasusMod
         internal static bool Kills(float deathRoll) => deathRoll * 100f < Plugin.C.ThrowDeath.Value;
 
         /// <summary>Host: someone has jumped on. "roll" decides taming; "deathRoll" (0 to 1, random if left out) decides whether a
-        /// throw kills (her ask, 2026-12-05: ThrowDeathChance, 10% by default). Both are rolled here, once, and sent to everyone.</summary>
+        /// throw kills (ThrowDeathChance, 10% by default). Both are rolled here, once, and sent to everyone.</summary>
         internal static void JumpedOn(Pegasus p, PlayerControllerB who, float roll, float deathRoll = -1f)
         {
             float top = UnityEngine.Random.Range(Mathf.Min(Plugin.C.ThrowMin.Value, Plugin.C.ThrowMax.Value), Mathf.Max(Plugin.C.ThrowMin.Value, Plugin.C.ThrowMax.Value));
@@ -119,7 +119,7 @@ namespace PegasusMod
         }
 
         /// <summary>Host: after a try that didn't tame it, it flies back to where that ride began and stays around there, so it
-        /// can be found and tried again (her ask, 2026-12-04: it had seemed to disappear).</summary>
+        /// can be found and tried again.</summary>
         internal static void GoBack(Pegasus p)
         {
             if (p.MountedAt == Vector3.zero || p.Data == null || !p.Data.Wild || p.Dead || p.Dying || p.Rider >= 0) return;

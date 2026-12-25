@@ -314,7 +314,7 @@ public class TackPlugin : BaseUnityPlugin
 
 ## Game methods it patches
 
-**26 game methods, 31 patches.** Generated from the built Release DLL (`PegasusInAJar.dll` 0.1.2, plus rows 23 to 26 added by hand after it) with a Mono.Cecil inventory of Harmony attributes, manual `Harmony.Patch` calls and MonoMod `On.`/`IL.` hooks, and checked against the `[HarmonyPatch]` attributes in the source (0.3.0). All are Harmony attribute patches applied by one `Harmony.PatchAll` in `Plugin.Awake`. There are **no transpilers, no manual patches and no MonoMod hooks**. `PlayerControllerB` is in `GameNetcodeStuff`; the other types are in the global namespace of `Assembly-CSharp`. The Coroner prefix is applied whether or not Coroner is installed, but returns at once without it.
+**26 game methods, 34 patches.** Generated from the built Release DLL (`PegasusInAJar.dll` 0.1.2, plus rows 23 to 26 added by hand after it) with a Mono.Cecil inventory of Harmony attributes, manual `Harmony.Patch` calls and MonoMod `On.`/`IL.` hooks, and checked against the `[HarmonyPatch]` attributes in the source (0.3.0). All are Harmony attribute patches applied by one `Harmony.PatchAll` in `Plugin.Awake`. There are **no transpilers, no manual patches and no MonoMod hooks**. `PlayerControllerB` is in `GameNetcodeStuff`; the other types are in the global namespace of `Assembly-CSharp`. The Coroner prefix is applied whether or not Coroner is installed, but returns at once without it.
 
 | # | Game method | Patch | Can skip the original? | Patch method | Why |
 |---|---|---|---|---|---|
@@ -323,7 +323,10 @@ public class TackPlugin : BaseUnityPlugin
 | 2 | `PlayerControllerB::DamagePlayer` | Prefix | No | `Care/HurtPatches.Damage` | Records the local player's health and the pegasus they're riding before the hit |
 | 2 | `PlayerControllerB::DamagePlayer` | Postfix | No | `Care/HurtPatches.Damaged` | If the rider really lost health (or died), asks the host to hurt the pegasus by the same amount; hits from other players only with `CrewCanHurtIt` |
 | 3 | `Terminal::ParsePlayerSentence` | Prefix | Yes (returns bool) | `Haynet/TerminalPatches.Buy` | `HarmonyPriority.High`. If the typed text is exactly `hay` or `buy hay` (and no confirmation is pending), returns its own node and **skips the original**; otherwise runs the original |
+| 3 | `Terminal::ParsePlayerSentence` | Prefix | Yes (returns bool) | `FlyUnlocks/TerminalPatches.Buy` | `HarmonyPriority.High`. The same for the two homing purchases' words: returns its own node and **skips the original** only when the typed text is one of them |
+| 3 | `Terminal::ParsePlayerSentence` | Prefix | Yes (returns bool) | `Upgrades/TerminalPatches.Buy` | `HarmonyPriority.High`. The same for the three pegasus upgrades' words |
 | 4 | `Terminal::TextPostProcess` | Prefix | No | `Haynet/TerminalPatches.List` | Adds the hay line after `[buyableItemsList]` on the store page |
+| 4 | `Terminal::TextPostProcess` | Prefix | No | `FlyUnlocks/TerminalPatches.List` | Adds the homing lines and the upgrade lines that are for sale, after the hay line |
 | 5 | `StartOfRound::playersFiredGameOver` | Prefix | No | `CompanyStay/FiredPatch.Prefix` | Host, only with a Company R&D older than 0.18.0 (newer ones raise `StorageFired`): when the crew is fired, forgets pegasi staying at the Company unless Company R&D keeps stored items, then saves |
 | 6 | `PlayerControllerB::KillPlayer` | Prefix | No | `CoronerSupport/Patches.Before` | Only when Coroner is installed: sets a pegasus cause of death on the local player's game (taming throw, falling off, lightning) |
 | 7 | `HUDManager::PingScan_performed` | Prefix | No | `Hud/ScanPatch.Prefix` | Remembers `playerPingingScan` before the scan input is handled |

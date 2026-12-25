@@ -64,7 +64,15 @@ namespace PegasusMod
             var s = Store.Get(shipId); var o = Store.Get(outId);
             File.WriteAllText(ExpectedPath, JsonConvert.SerializeObject(new Expected
             {
-                ShipId = shipId, ShipCoat = s.Coat, ShipName = s.Name, OutId = outId, OutCoat = o.Coat, OutName = o.Name, X = home.x, Y = home.y, Z = home.z,
+                ShipId = shipId,
+                ShipCoat = s.Coat,
+                ShipName = s.Name,
+                OutId = outId,
+                OutCoat = o.Coat,
+                OutName = o.Name,
+                X = home.x,
+                Y = home.y,
+                Z = home.z,
             }));
             yield return Leave();
             yield return Wait(4f); // the game has saved

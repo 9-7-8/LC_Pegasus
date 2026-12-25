@@ -63,7 +63,7 @@ namespace PegasusMod
 
         static System.Reflection.MethodInfo setCause;
 
-        /// <summary>0.6.8: Coroner's SetCauseOfDeath(player, cause) takes the cause as AdvancedCauseOfDeath in 2.4.2 (the pack's)
+        /// <summary>Coroner's SetCauseOfDeath(player, cause) takes the cause as AdvancedCauseOfDeath in 2.4.2 (the pack's)
         /// and as AdvancedCauseOfDeath? in some other versions; calling the one we were built against failed on the other
         /// ("method not found", caught, so only a warning and no death line). The (PlayerControllerB, cause) overload is found
         /// at run time instead, whichever it is, and the cause passed boxed, which fits both.</summary>

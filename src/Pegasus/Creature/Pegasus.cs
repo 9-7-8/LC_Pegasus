@@ -48,7 +48,7 @@ namespace PegasusMod
         /// <summary>The way its body leans.</summary>
         internal Transform Back => look;
         internal PegAnim Anim;
-        internal PegIdle Idle;              // what it does standing still with nobody on it (0.6.3)
+        internal PegIdle Idle;              // what it does standing still with nobody on it
         float bank, pitch, sendAt, sinceTakeOff, askAt, checkAt;
         Vector3 netPos; float netAt; bool heard;
         /// <summary>Where it really is: our own place for it if we're moving it, otherwise the last place we heard.</summary>
@@ -133,7 +133,7 @@ namespace PegasusMod
             if (isMe && !wasMe) Riding.On(this);
             heard = false; netPos = transform.position;
             Mind.Reset(this);
-            // a tame one stays where it was got off (her ask, 2026-12-06: "stay put wherever you get off of it")
+            // a tame one stays where it was got off
             if (who < 0 && Net.IsHost && Data != null && !Data.Wild) Mind.Settle(this);
             if (wasMe && !isMe && Data != null && !Data.Wild && !Dead && !Dying)
                 Hud.Say($"It'll stay here. Whistle for it : [{Cargo.KeyName(Plugin.C.WhistleKey.Value)}]");
@@ -181,7 +181,7 @@ namespace PegasusMod
             else if (heard)
             {
                 // Where it should be by now, allowing for the time since we last heard. It goes on at its last speed and eases
-                // out the difference, so it doesn't trail behind at a dive's speeds (0.6.23); only a big jump is a jump
+                // out the difference, so it doesn't trail behind at a dive's speeds; only a big jump is a jump
                 var to = netPos + Vel * Mathf.Min(Time.time - netAt, 0.35f);
                 var ahead = transform.position + Vel * dt;
                 float far = Vector3.Distance(ahead, to);
@@ -231,7 +231,7 @@ namespace PegasusMod
 #endif
         /// <summary>Host: a safety net. If nobody is riding it and it has been somewhere players can't reach (outside a cave
         /// moon's walls, above its roof, inside rock, under the ground) for RescueAfter seconds, it's put back at its home, or
-        /// the nearest outdoor monster point that has room (Crystallum, 2026-12-06).</summary>
+        /// the nearest outdoor monster point that has room (Crystallum).</summary>
         void Rescue()
         {
             if (Rider >= 0 || Dying || Break != Breaking.No || !Area.Known || InShipNow) { lostSince = -1f; return; }

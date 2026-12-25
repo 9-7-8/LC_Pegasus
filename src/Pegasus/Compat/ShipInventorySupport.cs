@@ -11,14 +11,13 @@ using UnityEngine;
 
 namespace PegasusMod
 {
-    /// <summary>ShipInventoryUpdated (soft dependency, 0.6.22; the owner: "u to put in ship" should "go automatically into the ship
-    /// inventory when that mod is installed"). With it installed and the ship's chute there (bought, or unlocked from the start by
+    /// <summary>ShipInventoryUpdated (soft dependency). With it installed and the ship's chute there (bought, or unlocked from the start by
     /// its own setting), U puts what's in the saddlebags straight into its ship inventory instead of onto the ship's floor. Each item
     /// is checked the way its chute checks a held item (its blacklist, room left, used up, a body, no prefab); one it would refuse
     /// goes onto the floor as before. Nothing may be lost, so an item only leaves its bag once the ship inventory really has it
     /// (its list has grown; it's a network list the host owns, so everyone sees it); if that doesn't happen within 3 s, the items
     /// go onto the floor. Everything is found by name at run time, so Pegasus doesn't need the DLL and any error means the floor.
-    /// Host only: it's called from Cargo.Unload (U) and Cargo.IntoShip (take-off, 0.6.24), which only the host runs. At take-off
+    /// Host only: it's called from Cargo.Unload (U) and Cargo.IntoShip (take-off), which only the host runs. At take-off
     /// the items go onto the ship's floor before the ship inventory has them; Finish then takes them from there.</summary>
     internal static class ShipInventorySupport
     {
@@ -74,7 +73,7 @@ namespace PegasusMod
         {
             if (!Installed || !Ready()) return false;
             try { return instance.GetValue(null) != null && (bool)chuteUnlocked.Invoke(null, null); }
-            catch { return false; }
+            catch { return false; }   // can't be asked: the items go onto the ship's floor, as without the mod
         }
 
         static int Count() => (int)count.GetValue(null);
@@ -89,7 +88,7 @@ namespace PegasusMod
                 var entry = g == null ? null : AccessTools.Field(g.GetType(), name)?.GetValue(g);
                 return entry == null ? null : AccessTools.Property(entry.GetType(), "Value")?.GetValue(entry);
             }
-            catch { return null; }
+            catch { return null; }   // a setting that can't be read is treated as not set
         }
 
         /// <summary>What its chute would say yes to, held in a hand (InteractionHelper's checks, apart from the hand).</summary>
@@ -146,7 +145,7 @@ namespace PegasusMod
 
         static IEnumerator Finish(Pegasus p, List<(ulong id, GrabbableObject item, Array data)> taken, int wanted, PlayerControllerB who)
         {
-            bool In() { try { return Count() >= wanted; } catch { return false; } }
+            bool In() { try { return Count() >= wanted; } catch { return false; } }   // can't count: after the wait below the items go onto the floor
             for (float end = Time.realtimeSinceStartup + 3f; !In() && Time.realtimeSinceStartup < end;) yield return null;
             foreach (var t in taken) pending.Remove(t.id);
             if (!In())

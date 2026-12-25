@@ -10,11 +10,9 @@ namespace PegasusMod
     /// <summary>How the three pegasus upgrades are had: researched with Company R&amp;D (paid in scrap), or bought in the store.</summary>
     internal enum UpgradeSale { CompanyRnD, Store }
 
-    /// <summary>Three upgrades for every tame pegasus on the ship (0.6.20, the owner's ask: "If you have CRD, then you can use
-    /// scrap to improve (each a different research project) flight speed, hay consumption (can carry heavier things and uses
-    /// less food), and health. If no crd, then you just pay to buy those improvements instead." Her rule: money buys gear,
-    /// scrap buys progression). A store purchase is level 1; with Company R&amp;D they're researched level after level with no
-    /// cap (0.6.21). Each level closes a share of what's left to a limit, so every level still helps and nothing breaks:
+    /// <summary>Three upgrades for every tame pegasus on the ship: flight speed, food use and carrying, and health.
+    /// A store purchase is level 1; with Company R&amp;D they're researched level after level with no
+    /// cap. Each level closes a share of what's left to a limit, so every level still helps and nothing breaks:
     /// - Swift wings: speed in the air (walking is the same) 2.5 - 1.5 x (5/6)^n: 1.25x, 1.46x, 1.63x ... never past 2.5x.
     /// - Strong back: food use 0.2 + 0.8 x 0.6^n: 68%, 49%, 37% ... never below 20%; weight's slowdown 0.5^n: half, a quarter...
     /// - Hardy heart: health 10 - 9 x (17/18)^n: 1.5x, 1.97x, 2.42x ... never past 10x (each hit takes 1/that).
@@ -180,6 +178,7 @@ namespace PegasusMod
         [HarmonyPatch(typeof(Terminal))]
         internal static class TerminalPatches
         {
+            /// <summary>The terminal's words for the upgrades: answered here, before the game's own parser guesses another word.</summary>
             [HarmonyPrefix, HarmonyPatch("ParsePlayerSentence"), HarmonyPriority(Priority.High)]
             static bool Buy(Terminal __instance, ref TerminalNode __result)
             {

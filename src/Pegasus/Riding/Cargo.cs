@@ -78,11 +78,11 @@ namespace PegasusMod
         }
 
         /// <summary>A key as the keyboard names it ("B", "3"), not its code name ("Digit3"; Modpack Harmonizer can move the bag key
-        /// to 3, 2026-12-06), so the tip reads like the game's own.</summary>
+        /// to 3), so the tip reads like the game's own.</summary>
         internal static string KeyName(Key k)
         {
             try { var c = k == Key.None ? null : Keyboard.current?[k]; if (c != null && !string.IsNullOrEmpty(c.displayName)) return c.displayName; }
-            catch (System.Exception) { }
+            catch (System.Exception) { /* a key this keyboard doesn't have: its code name below */ }
             return k.ToString();
         }
 
@@ -149,7 +149,7 @@ namespace PegasusMod
             Give(p, new List<Drop> { OnGround(p, p.Bagged[p.Bagged.Count - 1], 0) }, who);
         }
 
-        /// <summary>Host: U. With ShipInventoryUpdated (0.6.22) what it will take goes into its ship inventory; everything else goes
+        /// <summary>Host: U. With ShipInventoryUpdated what it will take goes into its ship inventory; everything else goes
         /// onto clear places on the ship's floor, as before.</summary>
         internal static void Unload(Pegasus p, PlayerControllerB who)
         {
@@ -185,7 +185,7 @@ namespace PegasusMod
         }
 
         /// <summary>Host, at take-off: everything in its bags goes into the ship, as if U had been pressed. With ShipInventoryUpdated
-        /// (0.6.24) what it will take goes into its ship inventory, like U. The pegasus becomes a figurine straight after, so all
+        /// what it will take goes into its ship inventory, like U. The pegasus becomes a figurine straight after, so all
         /// that's still bagged goes onto the ship's floor at once; anything the ship inventory takes a moment later is taken from
         /// the floor then (ShipInventorySupport.Finish), so nothing is ever lost.</summary>
         internal static void IntoShip(Pegasus p)

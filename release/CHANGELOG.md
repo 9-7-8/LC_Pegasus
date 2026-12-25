@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.26
+- Code clean-up; no change in behaviour.
+
 ## 0.6.25
 - **A little less memory.** The wing picture no longer keeps a second copy in the PC's memory (about 4 MB), and the table that coats are painted from (about 3.4 MB) is let go once the coats are painted, and worked out again when a new coat needs it. Nothing looks or plays differently.
 

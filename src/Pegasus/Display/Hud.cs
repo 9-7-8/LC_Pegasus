@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace PegasusMod
 {
     /// <summary>The rider's stamina bar and status line, short messages, and the scan's markers, which show every tame pegasus
-    /// wherever it is, when the scan is used outdoors or in the ship. Drawn in the game's own style (her style book, lethal-company/STYLEBOOK.md): the terminal's font,
+    /// wherever it is, when the scan is used outdoors or in the ship. Drawn in the game's own style: the terminal's font,
     /// copied from the ship's terminal when it's there (no font of our own), one orange tint, a near-black panel, square
     /// edges, no shadows. Status lines are in capitals; messages are in sentence case like the game's own.</summary>
     internal class Hud : MonoBehaviour
@@ -78,7 +78,7 @@ namespace PegasusMod
             if (said != null) message.text = said;
 
             int used = 0;
-            // Only outdoors or in the ship: from inside the facility, a pegasus outside showed through (her report, 2026-12-06)
+            // Only outdoors or in the ship: from inside the facility, a pegasus outside showed through
             if (Time.time < ScanUntil && !me.isPlayerDead && !me.isInsideFactory)
             {
                 var scaler = canvasGo.GetComponent<RectTransform>();
@@ -173,13 +173,14 @@ namespace PegasusMod
             return markers[n];
         }
 
+        /// <summary>The player scanned: the pegasus markers show for a few seconds, like the game's own scan nodes.</summary>
         [HarmonyPatch(typeof(HUDManager), "PingScan_performed")]
         internal static class ScanPatch
         {
             static void Prefix(HUDManager __instance, out float __state) { __state = __instance.playerPingingScan; }
             static void Postfix(HUDManager __instance, float __state)
             {
-                if (__instance.playerPingingScan > __state && __instance.playerPingingScan > 0f) ScanUntil = Time.time + 5f; // the scan really happened
+                if (__instance.playerPingingScan > __state && __instance.playerPingingScan > 0f) ScanUntil = Time.time + 5f; // the scan really happened: the markers stay this long (tools/wiki_facts.py reads the number here)
             }
         }
     }

@@ -7,8 +7,7 @@ using UnityEngine;
 
 namespace PegasusMod
 {
-    /// <summary>The old pegasus jar, kept only so saves from 0.2.0 and older still load right (her ask, 2026-12-06: "just remove
-    /// the jar entirely"). It can't be bought, seen or picked up. The game saves items by their place in its list of every item,
+    /// <summary>The old pegasus jar, kept only so saves from 0.2.0 and older still load right. It can't be bought, seen or picked up. The game saves items by their place in its list of every item,
     /// and LethalLib lists shop items before other items, so taking the jar out of that list would move every item after it
     /// and swap them in old saves (bags, carrots, figurines, other mods' items). So it's still registered the same way, as a
     /// shop item, and then taken out of the store.
@@ -30,7 +29,7 @@ namespace PegasusMod
         internal static void Register()
         {
             var prefab = NetworkPrefabs.CreateNetworkPrefab("Pegasus_Jar"); // the same name as before, so it matches old saves and other players
-            ParentSync.Off(prefab); // like the game's own items (5gj)
+            ParentSync.Off(prefab); // like the game's own items
             int props = LayerMask.NameToLayer("Props"); if (props >= 0) prefab.layer = props;
             var audio = prefab.AddComponent<AudioSource>(); // the game's item code plays sounds through it
             audio.playOnAwake = false;
@@ -43,7 +42,7 @@ namespace PegasusMod
             Item.meshVariants = new Mesh[0]; Item.materialVariants = new Material[0]; Item.clinkAudios = new AudioClip[0];
             Item.spawnPositionTypes = new List<ItemGroup>();
 
-            // The game logs "Scan node is missing for item!" for an item without one (seen loading a real 0.2.0 save, 2026-12-07).
+            // The game logs "Scan node is missing for item!" for an item without one (seen loading a real 0.2.0 save).
             // This one has no collider and no range, so the scan never finds it.
             var node = new GameObject("ScanNode"); node.transform.SetParent(prefab.transform, false);
             var scan = node.AddComponent<ScanNodeProperties>();

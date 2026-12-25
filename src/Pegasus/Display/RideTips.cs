@@ -6,8 +6,7 @@ using UnityEngine.InputSystem;
 
 namespace PegasusMod
 {
-    /// <summary>The riding keys, in the game's own control tips at the top right, for the whole ride (her ask, 2026-12-04: "the
-    /// controls for the pegasus both need to be on screen all the time, and they need to be in the right format"). They show the
+    /// <summary>The riding keys, in the game's own control tips at the top right, for the whole ride. They show the
     /// player's own keys, so a key they've changed shows as that key. Whatever they're holding keeps its tips under ours, as far
     /// as there's room, and gets all of them back when they get off.</summary>
     internal static class RideTips
@@ -45,7 +44,7 @@ namespace PegasusMod
         }
 
         internal static string RiseTip => $"Take off / rise : {Key("Jump", "Space")}";
-        internal static string SinkTip => $"Sink / land : {Key("Sprint", "Shift")}"; // Sprint since 0.6.19 (Crouch before)
+        internal static string SinkTip => $"Sink / land : {Key("Sprint", "Shift")}"; // Sprint, not Crouch: crouching would pull the rider out of the seat
         internal static string OffTip => $"Get off : {Key("Interact", "E")}";
         internal static string BailTip => $"Jump off while it's low : {Key("Interact", "E")}";
 
@@ -59,7 +58,7 @@ namespace PegasusMod
                 bool ship = Plugin.C.FlyBackKey.Value != UnityEngine.InputSystem.Key.None && FlyUnlocks.Allowed(FlyUnlocks.Trip.Ship);
                 // not at the Company: it has no main entrance (the key still says so there)
                 bool door = Plugin.C.FlyToDoorKey.Value != UnityEngine.InputSystem.Key.None && !Care.AtCompany && FlyUnlocks.Allowed(FlyUnlocks.Trip.Door);
-                // both on one line (0.6.19): the game has only a few tip lines, and the saddlebag keys come after
+                // both on one line: the game has only a few tip lines, and the saddlebag keys come after
                 if (ship && door) lines.Add(ReturnHome.BothTip);
                 else if (ship) lines.Add(ReturnHome.Tip);
                 else if (door) lines.Add(ReturnHome.DoorTip);
@@ -107,7 +106,7 @@ namespace PegasusMod
             ours = false; shown = onScreen = null; heldWhen = null;
             var held = me.currentlyHeldObjectServer;
             // The game's ChangeControlTipMultiple only writes the item's own lines, so our longer list (the saddlebag keys at
-            // the bottom) stayed under them after getting off with an item in hand (her report, 2026-12-20 play night)
+            // the bottom) stayed under them after getting off with an item in hand
             hud.ClearControlTips();
             if (held != null && !me.isPlayerDead) held.SetControlTipsForItem();
         }

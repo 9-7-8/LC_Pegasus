@@ -6,26 +6,23 @@ using Object = UnityEngine.Object;
 
 namespace PegasusMod
 {
-    /// <summary>The haynet inside the ship (her ask, 2026-12-06: "just put the hay inside the ship instead, so the horse is always
-    /// near it"; before 0.3.0 it hung on the outside). It's free, but it's only there once hay has been bought for this ship (her
-    /// ask, 2026-12-04), and then it stays for good, saved with the ship, even after
-    /// the crew is fired (her answer, 2026-12-05). You buy its hay at the terminal. Hay left in it stays through take-off and is
-    /// saved with the ship (her ask, 2026-12-18: "hay, now that it's inside, should no longer disappear when the ship leaves");
+    /// <summary>The haynet inside the ship. It's free, but it's only there once hay has been bought for this ship, and then it stays for good, saved with the ship, even after
+    /// the crew is fired. You buy its hay at the terminal. Hay left in it stays through take-off and is
+    /// saved with the ship;
     /// being fired empties it. The host decides how much hay there is and whether the net is up. Every game
     /// makes its own net, because it never moves.</summary>
     internal static class Haynet
     {
-        internal const float Tall = 1.15f, Near = 30f, EatSeconds = 1f, WildMeal = 0.25f; // a wild one's meal: a quarter of what an empty pegasus eats (an eighth of a full net since 0.6.15)
+        internal const float Tall = 1.15f, Near = 30f, EatSeconds = 1f, WildMeal = 0.25f; // a wild one's meal: a quarter of what an empty pegasus eats (an eighth of a full net)
         /// <summary>The top of the net, and which way is away from the wall, from the ship's own point of view. It hangs on the
         /// wall of the ship's wide room, between the light switch and the file cabinet, where a pegasus eating there stands
-        /// clear of the way in from the door (measured in the game, 2026-12-07: that wall is at z = -3.32, from x = 2.06 to 5.26).</summary>
+        /// clear of the way in from the door (measured in the game: that wall is at z = -3.32, from x = 2.06 to 5.26).</summary>
         internal static readonly Vector3 At = new Vector3(3.6f, 1.75f, -3.6f), Out = Vector3.back;
         internal const float Hull = -3.32f;
         /// <summary>A place on the ground just outside the ship's door, from the ship's own point of view (the door is at x = -6.9).</summary>
         internal static readonly Vector3 OutsideDoor = new Vector3(-12f, 0f, -6.6f);
 
-        /// <summary>How much hay one purchase puts in: a full net. 2 since 0.6.15 (her ask, 2026-12-20: "double the functional
-        /// amount of hay you get per purchase"); it was 1. The unit didn't change, so hay saved by older versions keeps its amount.</summary>
+        /// <summary>How much hay one purchase puts in: a full net, twice what an empty pegasus eats. The unit has never changed, so hay saved by older versions keeps its amount.</summary>
         internal const float Full = 2f;
         internal static float Hay; // 1 = enough to feed an empty pegasus completely; a full net holds Full
         internal static bool Up;   // hay has been bought for this ship, so the net is there
@@ -137,8 +134,8 @@ namespace PegasusMod
             return Stand(out var spot) ? spot : door;
         }
 
-        /// <summary>Host: whether the net calls this wild pegasus (5ek, her ask 2026-12-05: "can we also have a full haynet attract
-        /// wild pegasi from anywhere on the moon? To make taming easier"). Anywhere on the moon, while nobody is on it.</summary>
+        /// <summary>Host: whether the net calls this wild pegasus, which makes taming easier.
+        /// Anywhere on the moon, while nobody is on it.</summary>
         internal static bool Calls(Pegasus p, out Vector3 spot)
         {
             spot = Vector3.zero;
@@ -153,7 +150,7 @@ namespace PegasusMod
         {
             if (p.Data.Wild)
             {
-                // a wild one is never hungry, but it eats a meal of hay once (5ek)
+                // a wild one is never hungry, but it eats a meal of hay once
                 if (p.Mind.AteHay || Hay <= 0.004f) return;
                 p.Mind.AteHay = true;
                 Set(Hay - Mathf.Min(Hay, WildMeal));
@@ -211,6 +208,7 @@ namespace PegasusMod
         [HarmonyPatch(typeof(Terminal))]
         internal static class TerminalPatches
         {
+            /// <summary>The terminal's "hay" word: answered here, before the game's own parser guesses another word.</summary>
             [HarmonyPrefix, HarmonyPatch("ParsePlayerSentence"), HarmonyPriority(Priority.High)]
             static bool Buy(Terminal __instance, ref TerminalNode __result)
             {

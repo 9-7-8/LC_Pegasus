@@ -5,27 +5,25 @@ using UnityEngine.InputSystem;
 
 namespace PegasusMod
 {
-    /// <summary>The "fly back to the ship" key (her ask, 2026-12-20 play night: "you hit it, and the pegasus automatically flies
-    /// back to the ship and lands inside of it, right behind the launch (so all the way in the ship)"). On the rider's own game it
+    /// <summary>The "fly back to the ship" key. On the rider's own game it
     /// presses the riding keys for them: up to a safe height, across to a point out in front of the ship's door, down to the
     /// height of the ship's floor, in through the doorway just above the floor, down onto it, and over to beside the lever. Pressing a move, rise or sink key takes the reins back; so does pressing the key again.
-    /// 0.6.19: a second key flies to the facility's main entrance instead (the owner's ask: "the pegasus should have a fly to main
-    /// door option"): the same flight across, then it sinks and lands on the ground just in front of the door (Land). Each key
+    /// A second key flies to the facility's main entrance instead: the same flight across, then it sinks and lands on the ground just in front of the door (Land). Each key
     /// works only as FlyUnlocks allows (On, Off, or bought in the store).</summary>
     internal static class ReturnHome
     {
-        // 0.6.14: it never lands outside. The 0.6.12 route landed on the ground 5 m outside the door and walked up into it,
-        // which can't work when the ship stands above a slope (the ground there was 5.45 m below the ship's floor).
-        // Now: up and across, staying above the ship's roof near it (Fly); down to a hover point well out from the door at the
+        // It never lands outside: landing on the ground in front of the door and walking up into it can't work when the ship
+        // stands above a slope (the ground there can be metres below the ship's floor).
+        // The route: up and across, staying above the ship's roof near it (Fly); down to a hover point well out from the door at the
         // height of the ship's floor (Lower); turn to face the doorway (LineUp); glide in along the door's axis just above the
         // floor (Enter); settle once inside (Settle); then walk to the spot beside the lever (Walk).
-        enum Leg { Off, Fly, Lower, LineUp, Enter, Settle, Walk, Land }   // Land: the main entrance's last part (0.6.19)
+        enum Leg { Off, Fly, Lower, LineUp, Enter, Settle, Walk, Land }   // Land: the main entrance's last part
         static Leg leg = Leg.Off;
         static float legAt;            // when this part of the route began
         static float lastAlong, blockedFor;
         internal static int Hops;      // how many times it has hopped the last step in (for the log and the self-test)
         static Pegasus who;
-        static bool toDoor;            // this trip goes to the main entrance, not the ship (0.6.19)
+        static bool toDoor;            // this trip goes to the main entrance, not the ship
         static string Trip => toDoor ? "Fly to the main entrance" : "Fly back";
         static Vector3 approach, door, inside, axis;   // axis: horizontal, pointing out of the doorway
         static float hoverY, roofY;
@@ -33,7 +31,7 @@ namespace PegasusMod
         const float Cruise = 10f;      // how far above the ground ahead it flies (m)
         const float Look = 12f;        // how far ahead it checks the ground (m)
         const float Out = 10f;         // how far out from the doorway it lines up (m)
-        const float Hover = 0.05f;     // how far above the ship's floor it glides in (m): about where its head is when it walks in, so it fits under the door frame (0.15 in 0.6.14 was too high)
+        const float Hover = 0.05f;     // how far above the ship's floor it glides in (m): about where its head is when it walks in, so it fits under the door frame (0.15 is too high)
         const float Clear = 1.4f;      // the ball it checks its way with (m): about its body's half length, so it never clips the hull
         static readonly float[] DoorOut = { 5f, 7f, 9f, 3.5f }; // where in front of the main entrance it may land (m out), first that's clear
 
@@ -248,118 +246,118 @@ namespace PegasusMod
             switch (leg)
             {
                 case Leg.Fly:
-                {
-                    float d = Flat(pos, approach);
-                    if (d < 4f) { Go(toDoor ? Leg.Land : Leg.Lower, pos, toDoor ? "over the landing spot" : "over the hover point"); break; }
-                    k.Look = Heading(pos, approach);
-                    var fwd = Quaternion.Euler(0f, k.Look, 0f) * Vector3.forward;
-                    k.Move = new Vector2(0f, Mathf.Clamp01(d / 8f) * 0.8f + 0.2f);
-                    // the height to keep: above the ground below and ahead; above the ship's roof while near the ship, unless
-                    // it's already out in front of the doorway (then the hover point's height)
-                    float ground = pos.y - 50f;
-                    foreach (float ahead in new[] { 0f, Look * 0.5f, Look })
                     {
-                        var g = Floor(pos + fwd * ahead + Vector3.up * 60f, 200f);
-                        if (g.HasValue) ground = Mathf.Max(ground, g.Value.y);
-                    }
-                    float want = ground + Cruise;
-                    bool nearShip = sor.shipBounds != null && Flat(pos, sor.shipBounds.bounds.center) < sor.shipBounds.bounds.extents.magnitude + 12f;
-                    bool inFront = Vector3.Dot(Vector3.ProjectOnPlane(pos - door, Vector3.up), axis) > Out * 0.5f;
-                    if (toDoor) { if (d < 20f) want = ground + Mathf.Lerp(3f, Cruise, (d - 4f) / 16f); } // coming down as it nears the entrance
-                    else
-                    {
-                        if (nearShip && !inFront) want = Mathf.Max(want, roofY);
-                        if (d < 20f && inFront) want = Mathf.Max(ground + 2f, hoverY + 1f);
-                    }
-                    bool blocked = Blocked(pos, fwd, 6f);
-                    if (blocked) { k.Up = true; k.Move *= 0.2f; }
-                    else Height(ref k, pos.y, want, 1f);
-                    break;
-                }
-                case Leg.Lower:
-                {
-                    // come down to the floor's height out in front of the doorway. It can't stop on a point in the air (it only
-                    // turns while moving, and coasts), so near the hover point it just stops moving and sinks; anywhere within 6 m
-                    // of it, on the door's side, is good enough to line up from
-                    float d = Flat(pos, approach);
-                    if (d > 4f) { k.Look = Heading(pos, approach); k.Move = new Vector2(0f, Mathf.Clamp(d / 8f, 0.21f, 0.5f)); }
-                    // never below the ground under it (where the ground out there is higher than the ship's floor)
-                    var under = Floor(new Vector3(pos.x, pos.y + 1f, pos.z), 60f);
-                    float y = under.HasValue ? Mathf.Max(hoverY, under.Value.y + 0.5f) : hoverY;
-                    Height(ref k, pos.y, y);
-                    float dy = Mathf.Abs(pos.y - y), there = Time.time - legAt;
-                    if (dy < 0.4f && d < 6f) Go(Leg.LineUp, pos, "at the floor's height in front of the doorway");
-                    else if (there > 10f && dy < 1f) Go(Leg.LineUp, pos, "near enough, after 10 s");
-                    else if (there > 20f) Go(Leg.LineUp, pos, "moving on after 20 s");
-                    break;
-                }
-                case Leg.LineUp:
-                {
-                    // turn to face the doorway, creeping towards it
-                    float face = Heading(pos, door - axis * 2f);
-                    k.Look = face; k.Move = new Vector2(0f, 0.21f); // riding only turns it while a move key is held (over 0.2): it creeps towards the door as it turns
-                    Height(ref k, pos.y, hoverY, 0.05f, 0.05f);
-                    if (Mathf.Abs(Mathf.DeltaAngle(p.Yaw, face)) < 15f) Go(Leg.Enter, pos, "facing the doorway");
-                    else if (Time.time - legAt > 8f) Go(Leg.Enter, pos, "moving on after 8 s");
-                    break;
-                }
-                case Leg.Enter:
-                {
-                    // glide in along the door's axis, aiming at a point on the axis a little ahead, so it stays in the middle
-                    var flatPos = Vector3.ProjectOnPlane(pos - door, Vector3.up);
-                    float along = Vector3.Dot(flatPos, axis);                       // > 0 outside the doorway, < 0 inside
-                    var aim = door + axis * (along - 2.5f);
-                    k.Look = Heading(pos, aim);
-                    k.Move = new Vector2(0f, along > 3f ? 0.35f : 0.22f);
-                    // hold the glide height closely: lower and it catches the floor's edge, higher and its head the door frame
-                    Height(ref k, pos.y, hoverY, 0.03f, 0.05f);
-                    if (p.InShipNow && along < -1.2f) { Go(Leg.Settle, pos, "inside"); break; }
-                    // no headway at the doorway for a while: hop the last step in
-                    blockedFor = along > lastAlong - 0.01f ? blockedFor + Time.deltaTime : 0f;
-                    lastAlong = Mathf.Min(lastAlong, along);
-                    if (blockedFor > 1.5f && along < 4f)
-                    {
-                        Plugin.Log.LogInfo($"Fly back: stopped at the doorway ({Where(pos)})");
-                        if (HopIn(p)) { Go(Leg.Walk, p.transform.position, "hopped in"); return new Riding.Keys { Look = real.Look }; }
-                        blockedFor = 0f;
-                    }
-                    break;
-                }
-                case Leg.Settle:
-                {
-                    if (!p.Air) { Go(Leg.Walk, pos, "on the floor"); break; }
-                    k.Down = true; k.Climb = 0.3f;   // it's over the ship's floor now: down onto it
-                    break;
-                }
-                case Leg.Land:
-                {
-                    // the main entrance: over the landing spot, it sinks onto the ground (arriving is above, once it's down)
-                    float d = Flat(pos, approach);
-                    if (d > 1.5f) { k.Look = Heading(pos, approach); k.Move = new Vector2(0f, Mathf.Clamp(d / 8f, 0.21f, 0.5f)); }
-                    var under = Floor(new Vector3(pos.x, pos.y + 1f, pos.z), 60f);
-                    k.Down = true; k.Climb = under.HasValue && pos.y - under.Value.y < 3f ? 0.4f : 1f;
-                    break;
-                }
-                case Leg.Walk:
-                {
-                    if (p.Air) { k.Down = true; k.Climb = 0.3f; break; }
-                    // through the doorway first if it isn't in yet, then to beside the lever
-                    var floorDoor = new Vector3(door.x, hoverY - Hover, door.z);
-                    if (!p.InShipNow && Flat(pos, floorDoor) > 1.2f)
-                    {
-                        k.Look = Heading(pos, floorDoor - axis * 1.5f); k.Move = new Vector2(0f, 0.4f);
+                        float d = Flat(pos, approach);
+                        if (d < 4f) { Go(toDoor ? Leg.Land : Leg.Lower, pos, toDoor ? "over the landing spot" : "over the hover point"); break; }
+                        k.Look = Heading(pos, approach);
+                        var fwd = Quaternion.Euler(0f, k.Look, 0f) * Vector3.forward;
+                        k.Move = new Vector2(0f, Mathf.Clamp01(d / 8f) * 0.8f + 0.2f);
+                        // the height to keep: above the ground below and ahead; above the ship's roof while near the ship, unless
+                        // it's already out in front of the doorway (then the hover point's height)
+                        float ground = pos.y - 50f;
+                        foreach (float ahead in new[] { 0f, Look * 0.5f, Look })
+                        {
+                            var g = Floor(pos + fwd * ahead + Vector3.up * 60f, 200f);
+                            if (g.HasValue) ground = Mathf.Max(ground, g.Value.y);
+                        }
+                        float want = ground + Cruise;
+                        bool nearShip = sor.shipBounds != null && Flat(pos, sor.shipBounds.bounds.center) < sor.shipBounds.bounds.extents.magnitude + 12f;
+                        bool inFront = Vector3.Dot(Vector3.ProjectOnPlane(pos - door, Vector3.up), axis) > Out * 0.5f;
+                        if (toDoor) { if (d < 20f) want = ground + Mathf.Lerp(3f, Cruise, (d - 4f) / 16f); } // coming down as it nears the entrance
+                        else
+                        {
+                            if (nearShip && !inFront) want = Mathf.Max(want, roofY);
+                            if (d < 20f && inFront) want = Mathf.Max(ground + 2f, hoverY + 1f);
+                        }
+                        bool blocked = Blocked(pos, fwd, 6f);
+                        if (blocked) { k.Up = true; k.Move *= 0.2f; }
+                        else Height(ref k, pos.y, want, 1f);
                         break;
                     }
-                    float d = Flat(pos, inside);
-                    if (d < 0.8f)
+                case Leg.Lower:
                     {
-                        Stop(); Hud.Say("Home: you're in the ship");
-                        Plugin.Log.LogInfo($"Fly back: arrived at {pos}");
-                        return new Riding.Keys { Look = real.Look };
+                        // come down to the floor's height out in front of the doorway. It can't stop on a point in the air (it only
+                        // turns while moving, and coasts), so near the hover point it just stops moving and sinks; anywhere within 6 m
+                        // of it, on the door's side, is good enough to line up from
+                        float d = Flat(pos, approach);
+                        if (d > 4f) { k.Look = Heading(pos, approach); k.Move = new Vector2(0f, Mathf.Clamp(d / 8f, 0.21f, 0.5f)); }
+                        // never below the ground under it (where the ground out there is higher than the ship's floor)
+                        var under = Floor(new Vector3(pos.x, pos.y + 1f, pos.z), 60f);
+                        float y = under.HasValue ? Mathf.Max(hoverY, under.Value.y + 0.5f) : hoverY;
+                        Height(ref k, pos.y, y);
+                        float dy = Mathf.Abs(pos.y - y), there = Time.time - legAt;
+                        if (dy < 0.4f && d < 6f) Go(Leg.LineUp, pos, "at the floor's height in front of the doorway");
+                        else if (there > 10f && dy < 1f) Go(Leg.LineUp, pos, "near enough, after 10 s");
+                        else if (there > 20f) Go(Leg.LineUp, pos, "moving on after 20 s");
+                        break;
                     }
-                    k.Look = Heading(pos, inside); k.Move = new Vector2(0f, Mathf.Clamp(d / 3f, 0.3f, 0.7f));
-                    break;
-                }
+                case Leg.LineUp:
+                    {
+                        // turn to face the doorway, creeping towards it
+                        float face = Heading(pos, door - axis * 2f);
+                        k.Look = face; k.Move = new Vector2(0f, 0.21f); // riding only turns it while a move key is held (over 0.2): it creeps towards the door as it turns
+                        Height(ref k, pos.y, hoverY, 0.05f, 0.05f);
+                        if (Mathf.Abs(Mathf.DeltaAngle(p.Yaw, face)) < 15f) Go(Leg.Enter, pos, "facing the doorway");
+                        else if (Time.time - legAt > 8f) Go(Leg.Enter, pos, "moving on after 8 s");
+                        break;
+                    }
+                case Leg.Enter:
+                    {
+                        // glide in along the door's axis, aiming at a point on the axis a little ahead, so it stays in the middle
+                        var flatPos = Vector3.ProjectOnPlane(pos - door, Vector3.up);
+                        float along = Vector3.Dot(flatPos, axis);                       // > 0 outside the doorway, < 0 inside
+                        var aim = door + axis * (along - 2.5f);
+                        k.Look = Heading(pos, aim);
+                        k.Move = new Vector2(0f, along > 3f ? 0.35f : 0.22f);
+                        // hold the glide height closely: lower and it catches the floor's edge, higher and its head the door frame
+                        Height(ref k, pos.y, hoverY, 0.03f, 0.05f);
+                        if (p.InShipNow && along < -1.2f) { Go(Leg.Settle, pos, "inside"); break; }
+                        // no headway at the doorway for a while: hop the last step in
+                        blockedFor = along > lastAlong - 0.01f ? blockedFor + Time.deltaTime : 0f;
+                        lastAlong = Mathf.Min(lastAlong, along);
+                        if (blockedFor > 1.5f && along < 4f)
+                        {
+                            Plugin.Log.LogInfo($"Fly back: stopped at the doorway ({Where(pos)})");
+                            if (HopIn(p)) { Go(Leg.Walk, p.transform.position, "hopped in"); return new Riding.Keys { Look = real.Look }; }
+                            blockedFor = 0f;
+                        }
+                        break;
+                    }
+                case Leg.Settle:
+                    {
+                        if (!p.Air) { Go(Leg.Walk, pos, "on the floor"); break; }
+                        k.Down = true; k.Climb = 0.3f;   // it's over the ship's floor now: down onto it
+                        break;
+                    }
+                case Leg.Land:
+                    {
+                        // the main entrance: over the landing spot, it sinks onto the ground (arriving is above, once it's down)
+                        float d = Flat(pos, approach);
+                        if (d > 1.5f) { k.Look = Heading(pos, approach); k.Move = new Vector2(0f, Mathf.Clamp(d / 8f, 0.21f, 0.5f)); }
+                        var under = Floor(new Vector3(pos.x, pos.y + 1f, pos.z), 60f);
+                        k.Down = true; k.Climb = under.HasValue && pos.y - under.Value.y < 3f ? 0.4f : 1f;
+                        break;
+                    }
+                case Leg.Walk:
+                    {
+                        if (p.Air) { k.Down = true; k.Climb = 0.3f; break; }
+                        // through the doorway first if it isn't in yet, then to beside the lever
+                        var floorDoor = new Vector3(door.x, hoverY - Hover, door.z);
+                        if (!p.InShipNow && Flat(pos, floorDoor) > 1.2f)
+                        {
+                            k.Look = Heading(pos, floorDoor - axis * 1.5f); k.Move = new Vector2(0f, 0.4f);
+                            break;
+                        }
+                        float d = Flat(pos, inside);
+                        if (d < 0.8f)
+                        {
+                            Stop(); Hud.Say("Home: you're in the ship");
+                            Plugin.Log.LogInfo($"Fly back: arrived at {pos}");
+                            return new Riding.Keys { Look = real.Look };
+                        }
+                        k.Look = Heading(pos, inside); k.Move = new Vector2(0f, Mathf.Clamp(d / 3f, 0.3f, 0.7f));
+                        break;
+                    }
             }
             return k;
         }

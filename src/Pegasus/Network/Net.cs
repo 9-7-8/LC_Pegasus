@@ -135,7 +135,7 @@ namespace PegasusMod
             {
                 w.WriteValueSafe(s);
                 // Over ~1.2 KB a message has to be fragmented: unloading full saddlebags into the ship at take-off made a 2 KB info
-                // message, and ReliableSequenced refused it (OverflowException in Net.Send, 2026-12-20 play night), so the guest never heard
+                // message, and ReliableSequenced refused it (OverflowException in Net.Send), so the guest never heard
                 NM.CustomMessagingManager.SendNamedMessage(name, to, w, w.Length > 1100 ? NetworkDelivery.ReliableFragmentedSequenced : NetworkDelivery.ReliableSequenced);
             }
         }
@@ -158,8 +158,20 @@ namespace PegasusMod
 
         static void SendInfoTo(Pegasus p, ulong to, List<Cargo.Drop> drops = null, PlayerControllerB by = null) => Send(MInfo, new Msg
         {
-            Id = p.Id, Rider = p.Rider, Data = p.Data, Dead = p.Dead, Dying = p.Dying, Fall = p.Fall, Thrown = p.Thrown, Deadly = p.Deadly, Break = p.Break, BreakTop = p.BreakTop,
-            RestFor = Mathf.Max(0f, p.RestUntil - Time.time), Bagged = p.Bagged.ToArray(), Drops = drops, By = by != null ? (int)by.playerClientId : -1,
+            Id = p.Id,
+            Rider = p.Rider,
+            Data = p.Data,
+            Dead = p.Dead,
+            Dying = p.Dying,
+            Fall = p.Fall,
+            Thrown = p.Thrown,
+            Deadly = p.Deadly,
+            Break = p.Break,
+            BreakTop = p.BreakTop,
+            RestFor = Mathf.Max(0f, p.RestUntil - Time.time),
+            Bagged = p.Bagged.ToArray(),
+            Drops = drops,
+            By = by != null ? (int)by.playerClientId : -1,
         }, to);
 
         internal static void SendCare(Pegasus p)
@@ -198,7 +210,7 @@ namespace PegasusMod
             }
         }
 
-        /// <summary>Host: tells everyone which pegasus upgrades the crew has bought, and their prices (Upgrades, 0.6.20).</summary>
+        /// <summary>Host: tells everyone which pegasus upgrades the crew has bought, and their prices (Upgrades).</summary>
         internal static void SendUpgrades() { if (NM?.CustomMessagingManager == null) return; foreach (var c in Others.ToList()) SendUpgrades(c); }
         static void SendUpgrades(ulong to)
         {

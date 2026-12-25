@@ -15,7 +15,7 @@ namespace PegasusMod
         internal enum White { None, Tobiano, Splash, Sabino, Leopard, Roan }
         internal enum Solid { None, Black, White }
 
-        /// <summary>Pure black and pure white (0.6.13): one colour all over, no markings. They have numbers of their own, below
+        /// <summary>Pure black and pure white: one colour all over, no markings. They have numbers of their own, below
         /// every number a hand-made coat can have (CustomCoats.NumberOf gives -1 to -2,000,000,000) and never given to a
         /// made-up coat (those are above 0), so no coat that already existed looks any different.</summary>
         internal const int PureBlack = -2100000001, PureWhite = -2100000002;

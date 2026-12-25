@@ -62,8 +62,14 @@ namespace PegasusMod
                         var b = r.ReadBytes(4);
                         weights.Add(new BoneWeight
                         {
-                            boneIndex0 = b[0], boneIndex1 = b[1], boneIndex2 = b[2], boneIndex3 = b[3],
-                            weight0 = r.ReadSingle(), weight1 = r.ReadSingle(), weight2 = r.ReadSingle(), weight3 = r.ReadSingle(),
+                            boneIndex0 = b[0],
+                            boneIndex1 = b[1],
+                            boneIndex2 = b[2],
+                            boneIndex3 = b[3],
+                            weight0 = r.ReadSingle(),
+                            weight1 = r.ReadSingle(),
+                            weight2 = r.ReadSingle(),
+                            weight3 = r.ReadSingle(),
                         });
                     }
                     tris[p] = new int[r.ReadInt32()];
@@ -232,7 +238,11 @@ namespace PegasusMod
             var neck = Vector3.Lerp(withers, headAt, 0.5f); neck.x = 0f;
             return new Dictionary<TackPlace, Vector3>
             {
-                [TackPlace.Back] = back, [TackPlace.Rump] = rump, [TackPlace.Chest] = chest, [TackPlace.Head] = headAt, [TackPlace.Neck] = neck,
+                [TackPlace.Back] = back,
+                [TackPlace.Rump] = rump,
+                [TackPlace.Chest] = chest,
+                [TackPlace.Head] = headAt,
+                [TackPlace.Neck] = neck,
             };
         }
 

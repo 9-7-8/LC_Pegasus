@@ -402,8 +402,11 @@ namespace PegasusMod
         {
             var sor = StartOfRound.Instance;
             // her pick (5du, 2026-12-05): 1 on D to A, 2 on S and S+, 3 on S++ and S+++; a risk level of the moon's own counts as D to A
-            string Counts() { var got = new[] { "D", "A", "S", "S+", "S++", "S+++", "Unknown" }.Select(r => Wild.Count("1 Test", r, "", 1, 2, 3)).ToArray();
-                return got.SequenceEqual(new[] { 1, 1, 2, 2, 3, 3, 1 }) ? null : string.Join(",", got); }
+            string Counts()
+            {
+                var got = new[] { "D", "A", "S", "S+", "S++", "S+++", "Unknown" }.Select(r => Wild.Count("1 Test", r, "", 1, 2, 3)).ToArray();
+                return got.SequenceEqual(new[] { 1, 1, 2, 2, 3, 3, 1 }) ? null : string.Join(",", got);
+            }
             Check("wild: 1 on D to A, 2 on S and S+, 3 on S++ and S+++, 1 on any other", Counts);
             Check("wild: MoonCounts replaces them", () => Wild.Count("41 Experimentation", "B", "March: 0, experimentation:2", 1, 2, 3) != 2 ? "Experimentation"
                 : Wild.Count("61 March", "S", "March: 0, experimentation:2", 1, 2, 3) != 0 ? "March"

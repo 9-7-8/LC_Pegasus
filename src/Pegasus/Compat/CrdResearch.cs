@@ -9,12 +9,11 @@ namespace PegasusMod
     internal enum TamingUnlock { Free, CompanyRnD }
     internal enum BagSale { Store, CompanyRnD }
 
-    /// <summary>Company R&amp;D research for Pegasus (queue 5hs; her Q59 answer, 2026-12-09: "All five, but make sure they can
-    /// be controlled through a config so anyone can turn them off later"). Two settings in [Company R&amp;D]:
+    /// <summary>Company R&amp;D research for Pegasus. Two settings in [Company R&amp;D]:
     /// - TamingUnlockedBy: CompanyRnD = nobody can tame a wild pegasus (ride it or feed it a carrot) until the crew
-    ///   has researched Pegasus taming; Free (default since 0.6.1, her 5ia) = anyone can tame.
+    ///   has researched Pegasus taming; Free (default) = anyone can tame.
     /// - SaddlebagSoldBy: CompanyRnD = saddlebags are a research project (after taming) and then sold in CRD STORE,
-    ///   not in the game's store; Store (default since 0.6.1) = the game's store.
+    ///   not in the game's store; Store (default) = the game's store.
     /// Both projects are always added when Company R&amp;D is installed and switched off through its API when a setting says
     /// so; the host's call is the one that counts, and Company R&amp;D sends it to everyone, so the checks below read the same
     /// on every player's game. Without Company R&amp;D: Free and Store, with one warning in the log.</summary>
@@ -30,7 +29,7 @@ namespace PegasusMod
             var c = Plugin.C;
             if (!Chainloader.PluginInfos.ContainsKey(Guid))
             {
-                // one warning for everything that falls back (the owner's rule for optional mods)
+                // one warning for everything that falls back
                 var falls = new System.Collections.Generic.List<string>();
                 if (c.Taming.Value == TamingUnlock.CompanyRnD) falls.Add("taming is free");
                 if (c.BagSale.Value == BagSale.CompanyRnD) falls.Add("saddlebags are sold in the store");
@@ -61,8 +60,8 @@ namespace PegasusMod
 
         static bool homingAdded;
 
-        /// <summary>Ship homing and Main door homing as research (0.6.22, the owner's pack rule: "money buys gear, scrap buys
-        /// progression"): each a one-level project for the whole crew (Api.AddUnlock), paid in scrap at Company R&amp;D's bench.
+        /// <summary>Ship homing and Main door homing as research:
+        /// each a one-level project for the whole crew (Api.AddUnlock), paid in scrap at Company R&amp;D's bench.
         /// Always added; turned off while the host's FlyBackToShip / FlyToMainEntrance isn't CompanyRnD (HomingTurnOff), so
         /// then the store sells them (StorePurchase), they're free (On) or there's nothing (Off).</summary>
         static void AddHoming()
@@ -106,6 +105,9 @@ namespace PegasusMod
             catch (Exception e) { Plugin.Log.LogWarning("Couldn't turn the homing research on or off: " + e.GetBaseException().Message); }
         }
 
+        // The checks below are asked every frame or on every key press. A Company R&D that throws is treated as
+        // "not on, not researched" without logging each time; the one warning is given when the projects are added.
+
         /// <summary>This homing project is on in Company R&amp;D on this ship (the host's setting, as Company R&amp;D sends it).</summary>
         internal static bool HomingOn(string id)
         {
@@ -116,9 +118,7 @@ namespace PegasusMod
         static Func<string, int> level;
 
         /// <summary>The three pegasus upgrades (Upgrades), each its own project for the whole crew, paid in scrap at Company
-        /// R&amp;D's bench like its other projects. Since 0.6.21 they have no cap (AddLevels with maxLevel 0, the owner: "the
-        /// pegasus upgrades through crd should also be able to be researched infinitely, like other projects which are just
-        /// number improvements"), so each level costs more scrap on Company R&amp;D's shared curve ([Balance] CostCurveBase),
+        /// R&amp;D's bench like its other projects. They have no cap (AddLevels with maxLevel 0), so each level costs more scrap on Company R&amp;D's shared curve ([Balance] CostCurveBase),
         /// as its own passive projects do by default. Always added; turned off when UpgradesFrom is Store.</summary>
         static void AddUpgrades()
         {

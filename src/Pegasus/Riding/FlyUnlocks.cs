@@ -7,14 +7,13 @@ using Object = UnityEngine.Object;
 
 namespace PegasusMod
 {
-    /// <summary>Whether a fly-by-itself key works: always, never, once the crew has bought it in the store, or (0.6.22, the
+    /// <summary>Whether a fly-by-itself key works: always, never, once the crew has bought it in the store, or (the
     /// default) once the crew has researched it with Company R&amp;D, which falls back to the store without Company R&amp;D.
     /// The numbers are sent to the other players, so new values only go on the end.</summary>
     internal enum FlyAccess { On, Off, StorePurchase, CompanyRnD }
 
-    /// <summary>The two fly-by-itself trips (0.6.19, the owner's ask: "the pegasus should have a fly to main door option, and both
-    /// should be able to enabled/disabled from config (or set to be a store purchase)"). Each has its own setting, On, Off,
-    /// StorePurchase or CompanyRnD (0.6.22, the default; the owner's pack rule: "money buys gear, scrap buys progression"), and
+    /// <summary>The two fly-by-itself trips: to the ship and to the main entrance. Each has its own setting, On, Off,
+    /// StorePurchase or CompanyRnD (the default), and
     /// only the host's counts. With CompanyRnD and Company R&amp;D installed it's a one-level research project (CrdResearch),
     /// paid in scrap; without Company R&amp;D it's StorePurchase. With StorePurchase it works once the crew has bought it at the terminal, the
     /// way hay is bought (Haynet): a ship-wide purchase, made by the host, saved with the ship in orbit like hay, sent to every
@@ -27,7 +26,7 @@ namespace PegasusMod
         internal static readonly string[] Names = { "Ship homing", "Main door homing" };
         /// <summary>The store lines, as Store Sections finds them ("* name  //  Price: $n").</summary>
         internal static readonly string[] Lines = { "Ship homing (pegasus)", "Main door homing (pegasus)" };
-        /// <summary>Their Company R&amp;D projects (0.6.22).</summary>
+        /// <summary>Their Company R&amp;D projects.</summary>
         internal static readonly string[] CrdIds = { "pegasus.shiphoming", "pegasus.doorhoming" };
         static readonly string[] SaveKeys = { "Pegasus_FlyBackBought", "Pegasus_FlyToDoorBought" };
 
@@ -165,6 +164,7 @@ namespace PegasusMod
         [HarmonyPatch(typeof(Terminal))]
         internal static class TerminalPatches
         {
+            /// <summary>The terminal's words for the homing keys: answered here, before the game's own parser guesses another word.</summary>
             [HarmonyPrefix, HarmonyPatch("ParsePlayerSentence"), HarmonyPriority(Priority.High)]
             static bool Buy(Terminal __instance, ref TerminalNode __result)
             {
@@ -186,7 +186,7 @@ namespace PegasusMod
                 string add = "";
                 foreach (Trip t in new[] { Trip.Ship, Trip.Door })
                     if (ForSale(t)) add += $"\n* {Lines[(int)t]}  //  Price: ${Price(t)}";
-                add += Upgrades.StoreLines(); // the pegasus upgrades come after the homing lines (0.6.20)
+                add += Upgrades.StoreLines(); // the pegasus upgrades come after the homing lines
                 // after hay's line, which Haynet puts straight after the item list
                 string hay = $"\n* {StoreSectionsSupport.HayLine}  //  Price: ${Plugin.C.HayPrice.Value}";
                 int at = modifiedDisplayText.IndexOf(items + hay, StringComparison.Ordinal);

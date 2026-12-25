@@ -17,7 +17,7 @@ namespace PegasusMod
     [BepInDependency(ShipInventorySupport.Guid, BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
-        public const string Guid = "nine78.pegasusinajar", Name = "Pegasus", Version = "0.6.25";
+        public const string Guid = "nine78.pegasusinajar", Name = "Pegasus", Version = "0.6.26";
         internal static ManualLogSource Log;
         internal static Cfg C;
         /// <summary>Runs coroutines that must outlive a pegasus (the ship inventory hand-over).</summary>
@@ -52,7 +52,7 @@ namespace PegasusMod
             runner.AddComponent<CrdWatch>();
 #if DEBUG // the self-test is only in Debug builds (tools/selftest.sh); release builds have no test code
             SelfTest.Start(hud); // only with --pegasus-selftest
-            MpItemsTest.Start(hud); // only with --pegasus-mp-items (a client carries our items into the ship, 5gj)
+            MpItemsTest.Start(hud); // only with --pegasus-mp-items (a client carries our items into the ship)
             PegIdleTest.Start(hud); // only with --peg-idle-test (the idle moves on a moon the harness landed on)
 #endif
             Log.LogInfo($"{Name} {Version} loaded");

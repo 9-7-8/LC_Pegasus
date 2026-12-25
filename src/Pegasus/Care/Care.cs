@@ -34,7 +34,7 @@ namespace PegasusMod
             {
                 var r = p.RiderPlayer;
                 float pounds = Cargo.Pounds(p) + (r != null ? Mathf.Max(0f, r.carryWeight - 1f) * 105f : 0f);
-                return -c.RidingHunger.Value / 100f / 60f * (1f + pounds / HeavyPounds) * Upgrades.Food; // Strong back (0.6.20): a third less
+                return -c.RidingHunger.Value / 100f / 60f * (1f + pounds / HeavyPounds) * Upgrades.Food; // Strong back: a third less
             }
             if (!p.Air && !AtCompany && !p.InShipNow) return c.Grazing.Value / 100f / TripSeconds; // what's left after its normal hunger (no grass in the ship)
             return -c.IdleHunger.Value / 100f / 60f * Upgrades.Food;
@@ -63,7 +63,7 @@ namespace PegasusMod
         internal static void Hurt(Pegasus p, float amount)
         {
             if (p == null || p.Data == null || p.Dead || p.Dying || p.Data.Wild || amount <= 0f) return;
-            p.Data.Health = Mathf.Clamp01(p.Data.Health - amount * Upgrades.Hits); // Hardy heart (0.6.20): 50% more health
+            p.Data.Health = Mathf.Clamp01(p.Data.Health - amount * Upgrades.Hits); // Hardy heart: 50% more health
             if (p.Data.Health <= 0.0001f)
             {
                 // It always lands before it dies, so its rider is safe and its cargo can be reached
@@ -99,11 +99,13 @@ namespace PegasusMod
         [HarmonyPatch(typeof(PlayerControllerB))]
         internal static class HurtPatches
         {
+            /// <summary>Marks the damage inside as coming from a crewmate, for the CrewCanHurt setting.</summary>
             [HarmonyPrefix, HarmonyPatch("DamagePlayerFromOtherClientClientRpc")]
             static void Before() => fromCrew = true;
             [HarmonyFinalizer, HarmonyPatch("DamagePlayerFromOtherClientClientRpc")]
             static Exception After(Exception __exception) { fromCrew = false; return __exception; }
 
+            /// <summary>Before the rider is hurt: remember their health and the pegasus they're on.</summary>
             [HarmonyPrefix, HarmonyPatch("DamagePlayer")]
             static void Damage(PlayerControllerB __instance, int damageNumber, out (Pegasus peg, int health) __state)
             {
@@ -111,6 +113,7 @@ namespace PegasusMod
                 __state = (p, __instance.health);
             }
 
+            /// <summary>After: if the hit really took health, the pegasus is hurt by the same amount.</summary>
             [HarmonyPostfix, HarmonyPatch("DamagePlayer")]
             static void Damaged(PlayerControllerB __instance, int damageNumber, (Pegasus peg, int health) __state)
             {

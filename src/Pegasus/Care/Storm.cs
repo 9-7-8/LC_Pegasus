@@ -43,6 +43,7 @@ namespace PegasusMod
             [HarmonyPrefix, HarmonyPatch("Update")]
             static void Before(StormyWeather __instance) { if (__instance.targetingMetalObject != null) aimed = __instance.targetingMetalObject; }
 
+            /// <summary>Host: lightning doesn't aim at metal in a saddlebag that isn't scrap.</summary>
             [HarmonyPostfix, HarmonyPatch("Update")]
             static void After(StormyWeather __instance)
             {

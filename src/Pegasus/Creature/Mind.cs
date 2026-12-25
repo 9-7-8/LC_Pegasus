@@ -5,10 +5,8 @@ using UnityEngine;
 namespace PegasusMod
 {
     /// <summary>The host's pegasus when nobody is riding it.
-    /// A tame one stays put where it was got off (her ask, 2026-12-06: "have the pegasus, once tamed, stay put wherever you get
-    /// off of it"), or where it woke up or was whistled to. It only leaves that spot to eat: hay from the haynet when it's
-    /// hungry and the net is close, and when it's starving (her ask, 2026-12-06: "hungry pegasi (0% hunger) will always walk to go
-    /// find food") the haynet wherever it is, or else the nearest grass outdoors. Then it goes back.
+    /// A tame one stays put where it was got off, or where it woke up or was whistled to. It only leaves that spot to eat: hay from the haynet when it's
+    /// hungry and the net is close, and when it's starving the haynet wherever it is, or else the nearest grass outdoors. Then it goes back.
     /// A wild one wanders near where it was found, and goes back exactly there every 1 to 3 minutes.
     /// Both stay out of hazards (see Hazard). If its spot is in one, it goes back to right above it instead.</summary>
     internal class Mind
@@ -158,7 +156,7 @@ namespace PegasusMod
             if (p.Home == Vector3.zero) p.Home = pos;
             bool tame = Tame(p);
             if (!tame && Now != Doing.Return && Now != Doing.GoEat && Now != Doing.Eat && Time.time >= ReturnAt) Begin(p, Doing.Return, p.Home);
-            // a haynet with hay calls wild ones from anywhere on the moon (5ek)
+            // a haynet with hay calls wild ones from anywhere on the moon
             if (!tame && (Now == Doing.Wait || Now == Doing.Go) && Time.time >= hungryAt)
             {
                 hungryAt = Time.time + 2f;
@@ -198,8 +196,8 @@ namespace PegasusMod
 
             if (Now == Doing.Wait)
             {
-                // Waiting in the air is hovering; on the ground it stands with its head up (until 0.6.2 it grazed all the time,
-                // head down: the owner's play night, 2026-12-12). It grazes now and then (PegIdle.Grazes): it still eats grass either way (Care).
+                // Waiting in the air is hovering; on the ground it stands with its head up.
+                // It grazes now and then (PegIdle.Grazes): it still eats grass either way (Care).
                 Grazing = false;
                 if (AtHome)
                 {
@@ -258,7 +256,7 @@ namespace PegasusMod
                     if (fly || InShipWalk(pos))
                     {
                         // It only passes through things to somewhere players can reach. On a cave moon, going through a
-                        // wall to somewhere past it left it outside the map (Crystallum, 2026-12-06).
+                        // wall to somewhere past it left it outside the map (Crystallum).
                         if (!Pegasus.InShip(target) && Area.Lost(target)) { Stop(p); return; }
                         ghost = true;
                     }

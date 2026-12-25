@@ -27,7 +27,7 @@ namespace PegasusMod
             Air = true; sinceTakeOff = 0f; Vel.y = up;
         }
 
-        float Height => Rider >= 0 ? TallRidden - Duck : Tall; // a ducking rider takes less room (0.6.17)
+        float Height => Rider >= 0 ? TallRidden - Duck : Tall; // a ducking rider takes less room
 
         /// <summary>The ground under it: from this far above its feet to this far below.</summary>
         internal static bool Ground(Vector3 at, float above, float below, out RaycastHit hit) =>
@@ -115,7 +115,7 @@ namespace PegasusMod
             transform.position = pos;
         }
 
-        internal const float MostStep = 1f; // the furthest it flies between checks (m): fast dives move in steps this long (0.6.23)
+        internal const float MostStep = 1f; // the furthest it flies between checks (m): fast dives move in steps this long
 
         void FlyStep(float dt)
         {

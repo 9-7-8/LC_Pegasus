@@ -36,7 +36,7 @@ namespace PegasusMod
             var a = IngamePlayerSettings.Instance.playerInput.actions;
             k.Move = a.FindAction("Move").ReadValue<Vector2>();
             k.Up = a.FindAction("Jump").IsPressed();
-            // 0.6.19: sinking is on Sprint (Shift), not Crouch (Ctrl), the owner's ask. A rider's own sprinting does nothing while
+            // sinking is on Sprint (Shift), not Crouch (Ctrl). A rider's own sprinting does nothing while
             // riding: the game only sprints a player who is walking, and riding turns their walking off
             k.Down = a.FindAction("Sprint").IsPressed();
             return k;
@@ -50,11 +50,11 @@ namespace PegasusMod
             var c = Plugin.C;
             var k = Read(player);
             if (ReturnHome.Active) k = ReturnHome.Keys(p, k);
-            float tack = Tack.Speed(p) * (p.Air ? Upgrades.AirSpeed : 1f); // Swift wings (0.6.20): faster in the air only
+            float tack = Tack.Speed(p) * (p.Air ? Upgrades.AirSpeed : 1f); // Swift wings: faster in the air only
             float top = TopSpeed(player, Cargo.Extra(p)) * tack, full = Mathf.Max(0.1f, RunSpeed(player) * tack);
             float faster = full / c.StartTime.Value, slower = full / (p.Air ? c.AirStop.Value : c.GroundStop.Value);
             bool down = p.Stamina <= 0f || p.Dying || p.Data != null && p.Data.Food <= 0f;
-            // Dive and climb momentum (0.6.23): in the air its speed is p.Momentum instead of the cruise speed (top)
+            // Dive and climb momentum: in the air its speed is p.Momentum instead of the cruise speed (top)
             float cruise = top;
             if (p.Air && !ReturnHome.Active) top = Momentum(p, player, cruise, tack, down, dt);
             else
@@ -91,9 +91,8 @@ namespace PegasusMod
             if (p.Momentum > cruise && wanted > 1f && p.Vel.magnitude < wanted * 0.7f) p.Momentum = Mathf.Max(cruise, p.Momentum * p.Vel.magnitude / wanted);
         }
 
-        /// <summary>Its speed in the air (m/s), from how steeply it's going (0.6.23, the owner's ask: "flying down on a pegasus should
-        /// make you pick up speed, and flying up slows you down. The slowest you can be is player walking speed, no cap on downwards
-        /// speed"). Diving gains DiveAcceleration (at a straight-down dive; less the shallower it is) with no top speed; climbing loses
+        /// <summary>Its speed in the air (m/s), from how steeply it's going.
+        /// Diving gains DiveAcceleration (at a straight-down dive; less the shallower it is) with no top speed; climbing loses
         /// ClimbDeceleration, down to the rider's own walking speed (the game's movementSpeed); level flight eases back to the cruise
         /// speed at LevelFlightEase. Swift wings raise the cruise speed and the dive's gain by the same amount.</summary>
         internal static float Momentum(Pegasus p, PlayerControllerB player, float cruise, float tack, bool down, float dt)
@@ -253,7 +252,7 @@ namespace PegasusMod
                 // Nearly straight behind them, it keeps to the side it's already on, so they don't flick from side to side
                 float to = Mathf.Abs(look) > 150f && Mathf.Abs(t.Twist) > 1f ? MostTwist * Mathf.Sign(t.Twist) : Mathf.Clamp(look, -MostTwist, MostTwist);
                 t.Twist = Mathf.Lerp(t.Twist, to, 1f - Mathf.Exp(-8f * Time.deltaTime));
-                // Ducking (0.6.17): they lean forwards from the hips until their head is down by the part of the duck that isn't sinking onto its back
+                // Ducking: they lean forwards from the hips until their head is down by the part of the duck that isn't sinking onto its back
                 var side = Vector3.Cross(Vector3.up, ahead);
                 float lean = LeanFor(p.DuckLeanDrop, Length(t));
                 for (int i = 0; i < t.Up.Length; i++)
@@ -362,6 +361,7 @@ namespace PegasusMod
                 Physics.SyncTransforms();
             }
 
+            /// <summary>After the game has posed the player: riders are put in the sitting pose, and a ducking rider's view is lowered.</summary>
             [HarmonyPostfix, HarmonyPatch("LateUpdate")]
             static void SitDown(PlayerControllerB __instance)
             {
@@ -372,11 +372,12 @@ namespace PegasusMod
                 if (Me(__instance) && (on || camMoved)) DuckView(__instance, on ? p.DuckLeanDrop : 0f);
             }
 
+            /// <summary>Jump is the rise key while riding, so the rider's own jump is skipped.</summary>
             [HarmonyPrefix, HarmonyPatch("Jump_performed")]
             static bool NoJump(PlayerControllerB __instance) => !Me(__instance) || Pegasus.RiddenBy(__instance) == null;
 
-            // Crouch still does nothing while riding (crouching would pull the rider down out of the seat); since 0.6.19 it doesn't sink either.
-            // Ducking under low things (PegasusDuck, 0.6.17 and 0.6.18) is worked out from the ceiling, not from any key.
+            // Crouch still does nothing while riding (crouching would pull the rider down out of the seat), and it doesn't sink either.
+            // Ducking under low things (PegasusDuck) is worked out from the ceiling, not from any key.
             [HarmonyPrefix, HarmonyPatch("Crouch_performed")]
             static bool NoCrouch(PlayerControllerB __instance) => !Me(__instance) || Pegasus.RiddenBy(__instance) == null;
 
@@ -406,6 +407,7 @@ namespace PegasusMod
                 return false;
             }
 
+            /// <summary>When the game shows no hover tip of its own, ours for the pegasus in front of the player is shown.</summary>
             [HarmonyPostfix, HarmonyPatch("SetHoverTipAndCurrentInteractTrigger")]
             static void ShowTip(PlayerControllerB __instance)
             {

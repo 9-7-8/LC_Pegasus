@@ -9,8 +9,7 @@ using Object = UnityEngine.Object;
 namespace PegasusMod
 {
     /// <summary>With Company R&D, things left at the Company stay there, and so do pegasi. One left outdoors is there, where
-    /// it was left, the next time you land, and it has been fed (her ask, 2026-12-06: "leaving a pegasus at gordion should
-    /// have them full food when you come back"). Without Company R&D it becomes a figurine in the ship like anywhere else
+    /// it was left, the next time you land, and it has been fed. Without Company R&D it becomes a figurine in the ship like anywhere else
     /// (FigurinesWhenLeaving), or is left behind for good if that's off.
     /// Company R&D 0.18.0 and newer tell us through their Api (api review A2): whether it's the Company and things are
     /// kept (AtCompany, KeepsItemsAtCompany), the fired setting (KeepsStorageWhenFired), when its own items are back
@@ -58,6 +57,7 @@ namespace PegasusMod
         {
             get
             {
+                // asked often, so a failing Company R&D isn't logged each time: then it isn't the Company
                 if (UsesApi) { try { return atCompany() && keepsItems(); } catch { return false; } }
                 return Installed && StartOfRound.Instance?.currentLevel != null && StartOfRound.Instance.currentLevel.sceneName == Scene;
             }
@@ -69,6 +69,7 @@ namespace PegasusMod
             get
             {
                 if (!Installed) return false;
+                // Company R&D's own default is to keep what's stored, so that is the answer when it can't be asked
                 if (UsesApi) { try { return keepsWhenFired(); } catch { return true; } }
                 var c = Chainloader.PluginInfos[Guid].Instance?.Config;
                 return c == null || !c.TryGetEntry<bool>("Getting fired", "KeepScrap", out var e) || e.Value;

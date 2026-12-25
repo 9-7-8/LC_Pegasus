@@ -6,15 +6,14 @@ using UnityEngine;
 
 namespace PegasusMod
 {
-    /// <summary>A pegasus that was inside the ship when it took off (her ask, 2026-12-05), or anywhere outdoors with
-    /// FigurinesWhenLeaving on (her ask, 2026-12-06: "when you leave, all your pegasi are automatically tp'd into the ship as
-    /// figurines, on by default"). It becomes a little, still figurine of
+    /// <summary>A pegasus that was inside the ship when it took off, or anywhere outdoors with
+    /// FigurinesWhenLeaving on. It becomes a little, still figurine of
     /// itself on the ship's floor, which the game keeps and saves like any ship item, and it wakes up as itself again once the
-    /// ship has fully landed and stopped moving. No jar is needed. It can be picked up and carried (her answer, 2026-12-05); it only
-    /// wakes up while it's lying on the ship's floor or on open ground, or in the cupboard, where it wakes in front of the cupboard
-    /// (her answer: "Wakes by the cupboard"). Not while someone holds it, it's on the Company desk, or it's inside the facility:
+    /// ship has fully landed and stopped moving. No jar is needed. It can be picked up and carried; it only
+    /// wakes up while it's lying on the ship's floor or on open ground, or in the cupboard, where it wakes in front of the cupboard.
+    /// Not while someone holds it, it's on the Company desk, or it's inside the facility:
     /// then it wakes as soon as it's put down somewhere that counts. A pegasus that wakes inside the ship stays there, where the
-    /// haynet is (her answer, 2026-12-06: "just put the hay and the horse inside").</summary>
+    /// haynet is.</summary>
     internal class Figurine : GrabbableObject
     {
         internal static Item Item;
@@ -31,7 +30,7 @@ namespace PegasusMod
         internal static void Register()
         {
             var prefab = NetworkPrefabs.CreateNetworkPrefab("Pegasus_Figurine");
-            ParentSync.Off(prefab); // like the game's own items (5gj)
+            ParentSync.Off(prefab); // like the game's own items
             int props = LayerMask.NameToLayer("Props"); if (props >= 0) prefab.layer = props;
             prefab.tag = "PhysicsProp"; // what the game looks for to offer to pick it up
             float tall = Pegasus.Tall * Size;
@@ -180,7 +179,7 @@ namespace PegasusMod
                 if (p == null || p.Data == null || p.Data.Wild || p.Dead || p.Dying || p.Net_ == null || !p.Net_.IsSpawned) continue;
                 bool inShip = p.InShipNow;
                 if (!inShip && (!Plugin.C.Figurines.Value || CompanyStay.Here)) continue;
-                // Nothing before Make may stop it: an error unloading the bags (a message too big to send, 2026-12-20) once ended this
+                // Nothing before Make may stop it: an error unloading the bags (a message too big to send) once ended this
                 // loop, and every pegasus not yet a figurine was then "left behind" and deleted at ShipHasLeft
                 try { if (p.Rider >= 0) { p.SetRider(-1); Net.SendInfo(p); } Cargo.IntoShip(p); }
                 catch (System.Exception e) { Plugin.Log.LogError($"{p.Data.Name}: couldn't unload its bags at take-off ({e.Message}); it still becomes a figurine"); }

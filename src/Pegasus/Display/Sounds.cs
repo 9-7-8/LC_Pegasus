@@ -21,85 +21,85 @@ namespace PegasusMod
             switch (name)
             {
                 case "flap": // a soft rush of air that rises and falls
-                {
-                    s = New(0.42f); float a = 0, b = 0;
-                    for (int i = 0; i < s.Length; i++)
                     {
-                        float t = i / (float)s.Length, env = Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Pow(t, 0.6f)), 2f);
-                        float cut = 0.03f + 0.10f * env; // brighter in the middle
-                        a += cut * (Noise() - a); b += cut * (a - b);
-                        s[i] = b * env * 3f;
+                        s = New(0.42f); float a = 0, b = 0;
+                        for (int i = 0; i < s.Length; i++)
+                        {
+                            float t = i / (float)s.Length, env = Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Pow(t, 0.6f)), 2f);
+                            float cut = 0.03f + 0.10f * env; // brighter in the middle
+                            a += cut * (Noise() - a); b += cut * (a - b);
+                            s[i] = b * env * 3f;
+                        }
+                        break;
                     }
-                    break;
-                }
                 case "hoof": // a low thud with a short click
-                {
-                    s = New(0.16f); float a = 0;
-                    for (int i = 0; i < s.Length; i++)
                     {
-                        float t = i / (float)Rate;
-                        a += 0.35f * (Noise() - a);
-                        s[i] = Mathf.Sin(2f * Mathf.PI * (95f * t - 130f * t * t)) * Mathf.Exp(-t * 34f) * 0.8f + a * Mathf.Exp(-t * 120f) * 0.7f;
+                        s = New(0.16f); float a = 0;
+                        for (int i = 0; i < s.Length; i++)
+                        {
+                            float t = i / (float)Rate;
+                            a += 0.35f * (Noise() - a);
+                            s[i] = Mathf.Sin(2f * Mathf.PI * (95f * t - 130f * t * t)) * Mathf.Exp(-t * 34f) * 0.8f + a * Mathf.Exp(-t * 120f) * 0.7f;
+                        }
+                        break;
                     }
-                    break;
-                }
                 case "neigh": // a high, shaky voice that slides down
-                {
-                    s = New(1.5f); double phase = 0; float breath = 0;
-                    for (int i = 0; i < s.Length; i++)
                     {
-                        float t = i / (float)s.Length, sec = i / (float)Rate;
-                        float shake = Mathf.Sin(2f * Mathf.PI * (9f + 4f * t) * sec);
-                        float pitch = Mathf.Lerp(Mathf.Lerp(620f, 1080f, Mathf.Clamp01(t * 6f)), 360f, Mathf.Pow(t, 1.3f)) * (1f + 0.06f * shake * Mathf.Clamp01(t * 4f));
-                        phase += 2 * Math.PI * pitch / Rate;
-                        double v = 0;
-                        for (int h = 1; h <= 7; h++) v += Math.Sin(phase * h) / Math.Pow(h, h % 2 == 0 ? 1.0 : 1.35);
-                        breath += 0.4f * (Noise() - breath);
-                        float env = Mathf.Clamp01(t * 14f) * Mathf.Pow(1f - t, 0.8f) * (0.72f + 0.28f * shake);
-                        s[i] = ((float)v * 0.30f + breath * 0.30f) * env;
+                        s = New(1.5f); double phase = 0; float breath = 0;
+                        for (int i = 0; i < s.Length; i++)
+                        {
+                            float t = i / (float)s.Length, sec = i / (float)Rate;
+                            float shake = Mathf.Sin(2f * Mathf.PI * (9f + 4f * t) * sec);
+                            float pitch = Mathf.Lerp(Mathf.Lerp(620f, 1080f, Mathf.Clamp01(t * 6f)), 360f, Mathf.Pow(t, 1.3f)) * (1f + 0.06f * shake * Mathf.Clamp01(t * 4f));
+                            phase += 2 * Math.PI * pitch / Rate;
+                            double v = 0;
+                            for (int h = 1; h <= 7; h++) v += Math.Sin(phase * h) / Math.Pow(h, h % 2 == 0 ? 1.0 : 1.35);
+                            breath += 0.4f * (Noise() - breath);
+                            float env = Mathf.Clamp01(t * 14f) * Mathf.Pow(1f - t, 0.8f) * (0.72f + 0.28f * shake);
+                            s[i] = ((float)v * 0.30f + breath * 0.30f) * env;
+                        }
+                        break;
                     }
-                    break;
-                }
                 case "snort": // fluttering breath
-                {
-                    s = New(0.6f); float a = 0;
-                    for (int i = 0; i < s.Length; i++)
                     {
-                        float t = i / (float)s.Length, sec = i / (float)Rate;
-                        float flutter = 0.5f + 0.5f * Mathf.Sin(2f * Mathf.PI * (26f - 8f * t) * sec);
-                        a += 0.16f * (Noise() - a);
-                        s[i] = a * (0.25f + 0.75f * flutter * flutter) * Mathf.Clamp01(t * 20f) * Mathf.Pow(1f - t, 1.3f) * 2f;
+                        s = New(0.6f); float a = 0;
+                        for (int i = 0; i < s.Length; i++)
+                        {
+                            float t = i / (float)s.Length, sec = i / (float)Rate;
+                            float flutter = 0.5f + 0.5f * Mathf.Sin(2f * Mathf.PI * (26f - 8f * t) * sec);
+                            a += 0.16f * (Noise() - a);
+                            s[i] = a * (0.25f + 0.75f * flutter * flutter) * Mathf.Clamp01(t * 20f) * Mathf.Pow(1f - t, 1.3f) * 2f;
+                        }
+                        break;
                     }
-                    break;
-                }
                 case "munch": // three crunches
-                {
-                    s = New(1.0f); float a = 0, last = 0;
-                    for (int i = 0; i < s.Length; i++)
                     {
-                        float sec = i / (float)Rate, bite = sec % 0.33f;
-                        float grain = rnd.NextDouble() < 0.09 ? Noise() : 0f;
-                        a += 0.55f * (grain * 3f - a);
-                        float v = a - last; last = a;
-                        s[i] = v * Mathf.Exp(-bite * 11f) * Mathf.Clamp01(bite * 60f) * 1.6f;
+                        s = New(1.0f); float a = 0, last = 0;
+                        for (int i = 0; i < s.Length; i++)
+                        {
+                            float sec = i / (float)Rate, bite = sec % 0.33f;
+                            float grain = rnd.NextDouble() < 0.09 ? Noise() : 0f;
+                            a += 0.55f * (grain * 3f - a);
+                            float v = a - last; last = a;
+                            s[i] = v * Mathf.Exp(-bite * 11f) * Mathf.Clamp01(bite * 60f) * 1.6f;
+                        }
+                        break;
                     }
-                    break;
-                }
                 case "whistle": // two rising notes, like calling a horse
-                {
-                    s = New(0.9f); double phase = 0; float air = 0;
-                    for (int i = 0; i < s.Length; i++)
                     {
-                        float t = i / (float)s.Length;
-                        bool second = t > 0.45f; float u = second ? (t - 0.45f) / 0.55f : t / 0.4f;
-                        float pitch = second ? Mathf.Lerp(1500f, 2300f, Mathf.Pow(u, 0.7f)) : Mathf.Lerp(1300f, 1750f, u);
-                        phase += 2 * Math.PI * pitch / Rate;
-                        air += 0.3f * (Noise() - air);
-                        float env = t > 0.4f && t < 0.45f ? 0f : Mathf.Clamp01(u * 12f) * Mathf.Clamp01((1f - u) * 8f);
-                        s[i] = ((float)Math.Sin(phase) * 0.85f + air * 0.12f) * env;
+                        s = New(0.9f); double phase = 0; float air = 0;
+                        for (int i = 0; i < s.Length; i++)
+                        {
+                            float t = i / (float)s.Length;
+                            bool second = t > 0.45f; float u = second ? (t - 0.45f) / 0.55f : t / 0.4f;
+                            float pitch = second ? Mathf.Lerp(1500f, 2300f, Mathf.Pow(u, 0.7f)) : Mathf.Lerp(1300f, 1750f, u);
+                            phase += 2 * Math.PI * pitch / Rate;
+                            air += 0.3f * (Noise() - air);
+                            float env = t > 0.4f && t < 0.45f ? 0f : Mathf.Clamp01(u * 12f) * Mathf.Clamp01((1f - u) * 8f);
+                            s[i] = ((float)Math.Sin(phase) * 0.85f + air * 0.12f) * env;
+                        }
+                        break;
                     }
-                    break;
-                }
                 default: throw new ArgumentException(name);
             }
             float most = 0.0001f;

@@ -4,13 +4,13 @@ using UnityEngine;
 
 namespace PegasusMod
 {
-    /// <summary>Landing after a wild pegasus throws you, on your own game. Her rule (2026-12-05): the throw always goes high
+    /// <summary>Landing after a wild pegasus throws you, on your own game. The throw always goes high
     /// enough to hurt, but only ThrowDeathChance (10% by default) kills. The host rolls that once for the ride (Wild.JumpedOn)
     /// and sends it with the throw, so this only carries out what it decided. When the player next hits the ground, the
     /// game's own fall damage is replaced by: a kill if the roll said so, otherwise the game's damage for that fall, at least 30
     /// and at most 80 (the game's worst fall that doesn't kill), and never enough to kill.
-    /// Since 0.3.0 (her report, 2026-12-06: "the pegasus is still OHKO people by flying too high"), any other way of coming off
-    /// a pegasus in the air (being taken off by something, or the pegasus turning into a figurine as the ship leaves) can't
+    /// Any other way of coming off a pegasus
+    /// in the air (being taken off by something, or the pegasus turning into a figurine as the ship leaves) can't
     /// kill either: the game's damage for that fall, at most enough to leave them on 1 health.</summary>
     internal static class Throw
     {

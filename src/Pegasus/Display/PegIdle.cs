@@ -3,8 +3,8 @@ using UnityEngine;
 
 namespace PegasusMod
 {
-    /// <summary>What a pegasus does while it stands still with nobody on it (0.6.3, the owner's ask after a play night: it
-    /// shouldn't just stand there with its head down). Bones are turned after the clip has been played (PegAnim.LateUpdate
+    /// <summary>What a pegasus does while it stands still with nobody on it, so it doesn't just
+    /// stand there with its head down. Bones are turned after the clip has been played (PegAnim.LateUpdate
     /// calls Apply), on top of the "idle" clip, so it blends in and out with nothing else to undo:
     /// - its head held up, looking around now and then; now and then a head shake
     /// - ear flicks and tail flicks, and breathing (its belly)

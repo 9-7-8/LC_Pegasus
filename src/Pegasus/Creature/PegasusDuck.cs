@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace PegasusMod
 {
-    /// <summary>Its rider ducks under low things (0.6.17 at the ship, everywhere from 0.6.18). Sitting up, a rider's head is
+    /// <summary>Its rider ducks under low things. Sitting up, a rider's head is
     /// about a metre above the pegasus's own head, so on its back the pair can't fit through the ship's doorway, under a
     /// branch or a rock arch. Every game measures the room above the pegasus (where it is and just ahead of it) against
     /// the world (the ground, rocks, trees, buildings, the ship), and its rider leans forwards and sinks onto its back by

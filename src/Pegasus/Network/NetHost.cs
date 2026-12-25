@@ -21,10 +21,10 @@ namespace PegasusMod
             {
                 case "ask": if (p != null && p.Known) { SendInfoTo(p, who); SendHay(who); } break;
                 case "askjar": if (fig != null && fig.Peg > 0) { SendFigurine(fig, who); SendHay(who); } break;
-                case "askhay": SendHay(who); SendFly(who); SendUpgrades(who); break; // a player who has just joined: is the haynet up? And the fly settings (0.6.19) and upgrades (0.6.20)
+                case "askhay": SendHay(who); SendFly(who); SendUpgrades(who); break; // a player who has just joined: is the haynet up? And the fly settings and upgrades
                 case "ride":
                     if (p == null || player == null || !Riding.CanMount(player, p) || Vector3.Distance(player.transform.position, p.transform.position) > 8f) break;
-                    if (p.Data.Wild && CrdResearch.TamingLocked) break; // 5hs: taming needs Company R&D research first
+                    if (p.Data.Wild && CrdResearch.TamingLocked) break; // taming needs Company R&D research first
                     if (p.Data.Wild) { Wild.JumpedOn(p, player, UnityEngine.Random.value); break; }
                     p.SetRider((int)player.playerClientId); SendInfo(p);
                     break;
@@ -80,7 +80,7 @@ namespace PegasusMod
 
         internal const float WhistleEvery = 2f;
 
-        /// <summary>Host: this player whistled (her ask, 2026-12-06: "a whistle come to me key"). Every tame pegasus that can hear
+        /// <summary>Host: this player whistled. Every tame pegasus that can hear
         /// it comes to them, and then stays there. Everyone nearby hears the whistle. Returns how many are coming.</summary>
         internal static int Whistle(PlayerControllerB player)
         {
